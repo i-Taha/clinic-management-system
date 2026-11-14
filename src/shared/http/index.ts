@@ -22,4 +22,5 @@ export {
 } from './authorize';
 export { Validate, GetValidated, type ValidationSchemas } from './validate';
 export { LoginRateLimiter, GeneralRateLimiter } from './rate-limit';
-export { ErrorHandler, ApiNotFound } from './error-handler';
+export { OverloadGuard, type OverloadGuardOptions } from './overload-guard';
+export { ErrorHandler, ApiNotFound, IsClientCausedError } from './error-handler';

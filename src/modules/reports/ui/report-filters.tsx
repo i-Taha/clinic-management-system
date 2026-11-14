@@ -78,7 +78,7 @@ export function ReportFilters({ name, applied, onApply }: ReportFiltersProps) {
       return;
     }
     setError(null);
-    onApply(values);
+    onApply(name === 'outstanding' ? { ...values, page: '1' } : values);
   }
 
   return (

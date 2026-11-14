@@ -77,3 +77,11 @@ Performance: all measured values are far inside the approved budget; the budget 
 
 ## 9. Backlog adjustments
 No story added or removed. Sprint 1 content is unchanged (security core). Re-sequencing proposed earlier (CHG-001, PHI encryption moved to Sprint 1) is still waiting for the human's Gate 7 decision; the field-encryption helper (`FieldCipher`, `KeyProvider`, `BlindIndex`) already exists, which de-risks that move. Velocity cannot be updated until Sprint 0 is accepted. Risk register: RISK for better-sqlite3 on Windows reduced (prebuilt binary worked); add risk "single-agent review gap".
+
+## 10. Project Manager addendum (2026-11-15, written after the later work was done)
+Honest lessons added by the Project Manager; the sections above are the Developer's original text.
+- **Estimate overrun.** Sprint 0 took about 85 minutes against an estimate of 15 to 25 minutes (figure supplied by the project owner; it is not recorded in the repo files). Story points were never converted to time and the plan assumed one-week sprints, so the overrun was not used to re-plan: the later modules were built in one burst anyway. Sprint 0 stayed at about 3.4 to 5.7 times its time estimate.
+- **Independent review never happened.** T0-04 was skipped in Sprint 0 and still has no report today; later sprints repeated the same gap (RISK-17).
+- **Actions status today.** #1 open (no review). #2 open (KI-20 unconfirmed). #3 open (KI-17 DPAPI not implemented). #4 not evidenced (FIX-1 reports 83 lint warnings, 0 errors, so KI-18 style warnings are still present). #5 done (TS-007, then E2E-1 with 211 tests). #6 partly: JDK 17.0.21, JMeter 5.6.3 and .NET 10 were used by PERF-1 on the dev machine; GitHub CLI not verified.
+- **KI-19** (no UI tests) was closed in substance by E2E-1; the Sprint 0 process change "check the built app in a real browser" was not applied to Sprints 1 to 6 until E2E-1.
+- Gate 8 for Sprint 0: not approved.

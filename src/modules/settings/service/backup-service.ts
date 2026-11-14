@@ -7,7 +7,8 @@ import type { BackupRegistryRepository } from '../repository/backup-registry-rep
 import type { BackupManifest, BackupRegistryEntry, VerifyResult } from '../types/backup-types';
 import type { ActorContext } from '../types/settings-types';
 import { BuildAuditEvent } from './audit-events';
-import { BuildContainer, CollectSchemaVersions, ReadAuditHeadHash, Sha256Hex } from './backup-container';
+import { ReadSnapshotHeadHash } from './audit-anchor';
+import { BuildContainer, CollectSchemaVersions, Sha256Hex } from './backup-container';
 import { ChooseIterations, DeriveBackupKey, SealBackup } from './backup-crypto';
 import {
   BuildBackupFileName,
@@ -113,7 +114,7 @@ export class BackupService {
         schemaVersions: CollectSchemaVersions(this.ctx.db),
         dbSha256: Sha256Hex(dbBytes),
         dbBytes: dbBytes.length,
-        auditHeadHash: ReadAuditHeadHash(this.ctx.ports.audit),
+        auditHeadHash: ReadSnapshotHeadHash(snapshotPath),
         keyIncluded: keyBytes !== null,
       };
       const iterations = ChooseIterations({
@@ -140,6 +141,7 @@ export class BackupService {
       allowLowIterations: this.allowLowIterations,
       currentSchemaVersions: CollectSchemaVersions(this.ctx.db),
       currentTables: this.ListTables(),
+      currentAuditKey: this.ctx.crypto.keys.auditChainKey,
     });
     result.staged?.Dispose();
     this.ctx.WithTransaction((db) => {

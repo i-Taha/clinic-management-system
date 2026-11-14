@@ -92,6 +92,8 @@ export class PrescriptionService {
 
   Cancel(actor: Actor, id: string, input: CancelInput): PrescriptionDto {
     const { ctx, prescriptions } = this.deps;
+    // Ownership is checked before the transaction so a denial audit row is not rolled back with it (F-06).
+    this.RequireOwn(actor, prescriptions.FindById(ctx.db, id));
     const dto = ctx.WithTransaction((db) => {
       const row = this.RequireOwn(actor, prescriptions.FindById(db, id));
       if (row.status !== 'draft' && row.status !== 'issued') {
@@ -110,14 +112,21 @@ export class PrescriptionService {
 
   private RequireDoctor(actor: Actor): string {
     const staffId = Dependency(this.deps.ctx, 'staff', () => this.deps.externals.FindDoctorStaffId(actor.userId));
-    if (!staffId) throw AppError.Forbidden('Only a doctor with a staff profile can prescribe');
+    if (!staffId) {
+      // F-06: service-level denial is audited (IDs only).
+      this.deps.ctx.ports.audit.Record(BuildAudit(actor, 'rx.denied', 'prescription', null, 'actor is not a prescribing doctor', 'denied'));
+      throw AppError.Forbidden('Only a doctor with a staff profile can prescribe');
+    }
     return staffId;
   }
 
   /** BR-RX-01: one visit, one prescribing doctor; only that doctor changes the prescription. */
   private RequireOwn(actor: Actor, row: PrescriptionRow | null): PrescriptionRow {
     if (!row) throw AppError.NotFound('Prescription not found');
-    if (this.RequireDoctor(actor) !== row.doctorId) throw AppError.Forbidden('Only the prescribing doctor can change this prescription');
+    if (this.RequireDoctor(actor) !== row.doctorId) {
+      this.deps.ctx.ports.audit.Record(BuildAudit(actor, 'rx.denied', 'prescription', row.id, 'not the prescribing doctor', 'denied'));
+      throw AppError.Forbidden('Only the prescribing doctor can change this prescription');
+    }
     return row;
   }
 

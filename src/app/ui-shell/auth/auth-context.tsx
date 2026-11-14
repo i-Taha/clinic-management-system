@@ -18,6 +18,8 @@ export interface CurrentUser {
   mustChangePassword: boolean;
   /** Seconds of inactivity before the server expires the session. */
   idleTimeoutSeconds?: number;
+  /** Admin-only notice (demo accounts with default passwords, F-16). */
+  securityNotice?: string | null;
 }
 
 type AuthStatus = 'loading' | 'anonymous' | 'authenticated';

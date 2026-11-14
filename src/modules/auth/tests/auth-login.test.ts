@@ -195,8 +195,14 @@ describe('US-AUT-005 lockout and inactivity', () => {
     const locked = await Http(kit)
       .post('/api/v1/auth/login')
       .send({ username: 'billing1', password: 'Billing@123456' });
-    expect(locked.status).toBe(423);
-    expect(locked.body.error.code).toBe('ACCOUNT_LOCKED');
+    // F-07: identical to the unknown-user response (no enumeration).
+    const unknown = await Http(kit)
+      .post('/api/v1/auth/login')
+      .send({ username: 'no-such-user', password: 'Billing@123456' });
+    expect(locked.status).toBe(401);
+    expect(locked.body.error.code).toBe('UNAUTHENTICATED');
+    expect(locked.body.error.message).toBe(unknown.body.error.message);
+    expect(unknown.status).toBe(401);
     expect(kit.Actions()).toEqual(expect.arrayContaining(['auth.lockout', 'auth.login.locked']));
     expect(FindUser(kit.db, 'billing1').lockedUntil).toBe(
       new Date(Date.parse(START_TIME) + 15 * MINUTE_MS).toISOString(),
@@ -210,7 +216,7 @@ describe('US-AUT-005 lockout and inactivity', () => {
     expect(
       (await Http(kit).post('/api/v1/auth/login').send({ username: 'billing1', password: 'Billing@123456' }))
         .status,
-    ).toBe(423);
+    ).toBe(401);
     kit.clock.Advance(2);
     expect(
       (await Http(kit).post('/api/v1/auth/login').send({ username: 'billing1', password: 'Billing@123456' }))
@@ -234,7 +240,7 @@ describe('US-AUT-005 lockout and inactivity', () => {
     expect(
       (await Http(kit).post('/api/v1/auth/login').send({ username: 'billing1', password: 'Billing@123456' }))
         .status,
-    ).toBe(423);
+    ).toBe(401);
     kit.clock.Advance(MINUTE_MS + 1);
     expect(
       (await Http(kit).post('/api/v1/auth/login').send({ username: 'billing1', password: 'Billing@123456' }))

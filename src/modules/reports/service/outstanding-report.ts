@@ -1,5 +1,5 @@
 import { outstandingInvoiceRows, QUERY } from '../types/query-contract';
-import type { ReportResult, SummaryItem } from '../types/report-types';
+import type { ReportResult, ReportRow, SectionPaging, SummaryItem } from '../types/report-types';
 import type { ReportFilters } from '../validation/report-schemas';
 import { DaysBetween } from './dates';
 import { MarkUnavailable, NewResult, Today, UnavailableNote, type ReportDeps } from './report-support';
@@ -14,6 +14,14 @@ const BUCKETS: ReadonlyArray<{ label: string; max: number }> = [
 
 export function BucketFor(ageDays: number): string {
   return BUCKETS.find((bucket) => ageDays <= bucket.max)?.label ?? 'Over 90 days';
+}
+
+function PageOf(rows: ReportRow[], filters: ReportFilters): { rows: ReportRow[]; paging?: SectionPaging } {
+  if (filters.pageSize === undefined) return { rows };
+  const page = filters.page ?? 1;
+  const start = (page - 1) * filters.pageSize;
+  const slice = rows.slice(start, start + filters.pageSize);
+  return { rows: slice, paging: { page, pageSize: filters.pageSize, total: rows.length, hasMore: start + slice.length < rows.length } };
 }
 
 /** US-RPT-003: unpaid invoice balances with ageing. Invoice number and amounts only (no patient identity). */
@@ -43,6 +51,7 @@ export function RunOutstandingReport(deps: ReportDeps, filters: ReportFilters): 
       kind: 'money' as const,
     })),
   ];
+  const paged = PageOf(rows, filters);
   return {
     ...result,
     summary,
@@ -57,7 +66,8 @@ export function RunOutstandingReport(deps: ReportDeps, filters: ReportFilters): 
           { key: 'bucket', label: 'Ageing', kind: 'text' },
           { key: 'balance', label: 'Balance', kind: 'money' },
         ],
-        rows,
+        rows: paged.rows,
+        ...(paged.paging ? { paging: paged.paging } : {}),
       },
     ],
   };

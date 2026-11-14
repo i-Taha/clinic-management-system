@@ -1,0 +1,42 @@
+# FIX-2: remediation of independent review 1 (2026-11-15)
+
+Scope: F-01, F-03, F-04, F-05, F-06, F-07, F-16 of `planning/reviews/independent-review-1.md`. Not attempted by instruction: F-02 (DPAPI), F-08, F-09, F-10 (recorded in `bugs/known-issues-and-risks.md` as REV1-F02/F08/F09/F10). No git, no installs. Each finding was checked in code before the change.
+
+## Fixes
+
+| ID | Verified in code | Change | Tests |
+|----|------------------|--------|-------|
+| F-01 | Yes: router decode failure raises a URIError with status 400; `ErrorHandler` had no branch (500) and the loader counted every non-AppError as a module fault. | `src/shared/http/error-handler.ts`: URIError / `DECODE_FAILED` answers 400 `VALIDATION_FAILED` ("Malformed request path"); new exported `IsClientCausedError` (typed 4xx, Zod, URI decode, body-parser, any 4xx status). `src/app/module-loader.ts` attribution uses it, so these errors never reach `RecordRuntimeError`/circuit breaker. | `module-loader.test.ts`: 12 requests to `/patients/%E0%A4%A` all 400, module stays `ok`, `errorCount` 0, next valid request 200. |
+| F-03 | Yes. Also found: the real audit port has no `GetHeadHash`, so manifests always had `auditHeadHash: null` (the comparison had nothing to compare). | New `settings/service/audit-anchor.ts`. Backup manifest head hash is now read from the snapshot file itself (not the moving live DB). `InspectBackup` (used by verify and restore) has a new `audit` check after `schema`: verifies the chain of the staged DB with the backup's own key (key file in the container, else the live key), and requires head hash equal to the manifest; a manifest without a head hash while the log has rows is refused. Refusal is 422 `BACKUP_AUDIT_CHAIN_FAILED` before anything is touched. Safety backup unchanged (still written before the swap; its manifest now carries the live head hash). A warning in the restore result states how many audit rows newer than the backup leave the live log (they remain in the safety backup). Removed the unused `ReadAuditHeadHash`. | `restore.test.ts`: altered audit row refused, truncated chain with mismatching head refused, manifest without head refused (each leaves live DB untouched), valid crafted backup restores with the safety backup kept and the warning. `backup-create-verify.test.ts`: manifest head equals snapshot chain head; verify returns the extra `audit` check. Settings test helper `InsertAuditRow` now writes real HMAC-chained rows. |
+| F-04 | Yes. | `UserService.Create` always sets `must_change_password = 1` (admin-created users). Reset already forced it (kept, tested with a chosen password too). Setting `forcePasswordChangeOnFirstLogin` still applies to seeded accounts (seed uses the repository directly, so demo logins in `data.json` keep working). The admin still chooses the initial/reset password: documented residual risk, unchanged. | `auth-hardening.test.ts`: created user is forced with setting false; seeded user not forced; reset with chosen password forced. |
+| F-05 | Yes (`FindUnauthorizedRoutes` only in tests). | `ModuleLoader.FindUnprotectedRoutes` + `EnforceRouteAuthorization` in `src/app/bootstrap.ts`, run before the server is built. Optional module with an undeclared route: degraded (503 `MODULE_DEGRADED`) and logged at error level ("SECURITY: routes without a declared permission"); core module: `FatalStartupError`. Public routes allowed: `POST /auth/login`. | `module-loader.test.ts`: optional module degraded, others keep serving; core module aborts startup. Existing `application.test.ts` (real modules) still passes: all 130 routes declare a permission. |
+| F-06 | Yes (note author check, prescription ownership/non-doctor, doctor-scoped appointment report). | Audit rows with `outcome='denied'`, IDs only: `note.edit_denied` / `note.sign_denied` (`note-service.ts`), `rx.denied` (`prescription-service.ts`; `Cancel` now checks ownership before its transaction because the single DB connection would roll a denial row back with the transaction), `report.denied` for the doctor filter (`report-service.ts`). Other service denials (reports access, widgets, refund separation of duties, break-glass disabled) were already audited. | `notes.test.ts` (edit and sign denials, no note content in the row), `prescription-lifecycle.test.ts` (3 `rx.denied` rows), `reports.test.ts`. |
+| F-07 | Yes. | `AuthService.Login`: a locked account throws the same generic 401 as an unknown user (lock + `auth.login.locked` audit kept; the lock still blocks the correct password). Removed the unused `ACCOUNT_LOCKED_MESSAGE`. Spec `api-specification.md` login row and `auth/README.md` updated (they listed 423). Playwright `auth.spec.ts` lockout test now expects the generic invalid-credentials message instead of the lock message. | `auth-login.test.ts`: locked = 401 `UNAUTHENTICATED` with the same message as an unknown user; lock-expiry and configured-limit tests adapted from 423 to 401. |
+| F-16 | Yes (all 8 seeded users `must_change_password=0`). | Demo accounts moved to one source `src/modules/auth/data/demo-accounts.ts` (seed imports it). New `DemoAccountCheck`: at startup (not in `NODE_ENV=test`) verifies each active demo account against its documented default password (async PBKDF2); logs one warning with the count and usernames (never passwords). A later password change clears the finding. `GET /auth/me` / login return `securityNotice` for users with `users.manage` (Admin); the shell shows a warning banner "Default demo passwords in use". Not done: production block for `npm run seed`, release checklist item. | `auth-hardening.test.ts`: 8 findings, one warning without passwords, reset clears one, silent when nothing is seeded. The banner itself is not covered by an automated UI test. |
+
+## Specs, docs, bugs
+- `specs/api-specification.md` login errors (423 removed); `src/modules/auth/README.md` lockout text.
+- `bugs/known-issues-and-risks.md`: new section "Independent review 1 findings" with REV1-F02, F08, F09, F10 (open, not attempted).
+- `planning/reviews/independent-review-1.md`: appended "Remediation status" (F-01, 03, 04, 05, 06, 07, 16 fixed 2026-11-15; findings text untouched).
+- Not changed (minor mismatch left): `docs/backup-restore-guide.md` and `src/modules/settings/README.md` do not yet mention the audit check or `BACKUP_AUDIT_CHAIN_FAILED`; the README line saying `auditHeadHash` is null until AUD exposes `GetHeadHash()` is now outdated (the head hash comes from the snapshot).
+
+## Commands and real results
+- `npx tsc --noEmit -p .`: no output (clean).
+- `npm run lint`: 0 errors, 83 warnings (review baseline was 83; I first introduced 5 new complexity/length warnings and refactored them away).
+- `npm run deps:check`: no dependency violations (522 modules, 1074 dependencies). SET now imports AUD only through `src/modules/audit/index.ts`.
+- `npm test`: 98 files, 1209 tests passed.
+- `npm run build`: server and UI built (dist rebuilt).
+- `npm run test:ui`: 210 passed, 1 skipped (5.9 min). Only test adapted: the lockout message assertion in `auth.spec.ts` (F-07). `data.json` demo logins unchanged and working; E2E users created through the API are admin-created and now forced to change password, but no E2E flow broke.
+
+## Behaviour changes to be aware of
+- Locked accounts no longer return 423/`ACCOUNT_LOCKED`; the UI message for a locked account is now the generic invalid-credentials message. The Admin still sees the lock on the user page.
+- Old backups made before this change carry `auditHeadHash: null` and will be refused on restore while their audit log has rows (fail closed). Take a new backup after upgrading.
+- A restore of a backup from before the latest audit rows drops newer rows from the live log (kept in the safety backup), now with an explicit warning.
+
+## Defects / risks found
+- Medium: manifest `auditHeadHash` was always null in real backups (audit port had no `GetHeadHash`), so F-03's head comparison was impossible without this fix. Fixed here.
+- Low: the 'minus one for the backup.restore row' in the audit-loss warning is an approximation (exact for the real audit writer).
+
+## Needs from others
+- Human: decision on F-02 (DPAPI or formal BitLocker acceptance) and CQ-018; update `docs/backup-restore-guide.md` for the new refusal reason; release checklist item for demo accounts (F-16).
+- Re-test requested by the review (malformed-URI sequence, restore with altered audit log, wrong-author note audit row) is covered by the new unit/API tests; not re-run against a live `dist` server.

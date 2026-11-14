@@ -93,6 +93,11 @@ export class NoteService {
   }
 
   private RequireAuthor(actor: Actor, note: NoteRow, verb: 'edit' | 'sign'): void {
-    if (note.createdBy !== actor.userId) throw AppError.Forbidden(`Only the authoring doctor can ${verb} this note`);
+    if (note.createdBy === actor.userId) return;
+    // F-06: service-level denial is audited (IDs only, no note content); the audit row commits on its own.
+    this.deps.ctx.ports.audit.Record(
+      BuildAudit(actor, `note.${verb}_denied`, 'clinical_note', note.id, `visit ${note.visitId}; not the author`, 'denied'),
+    );
+    throw AppError.Forbidden(`Only the authoring doctor can ${verb} this note`);
   }
 }

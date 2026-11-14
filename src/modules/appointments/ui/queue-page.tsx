@@ -44,7 +44,7 @@ export function QueuePage() {
         LoadQueue(date, doctorId),
         LoadAppointments(doctorId ? { date, doctorId, status: 'scheduled' } : { date, status: 'scheduled' }),
       ]);
-      setBoard({ queue, expected: scheduled, loadedAt: new Date() });
+      setBoard({ queue, expected: scheduled.rows, loadedAt: new Date() });
       setError(null);
     } catch (caught) {
       setError(ErrorText(caught, 'Could not refresh the queue.'));

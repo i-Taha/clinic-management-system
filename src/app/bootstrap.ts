@@ -19,7 +19,7 @@ import type { ModuleCode, ModuleContext } from '../shared/module-api';
 import { GetModuleRegistrations } from './compose';
 import { ModuleLoader, type ModuleRegistration } from './module-loader';
 import { PortRegistry } from './port-registry';
-import { CreateServer } from './server';
+import { CreateServer, PUBLIC_API_PATHS } from './server';
 import type { ReportQueryPort, ReportQueryRegistry } from '../shared/contracts';
 
 export class FatalStartupError extends Error {
@@ -81,6 +81,26 @@ const MIGRATED_MODULES: ReadonlySet<string> = new Set([
   'RX',
   'BIL',
 ]);
+
+/**
+ * F-05: fail closed when a module route declares no permission. A core module with such a route aborts startup;
+ * an optional module is degraded (503) so its undeclared routes are never served. Logged loudly, route labels only.
+ */
+function EnforceRouteAuthorization(loader: ModuleLoader): void {
+  const publicRoutes = PUBLIC_API_PATHS.map((path) => `POST ${path}`);
+  for (const finding of loader.FindUnprotectedRoutes(publicRoutes)) {
+    logger.Error('SECURITY: routes without a declared permission (Authorize/RequireSession)', {
+      module: finding.code,
+      routes: finding.routes.join('; '),
+    });
+    if (finding.core) {
+      throw new FatalStartupError(
+        `Core module ${finding.code} has routes without a declared permission: ${finding.routes.join(', ')}`,
+      );
+    }
+    loader.MarkDegraded(finding.code, 'routes without declared permission (blocked at startup)');
+  }
+}
 
 /**
  * Builds the complete application WITHOUT listening: config -> DB -> migrations -> keys -> ports -> modules -> HTTP.
@@ -156,6 +176,8 @@ export function BuildApplication(options: BuildOptions): Application {
       loader.MarkDegraded(registration.code, 'database migration failed');
     }
   }
+
+  EnforceRouteAuthorization(loader);
 
   const app = CreateServer({ config, loader, portRegistry, GetPort: () => listeningPort });
   logger.Info('application assembled', {

@@ -26,7 +26,7 @@ export function RegisterPatientRoutes(router: Router, ctx: ModuleContext, servic
   router.get('/patients', Authorize('patients.read'), Validate({ query: ListQuerySchema }), (req, res) => {
     const { query } = GetValidated<unknown, ListQuery>(req);
     const page = services.search.Search(query, ToViewer(req));
-    SendOk(res, page.items, { page: page.page, pageSize: page.pageSize, total: page.total });
+    SendOk(res, page.items, { page: page.page, pageSize: page.pageSize, total: page.total, hasMore: page.hasMore });
   });
 
   router.post(

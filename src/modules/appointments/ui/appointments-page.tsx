@@ -18,6 +18,8 @@ type ViewMode = 'day' | 'week';
 interface CalendarData {
   appointments: AppointmentDto[];
   freeSlots: SlotDto[];
+  /** Rows that exist but were not loaded (safety bound); 0 when everything is shown. */
+  notShown: number;
 }
 
 /** Calendar (day / week) per doctor with booking, reschedule, cancel, check-in and no-show. */
@@ -45,15 +47,12 @@ export function AppointmentsPage() {
     setError(null);
     try {
       if (mode === 'day') {
-        const [appointments, freeSlots] = await Promise.all([
-          LoadAppointments({ date, doctorId }),
-          LoadSlots(doctorId, date),
-        ]);
-        setData({ appointments, freeSlots });
+        const [loaded, freeSlots] = await Promise.all([LoadAppointments({ date, doctorId }), LoadSlots(doctorId, date)]);
+        setData({ appointments: loaded.rows, freeSlots, notShown: loaded.total - loaded.rows.length });
       } else {
         const start = WeekStart(date);
-        const appointments = await LoadAppointments({ from: start, to: ShiftDate(start, 6), doctorId });
-        setData({ appointments, freeSlots: [] });
+        const loaded = await LoadAppointments({ from: start, to: ShiftDate(start, 6), doctorId });
+        setData({ appointments: loaded.rows, freeSlots: [], notShown: loaded.total - loaded.rows.length });
       }
     } catch (caught) {
       setData(null);
@@ -111,6 +110,11 @@ export function AppointmentsPage() {
       </h2>
       {error ? <Banner kind="error">{error}</Banner> : null}
       {doctors && doctors.length === 0 ? <Banner kind="info">No doctors are set up yet. Ask an Administrator to add doctors.</Banner> : null}
+      {data && data.notShown > 0 ? (
+        <Banner kind="warning">
+          Showing the first {data.appointments.length} of {data.appointments.length + data.notShown} appointments. Narrow the view to see the rest.
+        </Banner>
+      ) : null}
       {!data && !error && doctorId ? <Skeleton lines={6} /> : null}
       {data && mode === 'day' ? (
         <DayView

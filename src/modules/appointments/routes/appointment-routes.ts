@@ -20,7 +20,8 @@ export function RegisterAppointmentRoutes(router: Router, ctx: ModuleContext, se
 
   router.get('/appointments', Authorize('appointments.read'), Validate({ query: ListQuerySchema }), (req, res) => {
     const { query } = GetValidated<unknown, ListInput>(req);
-    SendOk(res, appointments.List(query, ToActor(req)));
+    const { rows, total, hasMore } = appointments.List(query, ToActor(req));
+    SendOk(res, rows, { page: query.page, pageSize: query.pageSize, total, hasMore });
   });
 
   router.post('/appointments', Authorize('appointments.book'), Validate({ body: BookBodySchema }), (req, res) => {

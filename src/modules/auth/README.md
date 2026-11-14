@@ -17,8 +17,8 @@ false while the feature is off). Provides the `session` port (`SessionResolverPo
 - Passwords: PBKDF2 via `ctx.crypto.passwordHasher`; policy min 12 (config `passwordMinLength`), max 128, local blocklist
   `data/common-passwords.txt` (read from `<appRoot>/src/modules/auth/data/`; small built-in fallback if missing), not
   containing the username, not one of the last 5 (table `password_history`, migration 002).
-- Lockout: `maxLoginAttempts` failures lock for `lockoutMinutes` (HTTP 423, `ACCOUNT_LOCKED`); all other failures return the
-  same generic 401. Unknown users are verified against a real dummy hash (timing equalisation).
+- Lockout: `maxLoginAttempts` failures lock for `lockoutMinutes` (the locked attempt is audited as `auth.login.locked`; the response is the same
+  generic 401 as for any other failure, F-07). Unknown users are verified against a real dummy hash (timing equalisation).
 - Sessions: 256-bit random token, only its SHA-256 stored; idle `sessionTimeoutMinutes` (15), absolute `sessionAbsoluteHours`
   (8), sliding refresh at most once a minute, max 3 concurrent sessions, revoke on logout / password change / deactivation /
   role change / admin reset. The CSRF token is derived from the session token (stable across tabs; only its hash is stored).

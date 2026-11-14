@@ -45,6 +45,13 @@ export function AppShell() {
       </nav>
       <main id="main" className="cms-main">
         <IntegrityBanner />
+        {user?.securityNotice ? (
+          <div className="cms-no-print">
+            <Banner kind="warning" title="Default demo passwords in use">
+              {user.securityNotice}
+            </Banner>
+          </div>
+        ) : null}
         {user?.mustChangePassword ? (
           <div className="cms-no-print">
             <Banner kind="warning" title="Password change required">

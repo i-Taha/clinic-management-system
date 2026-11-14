@@ -31,7 +31,20 @@ export const RevenueQuerySchema = z
   .object({ from: rangeShape.from, to: rangeShape.to, groupBy: z.enum(['day', 'service', 'doctor']).default('day') })
   .strict()
   .superRefine(CheckRange);
-export const OutstandingQuerySchema = z.object({ asOf: isoDate.optional() }).strict();
+export const OUTSTANDING_DEFAULT_PAGE_SIZE = 50;
+export const OUTSTANDING_MAX_PAGE_SIZE = 200;
+export const OutstandingQuerySchema = z
+  .object({
+    asOf: isoDate.optional(),
+    page: z.coerce.number({ error: 'page must be a number' }).int().min(1, 'page must be at least 1').max(10_000).default(1),
+    pageSize: z.coerce
+      .number({ error: 'pageSize must be a number' })
+      .int()
+      .min(1, 'pageSize must be at least 1')
+      .max(OUTSTANDING_MAX_PAGE_SIZE, `pageSize must be at most ${OUTSTANDING_MAX_PAGE_SIZE}`)
+      .default(OUTSTANDING_DEFAULT_PAGE_SIZE),
+  })
+  .strict();
 export const StockQuerySchema = z.object({ withinDays: z.coerce.number().int().min(1).max(365).optional() }).strict();
 
 const reasonField = z
@@ -72,4 +85,7 @@ export interface ReportFilters {
   groupBy?: 'day' | 'service' | 'doctor';
   asOf?: string;
   withinDays?: number;
+  /** Paging of the row list (outstanding report screen only); absent for exports, which carry every row. */
+  page?: number;
+  pageSize?: number;
 }

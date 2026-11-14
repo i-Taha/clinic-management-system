@@ -69,6 +69,9 @@ export function LoadConfig(options: LoadConfigOptions): AppConfig {
     forcePasswordChangeOnFirstLogin: ToBool(merged.FORCE_PASSWORD_CHANGE_ON_FIRST_LOGIN, false),
     openBrowser: ToBool(merged.OPEN_BROWSER, nodeEnv !== 'test'),
     rateLimitEnabled: ToBool(merged.RATE_LIMIT_ENABLED, nodeEnv !== 'test'),
+    maxConcurrentRequests: ToInt(merged.MAX_CONCURRENT_REQUESTS, 64),
+    maxEventLoopLagMs: ToInt(merged.MAX_EVENT_LOOP_LAG_MS, 1500),
+    overloadRetryAfterSeconds: ToInt(merged.OVERLOAD_RETRY_AFTER_SECONDS, 2),
     ...options.overrides,
   };
 

@@ -76,6 +76,9 @@ describe('US-RPT-002 appointment and patient reports', () => {
     await Run('/reports/appointments', 'doctor');
     expect(harness.calls.get('appointments.countByDay')?.[0]?.doctorId).toBe('doc-profile-1');
     expect((await Get('/reports/appointments?doctorId=doc-profile-2', 'doctor')).status).toBe(403);
+    // F-06: service-level denial is audited with IDs only
+    expect(harness.audit.at(-1)).toMatchObject({ action: 'report.denied', outcome: 'denied', entityId: 'appointments' });
+    expect(JSON.stringify(harness.audit.at(-1))).not.toContain('doc-profile-2');
     expect((await Get('/reports/appointments?doctorId=doc-profile-1', 'doctor')).status).toBe(200);
   });
 
@@ -139,6 +142,21 @@ describe('US-RPT-003 revenue and outstanding invoices', () => {
     ]);
     expect(report.summary.slice(0, 2).map((item) => item.value)).toEqual([2, 17000]);
     expect(JSON.stringify(report)).not.toMatch(/patient/i);
+  });
+
+  it('pages the outstanding rows while the summary still covers every invoice (PERF-06)', async () => {
+    const first = await Run('/reports/outstanding?asOf=2026-11-16&pageSize=1', 'billing_clerk');
+    expect(first.sections[0]?.rows).toHaveLength(1);
+    expect(first.sections[0]?.paging).toEqual({ page: 1, pageSize: 1, total: 2, hasMore: true });
+    expect(first.summary.slice(0, 2).map((item) => item.value)).toEqual([2, 17000]);
+    const second = await Run('/reports/outstanding?asOf=2026-11-16&pageSize=1&page=2', 'billing_clerk');
+    expect(second.sections[0]?.rows[0]).toMatchObject({ invoiceNumber: 'INV-000001' });
+    expect(second.sections[0]?.paging?.hasMore).toBe(false);
+    const defaults = await Run('/reports/outstanding?asOf=2026-11-16', 'billing_clerk');
+    expect(defaults.sections[0]?.paging).toEqual({ page: 1, pageSize: 50, total: 2, hasMore: false });
+    for (const query of ['page=0', 'pageSize=0', 'pageSize=201', 'pageSize=x']) {
+      expect((await Get(`/reports/outstanding?${query}`, 'admin')).status, query).toBe(400);
+    }
   });
 
   it('BucketFor places the 30/31/90/91 day boundaries', () => {

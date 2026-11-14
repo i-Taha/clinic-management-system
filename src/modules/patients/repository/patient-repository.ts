@@ -54,6 +54,9 @@ export interface DuplicateProbe {
   phone?: string | null;
 }
 
+/** Name fields of a search hit; enough to post-filter and sort without decrypting the rest of the record. */
+export type NameCandidate = Pick<PatientRecord, 'id' | 'mrn' | 'firstName' | 'lastName'>;
+
 export type ActiveFilter = 'true' | 'false' | 'all';
 
 /** All SQL for the `patients` table. Encrypts PHI with AAD `patients.<column>.<rowId>` and maintains blind indexes. */
@@ -221,15 +224,59 @@ export class PatientRepository {
     return { rows: rows.map((row) => this.ToRecord(row)), total };
   }
 
-  /** Candidate rows for a search; names are narrowed by the caller after decryption (prefix bucket is 3 chars). */
-  Search(db: Db, criteria: SearchCriteria, active: ActiveFilter): PatientRecord[] {
+  private SearchWhere(criteria: SearchCriteria, active: ActiveFilter): { where: string; args: Array<string | number> } {
     const { clause, args } = this.BuildClause(criteria);
     const activeClause = active === 'all' ? '' : ' AND is_active = ?';
     const activeArgs = active === 'all' ? [] : [active === 'true' ? 1 : 0];
+    return { where: `(${clause})${activeClause}`, args: [...args, ...activeArgs] };
+  }
+
+  /** One page of an exact-match search (MRN, birth date, phone): COUNT in SQL, only the page is decrypted. */
+  SearchPage(
+    db: Db,
+    criteria: SearchCriteria,
+    active: ActiveFilter,
+    limit: number,
+    offset: number,
+  ): { rows: PatientRecord[]; total: number } {
+    const { where, args } = this.SearchWhere(criteria, active);
+    const total = (db.prepare(`SELECT COUNT(*) AS n FROM patients WHERE ${where}`).get(...args) as { n: number }).n;
     const rows = db
-      .prepare(`SELECT ${SELECT_COLUMNS} FROM patients WHERE (${clause})${activeClause} ORDER BY mrn`)
-      .all(...args, ...activeArgs) as RawRow[];
-    return rows.map((row) => this.ToRecord(row));
+      .prepare(`SELECT ${SELECT_COLUMNS} FROM patients WHERE ${where} ORDER BY mrn LIMIT ? OFFSET ?`)
+      .all(...args, limit, offset) as RawRow[];
+    return { rows: rows.map((row) => this.ToRecord(row)), total };
+  }
+
+  /**
+   * Name search candidates: the 3-character last-name bucket and first-name blind indexes narrow the rows in SQL;
+   * only the two name columns are decrypted (not the whole record) so the caller can post-filter and sort.
+   */
+  SearchNameCandidates(db: Db, criteria: SearchCriteria, active: ActiveFilter): NameCandidate[] {
+    const { where, args } = this.SearchWhere(criteria, active);
+    const rows = db
+      .prepare(
+        `SELECT id, mrn, first_name_enc AS firstNameEnc, last_name_enc AS lastNameEnc
+         FROM patients WHERE ${where} ORDER BY mrn`,
+      )
+      .all(...args) as RawRow[];
+    return rows.map((row) => {
+      const id = row.id as string;
+      return {
+        id,
+        mrn: row.mrn as string,
+        firstName: this.Dec(row.firstNameEnc, 'first_name_enc', id) as string,
+        lastName: this.Dec(row.lastNameEnc, 'last_name_enc', id) as string,
+      };
+    });
+  }
+
+  /** Full records for the given ids, in the order of `ids` (used to build one result page). */
+  FindByIds(db: Db, ids: readonly string[]): PatientRecord[] {
+    if (ids.length === 0) return [];
+    const marks = ids.map(() => '?').join(',');
+    const rows = db.prepare(`SELECT ${SELECT_COLUMNS} FROM patients WHERE id IN (${marks})`).all(...ids) as RawRow[];
+    const byId = new Map(rows.map((row) => [row.id as string, this.ToRecord(row)]));
+    return ids.flatMap((id) => byId.get(id) ?? []);
   }
 
   /** Same last name + date of birth, or same phone (BR-PAT-04). Includes inactive patients. */

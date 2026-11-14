@@ -7,6 +7,7 @@ export class LoginPage extends BasePage {
   private readonly passwordField: Locator;
   private readonly signInButton: Locator;
   private readonly errorBanner: Locator;
+  private readonly noticeBanner: Locator;
   private readonly heading: Locator;
 
   constructor(page: Page) {
@@ -15,11 +16,18 @@ export class LoginPage extends BasePage {
     this.passwordField = page.getByLabel('Password');
     this.signInButton = page.getByRole('button', { name: 'Sign in' });
     this.errorBanner = page.getByRole('alert');
+    this.noticeBanner = page.getByRole('status').filter({ hasText: /\S/ });
     this.heading = page.getByRole('heading', { level: 1 });
   }
 
+  /** The login form is rendered at the application root for anonymous visitors. */
   protected get pageName(): string {
-    return 'Login';
+    return 'Home';
+  }
+
+  /** Opens the explicit /login route (data.json pages.list "LoginRoute"). */
+  async OpenLoginRoute(): Promise<void> {
+    await this.page.goto(this.data.GetPagePath('LoginRoute'));
   }
 
   async ExpectFormVisible(): Promise<void> {
@@ -55,11 +63,15 @@ export class LoginPage extends BasePage {
     await this.signInButton.click();
   }
 
-  async SignInAs(user: UserData): Promise<void> {
+  async SignInAs(user: Pick<UserData, 'username' | 'password'>): Promise<void> {
     await this.SubmitCredentials(user.username, user.password);
   }
 
   async ExpectErrorMessage(message: string): Promise<void> {
-    await expect(this.errorBanner).toContainText(message);
+    await expect(this.errorBanner.first()).toContainText(message);
+  }
+
+  async ExpectNotice(message: string): Promise<void> {
+    await expect(this.noticeBanner.first()).toContainText(message);
   }
 }

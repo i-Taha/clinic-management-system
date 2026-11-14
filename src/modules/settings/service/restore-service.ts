@@ -6,8 +6,9 @@ import type { BackupRegistryRepository } from '../repository/backup-registry-rep
 import type { BackupManifest, OpenedBackup, RestoreOutcome } from '../types/backup-types';
 import type { ActorContext } from '../types/settings-types';
 import { BuildAuditEvent } from './audit-events';
+import { CountAuditRows, ReadHeadHash } from './audit-anchor';
 import type { BackupService } from './backup-service';
-import { BuildContainer, CollectSchemaVersions, ReadAuditHeadHash, Sha256Hex } from './backup-container';
+import { BuildContainer, CollectSchemaVersions, Sha256Hex } from './backup-container';
 import { ChooseIterations, DeriveBackupKey, SealBackup, type DerivedBackupKey } from './backup-crypto';
 import { BuildBackupFileName, MASTER_KEY_FILE, ReadMasterKeyFile, WriteFileAtomically } from './backup-files';
 import { InspectBackup, type InspectFailure, type InspectResult } from './backup-inspector';
@@ -30,6 +31,12 @@ const FAILURE_RESPONSES: Record<InspectFailure, { status: number; code: string; 
     status: 422,
     code: 'BACKUP_WRONG_PASSPHRASE',
     message: 'The passphrase is wrong, or the backup file is damaged.',
+  },
+  AUDIT: {
+    status: 422,
+    code: 'BACKUP_AUDIT_CHAIN_FAILED',
+    message:
+      'The audit log inside the backup failed verification (broken chain or head hash mismatch). The restore was refused.',
   },
   CONTENT: { status: 422, code: 'BACKUP_INVALID', message: 'The backup content is damaged.' },
   INTEGRITY: {
@@ -111,6 +118,7 @@ export class RestoreService {
       allowLowIterations: this.backups.allowLowIterations,
       currentSchemaVersions: CollectSchemaVersions(this.ctx.db),
       currentTables: this.backups.ListTables(),
+      currentAuditKey: this.ctx.crypto.keys.auditChainKey,
     });
   }
 
@@ -158,6 +166,7 @@ export class RestoreService {
     actor: ActorContext,
   ): RestoreOutcome {
     const opened = inspected.opened as OpenedBackup;
+    const liveAuditRows = CountAuditRows(this.ctx.db);
     const safetyFile = this.WriteSafetyBackup(directory, safetyKey, actor);
     const stagedKeyPath = this.StageKeyReplacement(opened);
     const restoreId = this.ctx.ids.NewId();
@@ -195,7 +204,8 @@ export class RestoreService {
         { cause: error instanceof Error ? error.name : 'error' },
       );
     }
-    const warnings: string[] = [];
+    // minus the backup.restore row the swap itself appended
+    const warnings = this.LostAuditWarnings(liveAuditRows, safetyFile);
     const keyReplaced = this.CommitKeyReplacement(stagedKeyPath, warnings);
     return {
       backupId: restoreId,
@@ -206,6 +216,16 @@ export class RestoreService {
       checks: inspected.checks,
       warnings,
     };
+  }
+
+  /** Audit rows newer than the backup disappear from the live log; they stay in the safety backup (F-03). */
+  private LostAuditWarnings(liveAuditRows: number, safetyFile: string): string[] {
+    // minus the backup.restore row the swap itself appended
+    const lost = liveAuditRows - Math.max(0, CountAuditRows(this.ctx.db) - 1);
+    if (lost <= 0) return [];
+    return [
+      `${lost} audit rows written after the backup are not in the restored log; they are kept in the safety backup ${safetyFile}.`,
+    ];
   }
 
   private WriteSafetyBackup(directory: string, key: DerivedBackupKey, actor: ActorContext): string {
@@ -220,7 +240,7 @@ export class RestoreService {
       schemaVersions: CollectSchemaVersions(this.ctx.db),
       dbSha256: Sha256Hex(dbBytes),
       dbBytes: dbBytes.length,
-      auditHeadHash: ReadAuditHeadHash(this.ctx.ports.audit),
+      auditHeadHash: ReadHeadHash(this.ctx.db),
       keyIncluded: keyBytes !== null,
     };
     const fileBytes = SealBackup(key, BuildContainer(manifest, keyBytes, dbBytes));

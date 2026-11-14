@@ -123,6 +123,8 @@ export interface SessionUserDto {
   mustChangePassword: boolean;
   idleTimeoutSeconds: number;
   breakGlass: { breakGlassId: string; patientId: string; expiresAt: string } | null;
+  /** F-16: shown to users who manage accounts while demo accounts still use default passwords. */
+  securityNotice: string | null;
 }
 
 export interface RequestMeta {

@@ -87,6 +87,10 @@ describe('edit, issue and cancel', () => {
     expect((await As(h, 'doctor2').patch(`/prescriptions/${id}`).send({ notes: 'x' })).status).toBe(403);
     expect((await As(h, 'doctor2').post(`/prescriptions/${id}/issue`).send({})).status).toBe(403);
     expect((await As(h, 'doctor2').post(`/prescriptions/${id}/cancel`).send({ reason: 'x' })).status).toBe(403);
+    // F-06: each service-level denial is audited (committed, not rolled back with the cancel transaction)
+    const denied = h.audits.filter((entry) => entry.event.action === 'rx.denied');
+    expect(denied).toHaveLength(3);
+    expect(denied.every((entry) => entry.event.outcome === 'denied' && entry.event.entityId === id)).toBe(true);
   });
 
   it('cancel needs a reason, works for draft and issued, emits PrescriptionCancelled, never deletes rows (G-07)', async () => {

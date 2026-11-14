@@ -39,8 +39,8 @@ test.describe('Application shell smoke @smoke @P1 @shell', () => {
   });
 });
 
-test.describe('Login flows @needs-aut @P1 @auth', () => {
-  test.fixme('valid credentials open the shell for every role @needs-aut @FR-AUTH-001', async ({
+test.describe('Login flows @P1 @auth', () => {
+  test('valid credentials open the shell for every role @FR-AUTH-001', async ({
     data,
     signInAs,
   }) => {
@@ -53,7 +53,7 @@ test.describe('Login flows @needs-aut @P1 @auth', () => {
     }
   });
 
-  test.fixme('wrong password shows the generic error @needs-aut @FR-AUTH-002', async ({
+  test('wrong password shows the generic error @FR-AUTH-002', async ({
     loginPage,
     data,
   }) => {

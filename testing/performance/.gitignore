@@ -1,0 +1,8 @@
+# generated synthetic feeders (re-create with run-load-tests.ps1 -Action Prepare); credentials of synthetic load users
+data/*.csv
+data/volume-summary.json
+nbomber/ClinicLoadTests/bin/
+nbomber/ClinicLoadTests/obj/
+reports/**/results.jtl
+reports/**/stop.flag
+reports/**/html/

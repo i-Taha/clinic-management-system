@@ -7,6 +7,7 @@ import { StaffProfileRepository } from '../repository/staff-profile-repository';
 import { UserRepository } from '../repository/user-repository';
 import type { AuthDeps } from '../types/auth-types';
 import { AuthService } from './auth-service';
+import { DemoAccountCheck } from './demo-account-check';
 import { BreakGlassService } from './break-glass-service';
 import { LoadCommonPasswords } from './common-passwords';
 import { PasswordPolicyService } from './password-policy-service';
@@ -18,6 +19,7 @@ import { UserService } from './user-service';
 export interface AuthServices {
   deps: AuthDeps;
   auth: AuthService;
+  demoAccounts: DemoAccountCheck;
   passwords: PasswordService;
   users: UserService;
   sessions: SessionService;
@@ -57,6 +59,7 @@ export function BuildAuthServices(ctx: ModuleContext): AuthServices {
   const sessions = new SessionService(deps, sessionRepository, userRepository, permissions, (userId) =>
     breakGlass.GetActiveGrant(userId),
   );
+  const demoAccounts = new DemoAccountCheck(deps, userRepository);
   const policy = new PasswordPolicyService({
     minLength: ctx.config.passwordMinLength,
     blocklist: LoadCommonPasswords(ctx.config.appRoot, ctx.logger),
@@ -65,7 +68,8 @@ export function BuildAuthServices(ctx: ModuleContext): AuthServices {
   });
   return {
     deps,
-    auth: new AuthService(deps, userRepository, sessions, permissions),
+    auth: new AuthService(deps, userRepository, sessions, permissions, demoAccounts),
+    demoAccounts,
     passwords: new PasswordService(deps, userRepository, history, policy, sessions),
     users: new UserService(deps, userRepository, roles, staff, history, policy, sessions),
     sessions,

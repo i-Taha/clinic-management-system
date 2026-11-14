@@ -9,11 +9,19 @@ export interface ReportColumn {
   kind: ColumnKind;
 }
 
+export interface SectionPaging {
+  page: number;
+  pageSize: number;
+  total: number;
+  hasMore: boolean;
+}
+
 export interface ReportSection {
   id: string;
   title: string;
   columns: ReportColumn[];
   rows: Array<Record<string, ReportCell>>;
+  paging?: SectionPaging;
 }
 
 export interface SummaryItem {

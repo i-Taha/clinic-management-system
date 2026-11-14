@@ -1,6 +1,6 @@
 # Test Execution Report (template)
 
-Copy this template for each sprint/release into the section "Reports" below. Fill only with **real** results and evidence links (G-25). Nothing has been executed yet.
+Copy this template for each sprint/release into the section "Reports" below. Fill only with **real** results and evidence links (G-25). The first real execution is TER-001 below (E2E UI suite only; other test types are not yet executed in this report).
 
 ## Report header
 | Field | Value |
@@ -56,3 +56,61 @@ Met / Not met per criterion in `test-plan.md` section 4; recommendation to the h
 
 ## Reports
 (none yet)
+
+
+---
+
+# Reports
+
+## TER-001 - E2E UI suite (Playwright, pass E2E-1)
+| Field | Value |
+|-------|-------|
+| Report ID | TER-001 |
+| Sprint / Release | E2E-1 on the integrated build (dist/ built before the run, not rebuilt) |
+| Date | 2026-11-15 |
+| Build / commit | working tree (no git used); package version 0.1.0 |
+| Environment | Windows 11, Node 24, Playwright 1.65 Chromium, 2 workers, isolated temp DATA_DIR per run, app on 127.0.0.1:4191, `SEED_PATIENTS=20`, `PBKDF2_ITERATIONS=1000` (NODE_ENV=test) |
+| Executed by | Tester/QA Automation agent |
+| Reviewed by | not yet reviewed |
+
+### 1. Summary (UI automation only)
+| Metric | Value |
+|--------|-------|
+| Automated UI tests | 211 (17 spec files) |
+| Passed / failed / skipped | 199 / 0 / 12 (11 `test.fixme` for open defects BUG-004, BUG-005, BUG-006; 1 environmental skip TC-APT-016) |
+| Runs | Final runs A and B identical: 5.5 min and 5.1 min (earlier development runs are not counted) |
+| Flaky tests | 0 in the two final runs (3 intermittent failures found in earlier runs were fixed, see E2E-1.md) |
+| Open defects found | 3 (0 critical, 0 high, 1 medium, 2 low) |
+| Accessibility | axe WCAG 2.1 AA, serious/critical: 0 on login, dashboard, patient list, patient form and record, appointment calendar, queue, visit workspace (4 tabs), invoice editor + payment dialog, inventory, audit, reports, settings, users, my account |
+| Not covered | see `planning/module-reports/E2E-1.md` |
+
+### 2. Results by module (tests, not catalogue cases)
+| Module | Passed | Failed | Skipped | Notes |
+|--------|--------|--------|---------|-------|
+| AUT (auth, rbac, account, users) | 54 | 0 | 10 | skipped: BUG-004 (1), BUG-005 (9) |
+| PAT | 20 | 0 | 0 | |
+| APT | 12 | 0 | 1 | TC-APT-016 needs a free slot today (Sunday run) |
+| VIS | 21 | 0 | 1 | BUG-006 |
+| RX (prescriptions, labs) | 10 | 0 | 0 | |
+| BIL | 14 | 0 | 0 | |
+| INV | 12 | 0 | 0 | |
+| RPT | 10 | 0 | 0 | |
+| AUD | 7 | 0 | 0 | |
+| SET (settings, backup, modules) | 9 | 0 | 0 | |
+| ACC (axe) | 15 | 0 | 0 | |
+| Shell smoke (+ login data-driven) | 15 | 0 | 0 | |
+| SEC / ISO / DEP / PRF | - | - | - | not executed in this report |
+
+### 3. Failed and blocked cases
+No failed test in the final runs. Defect-linked (`test.fixme`):
+| TC | Defect | Severity | Status | Notes |
+|----|--------|----------|--------|-------|
+| TC-AUT-008 (partly), TC-AUT-014 | BUG-005 | Medium | New | non-admin roles can open the /users and /appointments/schedules screens |
+| TC-AUT-001 (route /login) | BUG-004 | Low | New | "Page not found" after sign-in from /login |
+| TC-VIS-011 (message) | BUG-006 | Low | New | sign-note error not actionable |
+
+### 4. Defects summary
+BUG-004 (Low), BUG-005 (Medium), BUG-006 (Low): all New; see `bugs/bug-log.md`. No critical/high open; BUG-005 should be fixed before sign-off of US-AUT-002.
+
+### 5. Security, accessibility and performance results
+Accessibility: see summary. Security: only RBAC/401/403 UI+API checks from this suite; no security-scan results here. Performance: not measured here (see testing/performance).

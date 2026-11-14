@@ -57,6 +57,11 @@ export function CreateModule(ctx: ModuleContext): ClinicModule {
   RegisterUserRoutes(router, ctx, services);
   RegisterBreakGlassRoutes(router, ctx, services);
   publicApi = CreateAuthPublicApi(services);
+  if (ctx.config.nodeEnv !== 'test') {
+    void services.demoAccounts.Run().catch((error: unknown) => {
+      ctx.logger.Warn('demo account check failed', { error: error instanceof Error ? error.name : 'unknown' });
+    });
+  }
   RegisterReportQueries(ctx);
 
   const reaper =

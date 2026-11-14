@@ -2,11 +2,11 @@ import type { SessionContext } from '../../../shared/contracts';
 import { AppError, ErrorCode } from '../../../shared/http';
 import type { UserRepository } from '../repository/user-repository';
 import type { AuthDeps, RequestMeta, SessionUserDto, UserRecord } from '../types/auth-types';
+import type { DemoAccountCheck } from './demo-account-check';
 import type { PermissionService } from './permission-service';
 import type { SessionService } from './session-service';
 
 export const INVALID_CREDENTIALS_MESSAGE = 'Invalid username or password.';
-export const ACCOUNT_LOCKED_MESSAGE = 'Account temporarily locked. Try again later.';
 const MINUTE_MS = 60_000;
 
 export interface LoginResult {
@@ -28,6 +28,7 @@ export class AuthService {
     private readonly users: UserRepository,
     private readonly sessions: SessionService,
     private readonly permissions: PermissionService,
+    private readonly demoAccounts: DemoAccountCheck,
   ) {}
 
   async Login(username: string, password: string, meta: RequestMeta): Promise<LoginResult> {
@@ -47,7 +48,8 @@ export class AuthService {
         outcome: 'denied',
         summary: 'login attempt while locked',
       });
-      throw new AppError(423, ErrorCode.ACCOUNT_LOCKED, ACCOUNT_LOCKED_MESSAGE);
+      // F-07: same generic 401 as an unknown user (no account enumeration); the lock stays audited.
+      throw InvalidCredentials();
     }
     if (!verification.valid) throw this.RecordWrongPassword(user, meta);
     const upgradedHash = verification.needsRehash ? await this.deps.hasher.Hash(password) : null;
@@ -193,6 +195,7 @@ export class AuthService {
       id,
       role,
       ...rest,
+      securityNotice: rest.permissions.includes('users.manage') ? this.demoAccounts.GetNotice() : null,
       permissions: [...rest.permissions],
       idleTimeoutSeconds: this.deps.config.sessionTimeoutMinutes * 60,
     };

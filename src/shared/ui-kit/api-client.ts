@@ -23,7 +23,7 @@ interface Envelope<T> {
   success: boolean;
   data: T | null;
   error: ApiErrorBody | null;
-  meta?: { total?: number; page?: number; pageSize?: number; requestId?: string };
+  meta?: { total?: number; hasMore?: boolean; page?: number; pageSize?: number; requestId?: string };
 }
 
 let csrfToken = '';

@@ -71,6 +71,9 @@ describe('US-VIS-003 draft notes', () => {
   it('only the authoring doctor edits a draft; a draft cannot be created on a completed visit', async () => {
     const note = await DraftNote();
     expect((await Call(harness, 'patch', `/notes/${note.id}`, 'doctor2', { body: 'hijack' })).status).toBe(403);
+    // F-06: the wrong-author attempt is audited as a denial (IDs only, no note content)
+    expect(harness.audit.at(-1)).toMatchObject({ action: 'note.edit_denied', outcome: 'denied', entityId: note.id });
+    expect(JSON.stringify(harness.audit.at(-1))).not.toContain('hijack');
     harness.db.prepare("UPDATE visits SET status = 'completed', ended_at = started_at").run();
     expect((await Call(harness, 'post', `/visits/${visitId}/notes`, 'doctor', { body: 'late' })).status).toBe(409);
     expect((await Call(harness, 'patch', '/notes/nope', 'doctor', { body: 'x' })).status).toBe(404);
@@ -100,6 +103,7 @@ describe('US-VIS-004 sign and lock', () => {
     const note = await DraftNote();
     await WithChiefComplaint();
     expect((await Call(harness, 'post', `/notes/${note.id}/sign`, 'doctor2')).status).toBe(403);
+    expect(harness.audit.at(-1)).toMatchObject({ action: 'note.sign_denied', outcome: 'denied', entityId: note.id });
     for (const role of ['nurse', 'receptionist', 'pharmacist']) {
       expect((await Call(harness, 'post', `/notes/${note.id}/sign`, role)).status).toBe(403);
     }

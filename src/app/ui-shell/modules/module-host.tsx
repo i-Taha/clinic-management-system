@@ -1,10 +1,11 @@
 import { createElement, lazy, Suspense, useMemo, type ComponentType, type ReactNode } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Banner, EmptyState, Skeleton, type ModuleUi } from '../../../shared/ui-kit';
 import { useAuth } from '../auth/auth-context';
 import { ModuleErrorBoundary } from './module-error-boundary';
 import { ResolveHomePath } from './home-path';
 import { GetNavItems, GetRegisteredModules, type RegisteredModule } from './module-registry';
+import { CanOpenRoute } from './route-access';
 
 function ModuleRoutes({ ui }: { ui: ModuleUi }) {
   return (
@@ -29,7 +30,8 @@ function CreateLazyModule(module: RegisteredModule): ComponentType {
 
 function ModuleScreen({ module, children }: { module: RegisteredModule; children: ReactNode }) {
   const { HasPermission } = useAuth();
-  const allowed = module.manifest.ui.navItems.some((item) => HasPermission(item.permission));
+  const { pathname } = useLocation();
+  const allowed = CanOpenRoute(pathname, module.manifest.ui.navItems, HasPermission);
   if (!allowed) {
     return (
       <Banner kind="warning" title="Access restricted">
@@ -66,6 +68,7 @@ export function ModuleHost() {
           )
         }
       />
+      <Route path="/login" element={<Navigate to="/" replace />} />
       {modules.flatMap(({ module, screen }) =>
         module.basePaths.map((basePath) => (
           <Route

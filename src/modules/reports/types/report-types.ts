@@ -11,11 +11,20 @@ export interface ReportColumn {
   kind: ColumnKind;
 }
 
+export interface SectionPaging {
+  page: number;
+  pageSize: number;
+  total: number;
+  hasMore: boolean;
+}
+
 export interface ReportSection {
   id: string;
   title: string;
   columns: ReportColumn[];
   rows: ReportRow[];
+  /** Present only when `rows` is one page of a longer list; summary figures still cover every row. */
+  paging?: SectionPaging;
 }
 
 export interface SummaryItem {

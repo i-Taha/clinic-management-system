@@ -9,6 +9,7 @@ import {
   CsrfProtection,
   ErrorHandler,
   GeneralRateLimiter,
+  OverloadGuard,
   HostGuard,
   NoStoreForApi,
   RequestIdMiddleware,
@@ -77,6 +78,13 @@ export function CreateServer(deps: ServerDeps): Express {
 
   const api = express.Router();
   api.use(NoStoreForApi());
+  api.use(
+    OverloadGuard({
+      maxConcurrent: config.maxConcurrentRequests,
+      maxEventLoopLagMs: config.maxEventLoopLagMs,
+      retryAfterSeconds: config.overloadRetryAfterSeconds,
+    }),
+  );
   api.use(GeneralRateLimiter(config.rateLimitEnabled));
   api.use(SessionAuth(() => portRegistry.ports.session, { publicPaths: PUBLIC_API_PATHS }));
   api.use(

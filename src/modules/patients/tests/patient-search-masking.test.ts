@@ -39,6 +39,21 @@ describe('US-PAT-002 search', () => {
     expect(response.body.data[0].lastName).toBe('Anderson');
   });
 
+  it('PERF-02: a name search returns one sorted page with total and hasMore (only that page is fully loaded)', async () => {
+    await SeedThree();
+    const first = await As(kit, 'receptionist').get('/patients?q=and&pageSize=1');
+    expect(first.body.data.map((p: { lastName: string }) => p.lastName)).toEqual(['Anderson']);
+    expect(first.body.meta).toMatchObject({ page: 1, pageSize: 1, total: 2, hasMore: true });
+    const second = await As(kit, 'receptionist').get('/patients?q=and&pageSize=1&page=2');
+    expect(second.body.data.map((p: { lastName: string }) => p.lastName)).toEqual(['Andrews']);
+    expect(second.body.meta).toMatchObject({ total: 2, hasMore: false });
+    const beyond = await As(kit, 'receptionist').get('/patients?q=and&pageSize=1&page=5');
+    expect(beyond.body.data).toEqual([]);
+    expect(beyond.body.meta).toMatchObject({ total: 2, hasMore: false });
+    const mrn = await As(kit, 'receptionist').get('/patients?q=MRN-000002&pageSize=1');
+    expect(mrn.body.meta).toMatchObject({ total: 1, hasMore: false });
+  });
+
   it('AC-002-2: exact MRN returns exactly that patient', async () => {
     await SeedThree();
     const response = await As(kit, 'receptionist').get('/patients?q=MRN-000002');

@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import type { Db } from '../../../shared/db';
-import type { AuditPort } from '../../../shared/contracts';
 import type { BackupManifest, OpenedBackup } from '../types/backup-types';
 
 const manifestSchema = z.strictObject({
@@ -64,17 +63,6 @@ export function CollectSchemaVersions(db: Db): Record<string, number> {
     version: number;
   }>;
   return Object.fromEntries(rows.map((row) => [row.module, row.version]));
-}
-
-/** Optional capability of the audit port: AUD may expose the chain head hash for anchoring. */
-export function ReadAuditHeadHash(audit: AuditPort): string | null {
-  const candidate = audit as AuditPort & { GetHeadHash?: () => string | null };
-  if (typeof candidate.GetHeadHash !== 'function') return null;
-  try {
-    return candidate.GetHeadHash() ?? null;
-  } catch {
-    return null;
-  }
 }
 
 export function SameSchemaVersions(a: Record<string, number>, b: Record<string, number>): boolean {

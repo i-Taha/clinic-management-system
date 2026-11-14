@@ -63,12 +63,12 @@ function PrintView({ report }: { report: ReportResult }) {
   );
 }
 
-function ReportBody({ report }: { report: LoadState<ReportResult> }) {
+function ReportBody({ report, onPage }: { report: LoadState<ReportResult>; onPage: (page: number) => void }) {
   if (report.error) return <Banner kind="error">{report.error}</Banner>;
   if (!report.data) return <Skeleton lines={5} />;
   return (
     <div className={report.loading ? 'rpt-refreshing' : ''}>
-      <ReportView report={report.data} />
+      <ReportView report={report.data} onPage={onPage} />
     </div>
   );
 }
@@ -106,7 +106,7 @@ export function ReportPage() {
         ) : null}
       </div>
       <ReportFilters key={name} name={name} applied={applied} onApply={setApplied} />
-      <ReportBody report={report} />
+      <ReportBody report={report} onPage={(page) => setApplied({ ...applied, page: String(page) })} />
     </div>
   );
 }

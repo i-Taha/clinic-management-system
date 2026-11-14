@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { BackupCryptoError, OpenBackupFile } from './backup-crypto';
 import { ParseContainer, Sha256Hex, SameSchemaVersions } from './backup-container';
+import { CheckSnapshotAudit } from './audit-anchor';
 import { StageDatabase, type StagedDatabase } from './staged-database';
 import type { OpenedBackup, VerifyCheck } from '../types/backup-types';
 
 export type InspectFailure =
-  'MISSING' | 'CHECKSUM' | 'FORMAT' | 'PASSPHRASE' | 'CONTENT' | 'INTEGRITY' | 'SCHEMA';
+  'MISSING' | 'CHECKSUM' | 'FORMAT' | 'PASSPHRASE' | 'CONTENT' | 'INTEGRITY' | 'SCHEMA' | 'AUDIT';
 
 export interface InspectInput {
   filePath: string;
@@ -15,6 +16,8 @@ export interface InspectInput {
   allowLowIterations: boolean;
   currentSchemaVersions: Record<string, number>;
   currentTables: string[];
+  /** Audit chain key of the running installation (used when the backup carries no key). */
+  currentAuditKey: Buffer;
 }
 
 export interface InspectResult {
@@ -114,5 +117,17 @@ function InspectDatabase(input: InspectInput, opened: OpenedBackup, checks: Veri
     );
   }
   checks.push(pass('schema', 'Schema versions match the running application.'));
+
+  const audit = CheckSnapshotAudit({
+    snapshotPath: staged.path,
+    manifestHeadHash: opened.manifest.auditHeadHash,
+    backupKeyBytes: opened.keyBytes,
+    liveAuditKey: input.currentAuditKey,
+  });
+  if (!audit.ok) {
+    staged.Dispose();
+    return Failed(checks, fail('audit', audit.detail), 'AUDIT');
+  }
+  checks.push(pass('audit', audit.detail));
   return { ok: true, checks, opened, staged };
 }

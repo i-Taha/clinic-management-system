@@ -15,6 +15,9 @@ const COLUMNS = `id, patient_id AS patientId, doctor_id AS doctorId, start_at AS
 
 const ACTIVE_LIST = ACTIVE_STATUSES.map((status) => `'${status}'`).join(',');
 
+const FILTER_CLAUSE = `(? IS NULL OR start_at >= ?) AND (? IS NULL OR start_at < ?)
+  AND (? IS NULL OR doctor_id = ?) AND (? IS NULL OR patient_id = ?) AND (? IS NULL OR status = ?)`;
+
 export interface NewAppointment {
   id: string;
   patientId: string;
@@ -89,27 +92,32 @@ export class AppointmentRepository {
     return db.prepare(`SELECT ${COLUMNS} FROM appointments WHERE id = ?`).get(id) as AppointmentRow | undefined;
   }
 
-  List(db: Db, filter: AppointmentFilter, limit: number): AppointmentRow[] {
+  private FilterParams(filter: AppointmentFilter): (string | null)[] {
+    return [
+      filter.fromIso ?? null,
+      filter.fromIso ?? null,
+      filter.toIso ?? null,
+      filter.toIso ?? null,
+      filter.doctorId ?? null,
+      filter.doctorId ?? null,
+      filter.patientId ?? null,
+      filter.patientId ?? null,
+      filter.status ?? null,
+      filter.status ?? null,
+    ];
+  }
+
+  List(db: Db, filter: AppointmentFilter, limit: number, offset = 0): AppointmentRow[] {
     return db
-      .prepare(
-        `SELECT ${COLUMNS} FROM appointments
-         WHERE (? IS NULL OR start_at >= ?) AND (? IS NULL OR start_at < ?)
-           AND (? IS NULL OR doctor_id = ?) AND (? IS NULL OR patient_id = ?) AND (? IS NULL OR status = ?)
-         ORDER BY start_at, id LIMIT ?`,
-      )
-      .all(
-        filter.fromIso ?? null,
-        filter.fromIso ?? null,
-        filter.toIso ?? null,
-        filter.toIso ?? null,
-        filter.doctorId ?? null,
-        filter.doctorId ?? null,
-        filter.patientId ?? null,
-        filter.patientId ?? null,
-        filter.status ?? null,
-        filter.status ?? null,
-        limit,
-      ) as AppointmentRow[];
+      .prepare(`SELECT ${COLUMNS} FROM appointments WHERE ${FILTER_CLAUSE} ORDER BY start_at, id LIMIT ? OFFSET ?`)
+      .all(...this.FilterParams(filter), limit, offset) as AppointmentRow[];
+  }
+
+  Count(db: Db, filter: AppointmentFilter): number {
+    const row = db
+      .prepare(`SELECT COUNT(*) AS total FROM appointments WHERE ${FILTER_CLAUSE}`)
+      .get(...this.FilterParams(filter)) as { total: number };
+    return row.total;
   }
 
   /** Active appointment of the same doctor overlapping [startIso, endIso) (BR-APT-02). */

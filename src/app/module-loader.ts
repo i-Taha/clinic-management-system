@@ -3,7 +3,7 @@ import { Router as CreateExpressRouter } from 'express';
 import type { Logger } from '../shared/logger';
 import { GetLogger } from '../shared/logger';
 import type { EventBus } from '../shared/events';
-import { AppError, ErrorCode } from '../shared/http';
+import { AppError, ErrorCode, FindUnauthorizedRoutes, IsClientCausedError } from '../shared/http';
 import { CircuitBreaker, type CircuitBreakerOptions } from './circuit-breaker';
 import type {
   ClinicModule,
@@ -134,6 +134,22 @@ export class ModuleLoader {
     }));
   }
 
+  /**
+   * Startup self-check (security-design 4, T-23, F-05): lists routes of loaded modules that declare neither
+   * Authorize nor RequireSession. `publicRoutes` entries look like 'POST /auth/login'.
+   */
+  FindUnprotectedRoutes(
+    publicRoutes: readonly string[],
+  ): Array<{ code: ModuleCode; core: boolean; routes: string[] }> {
+    const findings: Array<{ code: ModuleCode; core: boolean; routes: string[] }> = [];
+    for (const record of this.records.values()) {
+      if (!record.module?.router) continue;
+      const routes = FindUnauthorizedRoutes(record.module.router, publicRoutes);
+      if (routes.length > 0) findings.push({ code: record.registration.code, core: record.status.core, routes });
+    }
+    return findings;
+  }
+
   /** One router that mounts every loaded module behind a prefix gate and an error-attribution hook. */
   CreateRouter(): Router {
     const outer = CreateExpressRouter();
@@ -205,7 +221,7 @@ export class ModuleLoader {
       if (res.locals.faultModule === undefined && this.MatchesPrefix(req.path, prefixes)) {
         res.locals.faultModule = code;
         // Client errors (4xx AppError) are normal behaviour, not module faults.
-        if (!(error instanceof AppError && error.status < 500)) this.RecordRuntimeError(code, error);
+        if (!IsClientCausedError(error)) this.RecordRuntimeError(code, error);
       }
       next(error);
     };

@@ -4,7 +4,13 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { OpenBackupFile } from '../service/backup-crypto';
 import { CollectSchemaVersions, ParseContainer, Sha256Hex } from '../service/backup-container';
 import { ScanFileForCanaries } from '../service/plaintext-scan';
-import { BackupPath, CreateBackupViaApi, FlipByte, InsertEncryptedPatient } from './helpers/data-helpers';
+import {
+  BackupPath,
+  CreateBackupViaApi,
+  FlipByte,
+  InsertAuditRow,
+  InsertEncryptedPatient,
+} from './helpers/data-helpers';
 import { CreateHarness, MASTER_KEY_BYTES, PASSPHRASE, type Harness } from './helpers/harness';
 
 let harness: Harness;
@@ -40,14 +46,14 @@ describe('US-SET-003 encrypted backup (AC-SET-003-1)', () => {
     expect(harness.published).toContainEqual({ name: 'BackupCompleted', payload: { backupId: created.id } });
   });
 
-  it('stores a manifest with dbSha256, schema versions, app version, audit head (null without AUD support) and the key', async () => {
+  it('stores a manifest with dbSha256, schema versions, app version, audit head hash (genesis for an empty log) and the key', async () => {
     const created = await CreateBackupViaApi(harness);
     const file = readFileSync(BackupPath(harness, created.fileName));
     const opened = ParseContainer(await OpenBackupFile(file, PASSPHRASE, true));
     expect(opened.manifest).toMatchObject({
       format: 'CMSBK1',
       appVersion: '0.1.0-test',
-      auditHeadHash: null,
+      auditHeadHash: '0'.repeat(64),
       keyIncluded: true,
     });
     expect(opened.manifest.dbSha256).toBe(Sha256Hex(opened.dbBytes));
@@ -57,15 +63,17 @@ describe('US-SET-003 encrypted backup (AC-SET-003-1)', () => {
     expect(opened.dbBytes.subarray(0, 15).toString('ascii')).toBe('SQLite format 3');
   });
 
-  it('records the audit head hash when the audit port exposes one', async () => {
-    harness.Cleanup();
-    const audit = Object.assign({ Record: () => undefined }, { GetHeadHash: () => 'f'.repeat(64) });
-    harness = CreateHarness({ audit });
+  it('records the head hash of the snapshot chain in the manifest', async () => {
+    InsertAuditRow(harness, 'audit-1');
+    InsertAuditRow(harness, 'audit-2');
     const created = await CreateBackupViaApi(harness);
     const opened = ParseContainer(
       await OpenBackupFile(readFileSync(BackupPath(harness, created.fileName)), PASSPHRASE, true),
     );
-    expect(opened.manifest.auditHeadHash).toBe('f'.repeat(64));
+    const head = harness.db.prepare('SELECT row_hash AS h FROM audit_log ORDER BY seq DESC LIMIT 1').get() as {
+      h: string;
+    };
+    expect(opened.manifest.auditHeadHash).toBe(head.h);
   });
 
   it('writes only to the configured backup directory and leaves no temp files', async () => {
@@ -152,6 +160,7 @@ describe('verify endpoint', () => {
       'manifest',
       'integrity',
       'schema',
+      'audit',
     ]);
     expect((await harness.Agent().get('/backups')).body.data.items[0].status).toBe('verified');
   });

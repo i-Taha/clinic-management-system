@@ -30,6 +30,12 @@ export const appConfigSchema = z
     forcePasswordChangeOnFirstLogin: z.boolean(),
     openBrowser: z.boolean(),
     rateLimitEnabled: z.boolean(),
+    /** Overload protection (PERF-05): concurrent API requests before 503 SERVER_BUSY; 0 turns the limit off. */
+    maxConcurrentRequests: z.number().int().min(0).max(10_000),
+    /** Event-loop delay (ms) above which new API requests get 503 SERVER_BUSY; 0 turns the check off. */
+    maxEventLoopLagMs: z.number().int().min(0).max(60_000),
+    /** `Retry-After` seconds sent with 503 SERVER_BUSY. */
+    overloadRetryAfterSeconds: z.number().int().min(1).max(300),
   })
   .superRefine((value, ctx) => {
     if (value.nodeEnv !== 'test' && value.pbkdf2Iterations < MIN_PRODUCTION_PBKDF2_ITERATIONS) {

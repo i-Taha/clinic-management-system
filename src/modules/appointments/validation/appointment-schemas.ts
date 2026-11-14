@@ -3,6 +3,8 @@ import { APPOINTMENT_STATUSES } from '../types/appointment-types';
 import { IsIsoDate } from '../types/time-utils';
 
 export const MAX_REASON_LENGTH = 500;
+export const DEFAULT_PAGE_SIZE = 50;
+export const MAX_PAGE_SIZE = 200;
 
 const IdField = (label: string) => z.uuid({ error: `${label} is invalid` });
 
@@ -63,6 +65,13 @@ export const ListQuerySchema = z
     doctorId: IdField('Doctor').optional(),
     patientId: IdField('Patient').optional(),
     status: z.enum(APPOINTMENT_STATUSES, { error: 'Unknown status' }).optional(),
+    page: z.coerce.number({ error: 'page must be a number' }).int().min(1, 'page must be at least 1').max(10_000).default(1),
+    pageSize: z.coerce
+      .number({ error: 'pageSize must be a number' })
+      .int()
+      .min(1, 'pageSize must be at least 1')
+      .max(MAX_PAGE_SIZE, `pageSize must be at most ${MAX_PAGE_SIZE}`)
+      .default(DEFAULT_PAGE_SIZE),
   })
   .strict()
   .refine((query) => !query.date || (!query.from && !query.to), {

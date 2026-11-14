@@ -28,9 +28,16 @@ export interface ListInput {
   doctorId?: string;
   patientId?: string;
   status?: AppointmentRow['status'];
+  page: number;
+  pageSize: number;
 }
 
-const LIST_LIMIT = 500;
+export interface AppointmentPage {
+  rows: AppointmentDto[];
+  total: number;
+  hasMore: boolean;
+}
+
 export const RESCHEDULED_REASON = 'Rescheduled';
 
 /** US-APT-002/003/004/006: book, reschedule, cancel, no-show and reads. Business rules live here only. */
@@ -221,22 +228,24 @@ export class AppointmentService {
     return new AppointmentPresenter(this.deps, actor).ToDto(row, true);
   }
 
-  List(input: ListInput, actor: Actor): AppointmentDto[] {
+  /** One page of the list: only the rows of the requested page are read, decrypted and presented. */
+  List(input: ListInput, actor: Actor): AppointmentPage {
     const { ctx, appointments } = this.deps;
-    const range = this.RangeOf(input);
-    const rows = appointments.List(
-      ctx.db,
-      {
-        ...range,
-        doctorId: input.doctorId,
-        patientId: input.patientId,
-        status: input.status,
-      },
-      LIST_LIMIT,
-    );
-    RecordAudit(this.deps, ctx.db, actor, { action: 'appointment.list', summary: `count=${rows.length}` });
+    const filter = {
+      ...this.RangeOf(input),
+      doctorId: input.doctorId,
+      patientId: input.patientId,
+      status: input.status,
+    };
+    const offset = (input.page - 1) * input.pageSize;
+    const total = appointments.Count(ctx.db, filter);
+    const rows = appointments.List(ctx.db, filter, input.pageSize, offset);
+    RecordAudit(this.deps, ctx.db, actor, {
+      action: 'appointment.list',
+      summary: `count=${rows.length} total=${total} page=${input.page}`,
+    });
     const presenter = new AppointmentPresenter(this.deps, actor);
-    return rows.map((row) => presenter.ToDto(row, false));
+    return { rows: rows.map((row) => presenter.ToDto(row, false)), total, hasMore: offset + rows.length < total };
   }
 
   private RangeOf(input: ListInput): { fromIso?: string; toIso?: string } {

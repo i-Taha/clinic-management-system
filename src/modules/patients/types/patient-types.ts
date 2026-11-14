@@ -117,4 +117,5 @@ export interface PatientPage {
   page: number;
   pageSize: number;
   shape: string;
+  hasMore: boolean;
 }

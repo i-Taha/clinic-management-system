@@ -65,6 +65,7 @@ describe('US-SET-004 restore (AC-SET-004-1)', () => {
       'manifest',
       'integrity',
       'schema',
+      'audit',
     ]);
 
     expect(GetCounter(harness, 'mrn')).toBe(5);
@@ -276,6 +277,89 @@ describe('US-SET-004 rejected restores leave the live database untouched (AC-SET
     await ExpectUntouched();
   });
 
+  /** Crafts a sealed backup of the live DB state; `tamper` may alter the copy before it is sealed. */
+  async function CraftBackup(
+    name: string,
+    options: { tamper?: (copy: Database.Database) => void; headHash?: string | null },
+  ): Promise<string> {
+    const copyPath = join(harness.dir, `${name}.db`);
+    writeFileSync(copyPath, harness.db.serialize());
+    const copy = new Database(copyPath);
+    copy.pragma('journal_mode = DELETE');
+    options.tamper?.(copy);
+    const head = copy.prepare('SELECT row_hash AS h FROM audit_log ORDER BY seq DESC LIMIT 1').get() as
+      | { h: string }
+      | undefined;
+    copy.close();
+    const bytes = readFileSync(copyPath);
+    const container = BuildContainer(
+      {
+        format: 'CMSBK1',
+        createdAt: '2026-11-14T10:00:00.000Z',
+        appVersion: 'x',
+        schemaVersions: CollectSchemaVersions(harness.db),
+        dbSha256: Sha256Hex(bytes),
+        dbBytes: bytes.length,
+        auditHeadHash: options.headHash === undefined ? (head?.h ?? null) : options.headHash,
+        keyIncluded: true,
+      },
+      Buffer.from(MASTER_KEY_BYTES.toString('base64'), 'utf8'),
+      bytes,
+    );
+    writeFileSync(BackupPath(harness, name), SealBackup(await DeriveBackupKey(PASSPHRASE, 1000), container));
+    return name;
+  }
+
+  it('refuses a backup whose audit chain was altered (F-03) and keeps the live data', async () => {
+    await BackupThenChange();
+    const name = await CraftBackup('forged-audit.cmsbk', {
+      tamper: (copy) => {
+        copy.exec('DROP TRIGGER trg_audit_no_update');
+        copy.exec("UPDATE audit_log SET action = 'forged.action' WHERE id = 'audit-1'");
+      },
+    });
+    const res = await restore(name);
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('BACKUP_AUDIT_CHAIN_FAILED');
+    await ExpectUntouched();
+  });
+
+  it('refuses a backup whose audit head hash differs from the manifest (truncated chain, F-03)', async () => {
+    await BackupThenChange();
+    const name = await CraftBackup('truncated-audit.cmsbk', {
+      tamper: (copy) => {
+        copy.exec('DROP TRIGGER trg_audit_no_delete');
+        copy.exec("DELETE FROM audit_log WHERE id = 'audit-2'");
+      },
+      headHash: 'a'.repeat(64),
+    });
+    const res = await restore(name);
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('BACKUP_AUDIT_CHAIN_FAILED');
+    await ExpectUntouched();
+  });
+
+  it('refuses a backup whose manifest carries no head hash while the log has rows (F-03)', async () => {
+    await BackupThenChange();
+    const name = await CraftBackup('no-head.cmsbk', { headHash: null });
+    expect((await restore(name)).body.error.code).toBe('BACKUP_AUDIT_CHAIN_FAILED');
+    await ExpectUntouched();
+  });
+
+  it('accepts a valid crafted backup, keeps the safety backup and warns about rows that will be lost (F-03)', async () => {
+    await BackupThenChange();
+    const name = await CraftBackup('valid.cmsbk', {
+      tamper: (copy) => {
+        copy.exec('DROP TRIGGER trg_audit_no_delete');
+        copy.exec("DELETE FROM audit_log WHERE id = 'audit-2'");
+      },
+    });
+    const res = await restore(name);
+    expect(res.status).toBe(200);
+    expect(res.body.data.warnings.join(' ')).toMatch(/audit rows written after the backup/);
+    expect(readdirSync(harness.backupDir).some((file) => file.startsWith('pre-restore'))).toBe(true);
+  });
+
   it('a failure inside the swap (foreign-key violation) rolls back completely, including trigger changes', async () => {
     await BackupThenChange();
     const triggersBefore = TriggerNames();
@@ -299,7 +383,11 @@ describe('US-SET-004 rejected restores leave the live database untouched (AC-SET
         schemaVersions: CollectSchemaVersions(harness.db),
         dbSha256: Sha256Hex(dbBytes),
         dbBytes: dbBytes.length,
-        auditHeadHash: null,
+        auditHeadHash: (
+          harness.db.prepare('SELECT row_hash AS h FROM audit_log ORDER BY seq DESC LIMIT 1').get() as {
+            h: string;
+          }
+        ).h,
         keyIncluded: false,
       },
       null,

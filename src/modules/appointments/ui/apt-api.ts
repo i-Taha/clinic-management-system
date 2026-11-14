@@ -38,8 +38,32 @@ export async function LoadDoctors(): Promise<DoctorOption[]> {
   return (await api.Get<DoctorOption[]>('/doctors')).data;
 }
 
-export async function LoadAppointments(query: Record<string, string>): Promise<AppointmentDto[]> {
-  return (await api.Get<AppointmentDto[]>(`/appointments?${new URLSearchParams(query).toString()}`)).data;
+export interface AppointmentPage {
+  rows: AppointmentDto[];
+  total: number;
+  hasMore: boolean;
+}
+
+const UI_PAGE_SIZE = 200;
+/** Safety bound for screens that show a whole day or week: at most 5 pages (1000 rows) are fetched. */
+const UI_MAX_PAGES = 5;
+
+/** Fetches one server page (`page` is 1-based). */
+export async function LoadAppointmentPage(query: Record<string, string>, page = 1): Promise<AppointmentPage> {
+  const params = new URLSearchParams({ ...query, page: String(page), pageSize: String(UI_PAGE_SIZE) });
+  const result = await api.Get<AppointmentDto[]>(`/appointments?${params.toString()}`);
+  const total = result.meta.total ?? result.data.length;
+  return { rows: result.data, total, hasMore: result.meta.hasMore === true };
+}
+
+/** All rows of a day or week view, following `hasMore`; `hasMore` stays true only when the safety bound was hit. */
+export async function LoadAppointments(query: Record<string, string>): Promise<AppointmentPage> {
+  let combined = await LoadAppointmentPage(query, 1);
+  for (let page = 2; combined.hasMore && page <= UI_MAX_PAGES; page += 1) {
+    const next = await LoadAppointmentPage(query, page);
+    combined = { rows: [...combined.rows, ...next.rows], total: next.total, hasMore: next.hasMore };
+  }
+  return combined;
 }
 
 export async function LoadSlots(doctorId: string, date: string): Promise<SlotDto[]> {

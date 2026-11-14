@@ -69,7 +69,7 @@ export function ParseSearchQuery(raw: string | undefined): ParsedQuery {
 }
 
 /** Post-filter for the 3-character last-name bucket: full prefix / exact first name after decryption. */
-export function MatchesName(record: PatientRecord, alternatives: NameAlternative[]): boolean {
+export function MatchesName(record: Pick<PatientRecord, 'firstName' | 'lastName'>, alternatives: NameAlternative[]): boolean {
   const first = NormalizeForIndex(record.firstName);
   const last = NormalizeForIndex(record.lastName);
   return alternatives.some(
@@ -79,7 +79,7 @@ export function MatchesName(record: PatientRecord, alternatives: NameAlternative
   );
 }
 
-export function SortByName(records: PatientRecord[]): PatientRecord[] {
+export function SortByName<T extends Pick<PatientRecord, 'firstName' | 'lastName' | 'mrn'>>(records: T[]): T[] {
   return [...records].sort(
     (a, b) =>
       NormalizeForIndex(a.lastName).localeCompare(NormalizeForIndex(b.lastName)) ||

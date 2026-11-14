@@ -402,8 +402,25 @@ describe('listing and reading', () => {
     expect((await As(kit, 'doctor').get(`/appointments?from=${TOMORROW}&to=${TOMORROW}`)).body.data).toHaveLength(2);
   });
 
+  it('pages the list (PERF-01): total and hasMore in meta, default page size 50, no silent cap', async () => {
+    const times = ['09:00', '09:15', '09:30', '09:45', '10:00'];
+    for (const time of times) BookDirect(kit, kit.AddPatient().id, doctor, TOMORROW, time);
+    const first = await As(kit, 'doctor').get(`/appointments?date=${TOMORROW}&doctorId=${doctor}&pageSize=2`);
+    expect(first.body.data.map((row: { startAt: string }) => row.startAt)).toEqual([At(TOMORROW, '09:00'), At(TOMORROW, '09:15')]);
+    expect(first.body.meta).toMatchObject({ page: 1, pageSize: 2, total: 5, hasMore: true });
+    const last = await As(kit, 'doctor').get(`/appointments?date=${TOMORROW}&doctorId=${doctor}&pageSize=2&page=3`);
+    expect(last.body.data).toHaveLength(1);
+    expect(last.body.meta).toMatchObject({ page: 3, total: 5, hasMore: false });
+    const beyond = await As(kit, 'doctor').get(`/appointments?date=${TOMORROW}&doctorId=${doctor}&pageSize=2&page=9`);
+    expect(beyond.body.data).toEqual([]);
+    expect(beyond.body.meta).toMatchObject({ total: 5, hasMore: false });
+    const all = await As(kit, 'doctor').get(`/appointments?date=${TOMORROW}&doctorId=${doctor}`);
+    expect(all.body.data).toHaveLength(5);
+    expect(all.body.meta).toMatchObject({ page: 1, pageSize: 50, total: 5, hasMore: false });
+  });
+
   it('validates query parameters (unknown key, bad status, date with from/to, inverted range)', async () => {
-    for (const query of ['unknown=1', 'status=weird', `date=${TOMORROW}&from=${TOMORROW}`, `from=${TOMORROW}&to=${TODAY}`, 'date=2026-13-01']) {
+    for (const query of ['unknown=1', 'page=0', 'pageSize=0', 'pageSize=201', 'pageSize=abc', 'status=weird', `date=${TOMORROW}&from=${TOMORROW}`, `from=${TOMORROW}&to=${TODAY}`, 'date=2026-13-01']) {
       const response = await As(kit, 'doctor').get(`/appointments?${query}`);
       expect(response.status, query).toBe(400);
     }

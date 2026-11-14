@@ -13,6 +13,20 @@ describe('LoadConfig', () => {
     expect(config.forcePasswordChangeOnFirstLogin).toBe(false);
   });
 
+  it('has sane overload-protection defaults and accepts overrides; invalid values are refused (PERF-05)', () => {
+    const defaults = LoadConfig({ appRoot, env: { NODE_ENV: 'production' }, skipEnvFile: true });
+    expect([defaults.maxConcurrentRequests, defaults.maxEventLoopLagMs, defaults.overloadRetryAfterSeconds]).toEqual([64, 1500, 2]);
+    const custom = LoadConfig({
+      appRoot,
+      env: { NODE_ENV: 'production', MAX_CONCURRENT_REQUESTS: '0', MAX_EVENT_LOOP_LAG_MS: '500', OVERLOAD_RETRY_AFTER_SECONDS: '5' },
+      skipEnvFile: true,
+    });
+    expect([custom.maxConcurrentRequests, custom.maxEventLoopLagMs, custom.overloadRetryAfterSeconds]).toEqual([0, 500, 5]);
+    expect(() =>
+      LoadConfig({ appRoot, env: { NODE_ENV: 'production', OVERLOAD_RETRY_AFTER_SECONDS: '0' }, skipEnvFile: true }),
+    ).toThrow(ConfigError);
+  });
+
   it('refuses a non-loopback host (G-16)', () => {
     expect(() =>
       LoadConfig({ appRoot, env: { NODE_ENV: 'production', HOST: '0.0.0.0' }, skipEnvFile: true }),

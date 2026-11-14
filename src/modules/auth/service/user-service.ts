@@ -97,7 +97,8 @@ export class UserService {
           displayName: input.displayName,
           roleId: input.roleId,
           passwordHash: hash,
-          mustChangePassword: this.deps.config.forcePasswordChangeOnFirstLogin ? 1 : 0,
+          // F-04: an account created by an Admin always requires a password change at first login.
+          mustChangePassword: 1,
           createdBy: actor.userId,
           now,
         });

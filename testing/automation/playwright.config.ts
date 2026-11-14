@@ -1,17 +1,16 @@
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { defineConfig, devices } from '@playwright/test';
 import { DataProvider } from './src/data/DataProvider';
 
 const environment = DataProvider.Instance().GetEnvironment();
-const appRoot = resolve(__dirname, '..', '..');
 const baseUrl = process.env.UI_BASE_URL ?? environment.baseUrl;
-const port = new URL(baseUrl).port;
 const isCi = Boolean(process.env.CI);
 
 // Isolated data directory: the app (SQLite DB, keys, logs) never touches the real data/ folder.
 const isolatedDataDir = process.env.UI_DATA_DIR ?? mkdtempSync(join(tmpdir(), 'clinic-ui-test-'));
+process.env.UI_DATA_DIR = isolatedDataDir;
 
 export default defineConfig({
   testDir: './tests',
@@ -35,22 +34,16 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: process.env.UI_BASE_URL
-    ? undefined
-    : {
-        command: 'node dist/server/launcher.cjs --no-open',
-        cwd: appRoot,
-        url: `${baseUrl}${environment.healthPath}`,
-        reuseExistingServer: false,
-        timeout: 60_000,
-        env: {
-          NODE_ENV: 'test',
-          PORT: port,
-          DATA_DIR: isolatedDataDir,
-          OPEN_BROWSER: 'false',
-          RATE_LIMIT_ENABLED: 'false',
-          LOG_LEVEL: 'warn',
-        },
-      },
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /settings-modules\.spec\.ts/ },
+    // Disabling a module affects every signed-in user, so this spec runs alone after the main project.
+    {
+      name: 'disruptive',
+      use: { ...devices['Desktop Chrome'] },
+      testMatch: /settings-modules\.spec\.ts/,
+      dependencies: ['chromium'],
+    },
+  ],
+  // The app is migrated, seeded and started by globalSetup (src/setup/global-setup.ts) on the isolated DATA_DIR.
+  globalSetup: process.env.UI_BASE_URL ? undefined : './src/setup/global-setup.ts',
 });

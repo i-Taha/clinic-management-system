@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ComputeRowHash, GENESIS_HASH } from '../../../audit/service/hash-chain';
 import { ADMIN_ID, PASSPHRASE, type Harness } from './harness';
 
 /** Inserts a synthetic patient whose PHI columns are encrypted exactly like the PAT repository does. */
@@ -54,13 +55,33 @@ export function GetCounter(harness: Harness, name: string): number | null {
   return row?.value ?? null;
 }
 
+/** Appends a VALID hash-chained audit row (real HMAC with the harness key), like the AUD writer does. */
 export function InsertAuditRow(harness: Harness, id: string): void {
+  const head = harness.db.prepare('SELECT row_hash AS rowHash FROM audit_log ORDER BY seq DESC LIMIT 1').get() as
+    { rowHash: string } | undefined;
+  const prevHash = head?.rowHash ?? GENESIS_HASH;
+  const fields = {
+    id,
+    occurredAt: '2026-01-01T00:00:00Z',
+    userId: null,
+    username: null,
+    roleId: null,
+    action: 'test.action',
+    entityType: null,
+    entityId: null,
+    outcome: 'success' as const,
+    summary: null,
+    reason: null,
+    sourceIp: null,
+    breakGlassId: null,
+  };
+  const rowHash = ComputeRowHash(harness.ctx.crypto.keys.auditChainKey, prevHash, fields);
   harness.db
     .prepare(
       `INSERT INTO audit_log (id, occurred_at, action, outcome, prev_hash, row_hash)
        VALUES (?, '2026-01-01T00:00:00Z', 'test.action', 'success', ?, ?)`,
     )
-    .run(id, '0'.repeat(64), '1'.repeat(64));
+    .run(id, prevHash, rowHash);
 }
 
 export function CountRows(harness: Harness, table: string): number {

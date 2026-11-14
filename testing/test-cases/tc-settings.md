@@ -9,22 +9,22 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
-| TC-SET-001 | US-SET-001 / FR-SET-001 | Admin updates clinic profile and settings | Pos | P1 | settings.clinicProfile | Edit; save | Saved; shown on printouts | UI | Not run |
+| TC-SET-001 | US-SET-001 / FR-SET-001 | Admin updates clinic profile and settings | Pos | P1 | settings.clinicProfile | Edit; save | Saved; shown on printouts | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-SET-002 | US-SET-001 / FR-SET-001 | Tax rate 0 and 100 accepted; -1 and 101 rejected | Bnd | P1 | boundaries.taxRatePercent | Submit | As described | API | Not run |
-| TC-SET-003 | US-SET-001 / FR-SET-001 | Non-admin cannot change settings | Neg | P1 | users.billingClerk | Call endpoint | 403 | API | Not run |
+| TC-SET-003 | US-SET-001 / FR-SET-001 | Non-admin cannot change settings | Neg | P1 | users.billingClerk | Call endpoint | 403 | API | Passed (E2E-1 UI, 2026-11-15) |
 
 ### US-SET-002 - Enable/disable modules
 
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
-| TC-SET-004 | US-SET-002 / FR-SET-002 | Admin disables then enables a module | Pos | P2 | settings.modules | Disable Inventory; use other modules; enable | Others unaffected (see TC-ISO); module returns | UI | Not run |
-| TC-SET-005 | US-SET-002 / FR-SET-002 | Authentication and Audit modules cannot be disabled | Neg | P2 | - | Try | Rejected messages.settings.coreModule | API | Not run |
+| TC-SET-004 | US-SET-002 / FR-SET-002 | Admin disables then enables a module | Pos | P2 | settings.modules | Disable Inventory; use other modules; enable | Others unaffected (see TC-ISO); module returns | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-SET-005 | US-SET-002 / FR-SET-002 | Authentication and Audit modules cannot be disabled | Neg | P2 | - | Try | Rejected messages.settings.coreModule | API | Passed (E2E-1 UI, 2026-11-15) |
 
 ### US-SET-003 - Encrypted local backup
 
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
-| TC-SET-006 | US-SET-003 / FR-SET-003 | One-click backup creates encrypted archive with checksum | Pos | P1 | backup.folder | Click Backup | File created; manifest has SHA-256; event audited | UI+API | Not run |
+| TC-SET-006 | US-SET-003 / FR-SET-003 | One-click backup creates encrypted archive with checksum | Pos | P1 | backup.folder | Click Backup | File created; manifest has SHA-256; event audited | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-SET-007 | US-SET-003 / FR-SET-003 | Missing or read-only backup folder gives clear error | Neg | P1 | backup.invalidFolder | Run backup | messages.backup.folderError; app stays healthy | API | Not run |
 | TC-SET-008 | US-SET-003 / FR-SET-003 | Backup file is not plaintext (no SQLite header, no patient names) | Sec | P1 | patients.valid[0] | Inspect bytes | No readable PHI | API | Not run |
 
@@ -34,7 +34,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-SET-009 | US-SET-004 / FR-SET-004 | Restore returns data to backup state | Pos | P1 | backup.folder ; patients.valid[0] | Backup; change data; restore | Data matches backup; integrity check OK | UI+API | Not run |
 | TC-SET-010 | US-SET-004 / FR-SET-004 | Tampered or truncated backup rejected before restore | Neg | P1 | backup.tampered | Restore damaged file | messages.backup.checksumFailed; live DB untouched | API | Not run |
-| TC-SET-011 | US-SET-004 / FR-SET-004 | Wrong key rejected | Neg | P2 | - | Restore with other key file | Rejected clearly | API | Not run |
+| TC-SET-011 | US-SET-004 / FR-SET-004 | Wrong key rejected | Neg | P2 | - | Restore with other key file | Rejected clearly | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-SET-012 | US-SET-004 / FR-SET-004 | Pre-restore safety copy created | Pos | P2 | - | Restore | Safety copy exists | API | Not run |
 
 ### US-SET-005 - PHI encryption at rest
@@ -51,4 +51,4 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-SET-017 | US-SET-006 / FR-SET-006 | Admin sets retention period | Pos | P2 | settings.retentionYears | Update | Saved | UI | Not run |
-| TC-SET-018 | US-SET-006 / FR-SET-006 | Audit retention below 6 years rejected, 6 accepted | Bnd | P2 | boundaries.auditRetentionYears | Submit 5 and 6 | 5 rejected; 6 accepted | API | Not run |
+| TC-SET-018 | US-SET-006 / FR-SET-006 | Audit retention below 6 years rejected, 6 accepted | Bnd | P2 | boundaries.auditRetentionYears | Submit 5 and 6 | 5 rejected; 6 accepted | API | Passed (E2E-1 UI, 2026-11-15) |

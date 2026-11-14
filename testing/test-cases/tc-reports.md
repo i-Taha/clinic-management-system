@@ -9,8 +9,8 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
-| TC-RPT-001 | US-RPT-001 / FR-RPT-001 | Each role sees its own dashboard widgets | Pos | P1 | users.* ; rbac.dashboardByRole | Log in per role | Widgets equal rbac.dashboardByRole | UI | Not run |
-| TC-RPT-002 | US-RPT-001 / FR-RPT-001 | Widgets with unauthorized data are not shown or served | Neg | P1 | users.receptionist | Call revenue widget API | 403 | API | Not run |
+| TC-RPT-001 | US-RPT-001 / FR-RPT-001 | Each role sees its own dashboard widgets | Pos | P1 | users.* ; rbac.dashboardByRole | Log in per role | Widgets equal rbac.dashboardByRole | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-RPT-002 | US-RPT-001 / FR-RPT-001 | Widgets with unauthorized data are not shown or served | Neg | P1 | users.receptionist | Call revenue widget API | 403 | API | Passed (E2E-1 UI, 2026-11-15) |
 
 ### US-RPT-002 - Appointment and patient reports
 
@@ -25,7 +25,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-RPT-005 | US-RPT-003 / FR-RPT-003 | Revenue by day/service/doctor reconciles with payments | Pos | P2 | seedExpectations.revenue | Run report | Totals equal sum of payments | API | Not run |
 | TC-RPT-006 | US-RPT-003 / FR-RPT-003 | Outstanding invoices list matches balances | Pos | P2 | seedExpectations.outstanding | Run report | Matches | UI | Not run |
-| TC-RPT-007 | US-RPT-003 / FR-RPT-003 | Nurse cannot open revenue reports | Neg | P2 | users.nurse | Call API | 403 | API | Not run |
+| TC-RPT-007 | US-RPT-003 / FR-RPT-003 | Nurse cannot open revenue reports | Neg | P2 | users.nurse | Call API | 403 | API | Passed (E2E-1 UI, 2026-11-15) |
 
 ### US-RPT-004 - Stock status and expiry report
 
@@ -37,6 +37,6 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
-| TC-RPT-009 | US-RPT-005 / FR-RPT-005 | CSV export content and audit event | Pos | P3 | users.admin ; exportReason.valid | Export report with reason | CSV rows match screen; EXPORT event recorded | API | Not run |
-| TC-RPT-010 | US-RPT-005 / FR-RPT-005 | Role without export permission denied | Neg | P3 | users.doctor | Call export | 403 | API | Not run |
+| TC-RPT-009 | US-RPT-005 / FR-RPT-005 | CSV export content and audit event | Pos | P3 | users.admin ; exportReason.valid | Export report with reason | CSV rows match screen; EXPORT event recorded | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-RPT-010 | US-RPT-005 / FR-RPT-005 | Role without export permission denied | Neg | P3 | users.doctor | Call export | 403 | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-RPT-011 | US-RPT-005 / FR-RPT-005 | CSV formula injection neutralized | Sec | P2 | securityPayloads.csvFormula | Create patient with =HYPERLINK in name; export | Cell prefixed/escaped | API | Not run |

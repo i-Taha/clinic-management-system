@@ -32,25 +32,41 @@ export class ReportService {
   /** Throws 403 (and audits the denial) when the role is not entitled to this report. */
   AssertAccess(actor: Actor, name: ReportName): void {
     if (CanOpenReport(actor.roleId, name)) return;
+    this.AuditDenied(actor, name, `role ${actor.roleId} may not open report ${name}`);
+    throw AppError.Forbidden();
+  }
+
+  private AuditDenied(actor: Actor, name: ReportName, summary: string): void {
     this.audit.Record({
       action: 'report.denied',
       outcome: 'denied',
       entityType: 'report',
       entityId: name,
-      summary: `role ${actor.roleId} may not open report ${name}`,
+      summary,
       userId: actor.userId,
       username: actor.username,
       roleId: actor.roleId,
       sourceIp: actor.sourceIp,
     });
-    throw AppError.Forbidden();
+  }
+
+  /** F-06: a doctor asking for another doctor's appointments is a service-level 403 and is audited (IDs only). */
+  private RunAppointments(actor: Actor, filters: ReportFilters): ReportResult {
+    try {
+      return RunAppointmentReport(this.deps, actor, filters);
+    } catch (error) {
+      if (error instanceof AppError && error.status === 403) {
+        this.AuditDenied(actor, 'appointments', 'doctor filter outside own appointments');
+      }
+      throw error;
+    }
   }
 
   Run(actor: Actor, name: ReportName, filters: ReportFilters): ReportResult {
     this.AssertAccess(actor, name);
     switch (name) {
       case 'appointments':
-        return RunAppointmentReport(this.deps, actor, filters);
+        return this.RunAppointments(actor, filters);
       case 'patients':
         return RunPatientReport(this.deps, filters);
       case 'revenue':

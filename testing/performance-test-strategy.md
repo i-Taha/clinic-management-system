@@ -94,3 +94,20 @@ Entry: functional regression green; perf DB seeded. Exit: all targets met or dev
 
 ## 10. Related test cases
 TC-PRF-001..005, TC-DEP (cold start).
+
+## 11. Results (first pass, 2026-11-14/15; details in `planning/module-reports/PERF-1.md` and `testing/performance/reports/summary.md`)
+Machine: i5-1035G1 4C/8T, 7.8 GB, Windows 11; data: 10,030 patients, 20,015 appointments, 8,006 visits, 6,002 invoices (about 20 % of the 50,000-patient target). Rate limit disabled on the test instance only via `RATE_LIMIT_ENABLED=false`.
+
+| Check | Result |
+|-------|--------|
+| Cold start < 5 s | 0.64 to 2.36 s in 4 of 5 starts, one outlier 9.94 s; 32 more starts 0.55 to 4.69 s |
+| Idle memory < 250 MB | 87 to 89 MB |
+| Memory under load < 500 MB | 366 to 483 MB at 25 users; 562 MB at 200 users |
+| Error rate < 1 % at 25 users | 0 % (PF-01..05, mixed); PF-07 front-desk wide-range appointment list 10.6 % |
+| p95 typical < 300 ms | booking 47, invoice create/issue/pay 24/30/37 ms: pass; login 464 ms (PBKDF2): fail |
+| p95 search/report < 500 ms at 25 users | reports 305 to 421 ms: pass; patient search 891/733/701 ms: FAIL; appointment list p95 about 8 s: FAIL |
+| Mixed day, 25 users | p95 1.1 to 1.3 s (JMeter), 2.6 s (NBomber), 0 % errors: FAIL vs budget |
+| Breaking point (JMeter stress, 0 to 200 users) | p95 > 2 s between 33 and 43 users; errors > 5 % at about 106 users; throughput ceiling 20 to 25 req/s |
+| Soak | 30 min NOT run; 10 min at 25 users: 0.03 % errors, memory plateau 340 to 390 MB |
+| TC-PRF-001..005 | 001 pass (one outlier), 002 pass at 25 users, 003 FAIL (search, mixed), 004 partly (breaking point recorded, budgets missed), 005 not run at 30 min |
+First-pass runs disturbed by concurrent E2E test activity on the same machine are kept in `reports/` but not quoted; see PERF-1.md "Run quality". Findings: `bugs/known-issues-and-risks.md` "Performance findings".

@@ -37,8 +37,34 @@ export class DashboardPage extends BasePage {
     await this.signOutButton.click();
   }
 
+  async ExpectSignedOut(): Promise<void> {
+    await expect(this.page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await expect(this.signOutButton).toBeHidden();
+  }
+
   async FocusSkipLinkWithKeyboard(): Promise<void> {
     await this.page.keyboard.press('Tab');
     await expect(this.skipLink).toBeFocused();
+  }
+
+  /** Dashboard widget cards are sections labelled by their title. */
+  async ExpectWidgets(titles: string[]): Promise<void> {
+    for (const title of titles) {
+      await expect(this.page.getByRole('heading', { level: 2, name: title, exact: true })).toBeVisible();
+    }
+    await expect(this.page.getByRole('heading', { level: 2 })).toHaveCount(titles.length);
+  }
+
+  async ExpectWidgetsAvailable(): Promise<void> {
+    await expect(this.page.getByText('Not available')).toHaveCount(0);
+  }
+
+  async ExpectAccessRestricted(): Promise<void> {
+    await expect(this.page.getByText('Access restricted')).toBeVisible();
+    await expect(this.page.getByText(/does not include access/)).toBeVisible();
+  }
+
+  async OpenRoute(path: string): Promise<void> {
+    await this.page.goto(path);
   }
 }

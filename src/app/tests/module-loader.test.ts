@@ -133,6 +133,27 @@ describe('module fault isolation (G-26, ADR-004)', () => {
     expect(application.loader.GetState('PAT')).toBe('ok');
   });
 
+  it('malformed percent-encoded path returns 400 VALIDATION_FAILED and never trips the breaker (F-01)', async () => {
+    const application = BuildTestApplication({
+      skipMigrations: true,
+      registrations: [
+        Registration('PAT', '/patients', (router, Authorize) =>
+          router.get('/patients/:id', Authorize('p.read'), (_req, res) => res.json({ ok: true })),
+        ),
+      ],
+    });
+    application.portRegistry.Provide({ session: CreateFakeResolver(CreateSession(['p.read'])) });
+    const agent = Agent(application.app);
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      const res = await agent.get('/api/v1/patients/%E0%A4%A').set('Cookie', authCookie);
+      expect(res.status).toBe(400);
+      expect(res.body.error.code).toBe('VALIDATION_FAILED');
+    }
+    expect(application.loader.GetState('PAT')).toBe('ok');
+    expect(application.loader.GetStatuses()[0]?.errorCount).toBe(0);
+    expect((await agent.get('/api/v1/patients/abc').set('Cookie', authCookie)).status).toBe(200);
+  });
+
   it('an Admin-disabled optional module answers 503 MODULE_DISABLED; core modules cannot be disabled', async () => {
     const application = BuildTestApplication({
       skipMigrations: true,
@@ -187,6 +208,39 @@ describe('module fault isolation (G-26, ADR-004)', () => {
     const schedule = await agent.get('/api/v1/doctors/123/schedule').set('Cookie', authCookie);
     expect(schedule.status).toBe(503);
     expect(schedule.body.error.module).toBe('APT');
+  });
+});
+
+describe('startup route authorization self-check (F-05)', () => {
+  it('degrades an optional module whose route declares no permission; other routes keep serving', async () => {
+    const application = BuildTestApplication({
+      skipMigrations: true,
+      registrations: [
+        Registration('PAT', '/patients', (router) =>
+          router.get('/patients/open', (_req, res) => res.json({ leaked: true })),
+        ),
+        Registration('APT', '/appointments', (router, Authorize) =>
+          router.get('/appointments/ok', Authorize('p.read'), (_req, res) => res.json({ ok: 1 })),
+        ),
+      ],
+    });
+    application.portRegistry.Provide({ session: CreateFakeResolver(CreateSession(['p.read'])) });
+    const agent = Agent(application.app);
+    const blocked = await agent.get('/api/v1/patients/open').set('Cookie', authCookie);
+    expect(blocked.status).toBe(503);
+    expect(blocked.body.error.code).toBe('MODULE_DEGRADED');
+    expect((await agent.get('/api/v1/appointments/ok').set('Cookie', authCookie)).status).toBe(200);
+  });
+
+  it('refuses to start when a CORE module has an undeclared route', () => {
+    expect(() =>
+      BuildTestApplication({
+        skipMigrations: true,
+        registrations: [
+          Registration('AUT', '/auth', (router) => router.get('/auth/open', (_req, res) => res.json({})), true),
+        ],
+      }),
+    ).toThrow(/without a declared permission/);
   });
 });
 

@@ -47,7 +47,7 @@ Status: DRAFT v0.1 · Gate 3. Base URL `http://127.0.0.1:<port>/api/v1` (health 
 ## 4. M1 AUT
 | Method | Path | Permission | Roles | Request / Response |
 |--------|------|-----------|-------|--------------------|
-| POST | `/auth/login` | *public* (rate-limited) | — | `{username, password}` → `{user{id,displayName,role,permissions[],mustChangePassword}, csrfToken}` + cookie. Errors: 401 UNAUTHENTICATED (generic message), 423 ACCOUNT_LOCKED |
+| POST | `/auth/login` | *public* (rate-limited) | — | `{username, password}` → `{user{id,displayName,role,permissions[],mustChangePassword}, csrfToken}` + cookie. Errors: 401 UNAUTHENTICATED (generic message, also while the account is locked: no account enumeration, F-07) |
 | POST | `/auth/logout` | session | all | → `{}`; session revoked |
 | GET | `/auth/me` | session | all | → current user, permissions, idle timeout seconds |
 | GET | `/auth/csrf` | session | all | → `{csrfToken}` |
@@ -87,7 +87,7 @@ Status: DRAFT v0.1 · Gate 3. Base URL `http://127.0.0.1:<port>/api/v1` (health 
 | GET · PUT | `/doctors/:id/schedule` | appointments.read / schedules.manage | A,D,N,R / A | weekly rules `[{weekday,startTime,endTime,slotMinutes,effectiveFrom,effectiveTo?}]` |
 | GET · POST · DELETE | `/doctors/:id/time-off[/:toid]` | schedules.manage | A | leave blocks |
 | GET | `/doctors/:id/slots` | appointments.read | A,D,N,R | `?date=YYYY-MM-DD` → free slots |
-| GET | `/appointments` | appointments.read | A,D,N,R | `?date,from,to,doctorId,patientId,status` → appointments[] |
+| GET | `/appointments` | appointments.read | A,D,N,R | `?date,from,to,doctorId,patientId,status,page,pageSize` → appointments[] for one page (ordered by start time). `page` ≥ 1 (default 1), `pageSize` 1 to 200 (default 50); `meta` carries `page`, `pageSize`, `total` (all rows matching the filters) and `hasMore`. Nothing is silently capped: callers follow `hasMore`. Only the rows of the requested page are decrypted. Out-of-range values ⇒ 400 |
 | POST | `/appointments` | appointments.book | R | `{patientId,doctorId,startAt,reason?}` → appointment. 409 SLOT_CONFLICT |
 | GET | `/appointments/:id` | appointments.read | A,D,N,R | → appointment |
 | POST | `/appointments/:id/reschedule` | appointments.book | R | `{startAt,doctorId?}` → new appointment (old one cancelled, linked) |
