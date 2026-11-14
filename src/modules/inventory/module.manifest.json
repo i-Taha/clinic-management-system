@@ -1,0 +1,23 @@
+{
+  "code": "INV",
+  "name": "Inventory / Pharmacy",
+  "version": "0.1.0",
+  "layer": 3,
+  "core": false,
+  "dependencies": ["AUD", "SET"],
+  "apiPrefixes": ["/inventory", "/dispensations"],
+  "permissions": ["inventory.read", "inventory.manage", "inventory.dispense"],
+  "eventsEmitted": ["DispensationRecorded", "StockLow", "StockNearExpiry"],
+  "eventsConsumed": ["PrescriptionIssued"],
+  "ui": {
+    "basePath": "/inventory",
+    "navItems": [
+      {
+        "label": "Inventory",
+        "path": "/inventory",
+        "permission": "inventory.read",
+        "order": 60
+      }
+    ]
+  }
+}

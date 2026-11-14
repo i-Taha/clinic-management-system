@@ -1,0 +1,47 @@
+{
+  "code": "APT",
+  "name": "Appointments",
+  "version": "0.1.0",
+  "layer": 3,
+  "core": false,
+  "dependencies": ["AUD", "AUT", "SET", "PAT"],
+  "apiPrefixes": [
+    "/appointments",
+    "/walk-ins",
+    "/queue",
+    "/doctors/*/schedule",
+    "/doctors/*/time-off",
+    "/doctors/*/slots"
+  ],
+  "permissions": [
+    "appointments.read",
+    "appointments.book",
+    "appointments.cancel",
+    "schedules.manage",
+    "queue.manage"
+  ],
+  "eventsEmitted": [
+    "AppointmentBooked",
+    "AppointmentRescheduled",
+    "AppointmentCancelled",
+    "PatientCheckedIn"
+  ],
+  "eventsConsumed": ["VisitStarted", "VisitCompleted", "PatientDeactivated"],
+  "ui": {
+    "basePath": "/appointments",
+    "navItems": [
+      {
+        "label": "Appointments",
+        "path": "/appointments",
+        "permission": "appointments.read",
+        "order": 20
+      },
+      {
+        "label": "Queue",
+        "path": "/appointments/queue",
+        "permission": "appointments.read",
+        "order": 25
+      }
+    ]
+  }
+}

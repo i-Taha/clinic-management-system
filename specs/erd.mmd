@@ -1,0 +1,502 @@
+%% Clinic Management System - ERD (DRAFT v0.1, pending Gate 4). Mirrors specs/database-schema.sql exactly.
+%% Columns ending _enc are encrypted PHI (AES-256-GCM); _bidx are HMAC blind indexes.
+erDiagram
+  roles ||--o{ users : "has"
+  roles ||--o{ role_permissions : "grants"
+  permissions ||--o{ role_permissions : "granted via"
+  users ||--o| staff_profiles : "has profile"
+  users ||--o{ sessions : "opens"
+  users ||--o{ break_glass_events : "invokes"
+  patients ||--o{ break_glass_events : "accessed in"
+  patients ||--o{ patient_allergies : "has"
+  patients ||--o{ patient_conditions : "has"
+  patients ||--o{ patient_consents : "gives"
+  patients ||--o{ patient_change_history : "changes logged"
+  staff_profiles ||--o{ doctor_schedules : "works"
+  staff_profiles ||--o{ doctor_time_off : "away"
+  staff_profiles ||--o{ appointments : "attends"
+  patients ||--o{ appointments : "books"
+  appointments ||--o{ appointments : "rescheduled from"
+  appointments ||--o| visits : "leads to"
+  patients ||--o{ visits : "has"
+  staff_profiles ||--o{ visits : "conducts"
+  visits ||--o{ visit_vitals : "records"
+  visits ||--o{ diagnoses : "has"
+  icd10_codes ||--o{ diagnoses : "classifies"
+  visits ||--o{ clinical_notes : "documents"
+  clinical_notes ||--o{ note_addenda : "amended by"
+  visits ||--o{ prescriptions : "yields"
+  patients ||--o{ prescriptions : "receives"
+  staff_profiles ||--o{ prescriptions : "prescribes"
+  prescriptions ||--|{ prescription_lines : "contains"
+  inventory_items ||--o{ prescription_lines : "referenced by"
+  visits ||--o{ lab_orders : "orders"
+  patients ||--o{ lab_orders : "subject of"
+  lab_orders ||--o| lab_results : "resulted as"
+  inventory_items ||--o{ inventory_batches : "stocked in"
+  inventory_items ||--o{ stock_movements : "moves"
+  inventory_batches ||--o{ stock_movements : "moves"
+  prescription_lines ||--o{ dispensations : "dispensed by"
+  inventory_batches ||--o{ dispensations : "supplies"
+  stock_movements ||--o| dispensations : "records"
+  patients ||--o{ invoices : "billed"
+  visits ||--o{ invoices : "billed for"
+  invoices ||--|{ invoice_lines : "contains"
+  services ||--o{ invoice_lines : "priced by"
+  invoices ||--o{ payments : "settled by"
+  payments ||--o{ refunds : "refunded by"
+  invoices ||--o{ refunds : "refunds on"
+
+  schema_migrations {
+    TEXT module PK
+    INTEGER version PK
+    TEXT name
+    TEXT applied_at
+    TEXT checksum
+  }
+  counters {
+    TEXT name PK
+    INTEGER value
+  }
+  roles {
+    TEXT id PK
+    TEXT name UK
+    TEXT description
+  }
+  permissions {
+    TEXT id PK
+    TEXT module
+    TEXT action
+    TEXT description
+  }
+  role_permissions {
+    TEXT role_id PK, FK
+    TEXT permission_id PK, FK
+  }
+  users {
+    TEXT id PK
+    TEXT username UK
+    TEXT display_name
+    TEXT role_id FK
+    TEXT password_hash
+    TEXT password_changed_at
+    INTEGER must_change_password
+    INTEGER is_active
+    INTEGER failed_attempts
+    TEXT locked_until
+    TEXT last_login_at
+    TEXT created_at
+    TEXT created_by FK
+    TEXT updated_at
+  }
+  staff_profiles {
+    TEXT id PK
+    TEXT user_id UK, FK
+    INTEGER is_doctor
+    TEXT specialty
+    TEXT license_number
+    TEXT calendar_color
+    TEXT created_at
+    TEXT updated_at
+  }
+  sessions {
+    TEXT id PK
+    TEXT user_id FK
+    TEXT token_hash UK
+    TEXT csrf_token_hash
+    TEXT created_at
+    TEXT last_activity_at
+    TEXT expires_at
+    TEXT ip_address
+    TEXT user_agent
+    TEXT revoked_at
+    TEXT revoke_reason
+  }
+  break_glass_events {
+    TEXT id PK
+    TEXT user_id FK
+    TEXT patient_id FK
+    TEXT reason
+    TEXT started_at
+    TEXT ended_at
+    TEXT reviewed_by FK
+    TEXT reviewed_at
+    TEXT review_outcome
+    TEXT review_note
+  }
+  audit_log {
+    INTEGER seq PK
+    TEXT id UK
+    TEXT occurred_at
+    TEXT user_id
+    TEXT username
+    TEXT role_id
+    TEXT action
+    TEXT entity_type
+    TEXT entity_id
+    TEXT outcome
+    TEXT summary
+    TEXT reason
+    TEXT source_ip
+    TEXT break_glass_id
+    TEXT prev_hash
+    TEXT row_hash
+  }
+  patients {
+    TEXT id PK
+    TEXT mrn UK
+    TEXT first_name_enc
+    TEXT last_name_enc
+    TEXT birth_date_enc
+    TEXT sex
+    TEXT phone_enc
+    TEXT email_enc
+    TEXT address_line_enc
+    TEXT city_enc
+    TEXT state
+    TEXT postal_code_enc
+    TEXT emergency_contact_name_enc
+    TEXT emergency_contact_phone_enc
+    TEXT blood_group
+    TEXT notes_enc
+    TEXT first_name_bidx
+    TEXT last_name_bidx
+    TEXT last_name_prefix_bidx
+    TEXT birth_date_bidx
+    TEXT phone_bidx
+    INTEGER is_active
+    TEXT deactivated_at
+    TEXT deactivation_reason
+    TEXT created_at
+    TEXT created_by FK
+    TEXT updated_at
+    TEXT updated_by FK
+  }
+  patient_allergies {
+    TEXT id PK
+    TEXT patient_id FK
+    TEXT allergen_enc
+    TEXT reaction_enc
+    TEXT severity
+    TEXT status
+    TEXT recorded_by FK
+    TEXT created_at
+    TEXT updated_at
+  }
+  patient_conditions {
+    TEXT id PK
+    TEXT patient_id FK
+    TEXT condition_enc
+    INTEGER onset_year
+    TEXT status
+    TEXT recorded_by FK
+    TEXT created_at
+    TEXT updated_at
+  }
+  patient_consents {
+    TEXT id PK
+    TEXT patient_id FK
+    TEXT consent_type
+    TEXT document_version
+    TEXT method
+    TEXT acknowledged_at
+    TEXT recorded_by FK
+    TEXT revoked_at
+  }
+  patient_change_history {
+    TEXT id PK
+    TEXT patient_id FK
+    TEXT changed_at
+    TEXT changed_by FK
+    TEXT field_name
+    TEXT old_value_enc
+    TEXT new_value_enc
+    TEXT reason
+  }
+  doctor_schedules {
+    TEXT id PK
+    TEXT doctor_id FK
+    INTEGER weekday
+    TEXT start_time
+    TEXT end_time
+    INTEGER slot_minutes
+    INTEGER is_active
+    TEXT effective_from
+    TEXT effective_to
+    TEXT created_at
+  }
+  doctor_time_off {
+    TEXT id PK
+    TEXT doctor_id FK
+    TEXT starts_at
+    TEXT ends_at
+    TEXT reason
+    TEXT created_by FK
+    TEXT created_at
+  }
+  appointments {
+    TEXT id PK
+    TEXT patient_id FK
+    TEXT doctor_id FK
+    TEXT start_at
+    TEXT end_at
+    TEXT appointment_type
+    TEXT status
+    TEXT reason_enc
+    TEXT queue_date
+    INTEGER queue_number
+    TEXT checked_in_at
+    TEXT cancelled_at
+    TEXT cancel_reason
+    TEXT rescheduled_from_id FK
+    TEXT created_at
+    TEXT created_by FK
+    TEXT updated_at
+    TEXT updated_by FK
+  }
+  icd10_codes {
+    TEXT code PK
+    TEXT description
+    INTEGER is_active
+    TEXT source
+  }
+  visits {
+    TEXT id PK
+    TEXT appointment_id UK, FK
+    TEXT patient_id FK
+    TEXT doctor_id FK
+    TEXT status
+    TEXT started_at
+    TEXT ended_at
+    TEXT chief_complaint_enc
+    TEXT history_enc
+    TEXT examination_enc
+    TEXT plan_enc
+    TEXT follow_up_date
+    TEXT created_by FK
+    TEXT created_at
+    TEXT updated_by FK
+    TEXT updated_at
+  }
+  visit_vitals {
+    TEXT id PK
+    TEXT visit_id FK
+    TEXT recorded_at
+    TEXT recorded_by FK
+    INTEGER systolic_mmhg
+    INTEGER diastolic_mmhg
+    INTEGER heart_rate_bpm
+    INTEGER temperature_c_x10
+    INTEGER respiratory_rate
+    INTEGER spo2_pct
+    INTEGER weight_g
+    INTEGER height_mm
+  }
+  diagnoses {
+    TEXT id PK
+    TEXT visit_id FK
+    TEXT icd10_code FK
+    INTEGER is_primary
+    TEXT comment_enc
+    TEXT created_by FK
+    TEXT created_at
+  }
+  clinical_notes {
+    TEXT id PK
+    TEXT visit_id FK
+    TEXT note_type
+    TEXT body_enc
+    TEXT status
+    TEXT content_mac
+    TEXT created_by FK
+    TEXT created_at
+    TEXT updated_at
+    TEXT signed_by FK
+    TEXT signed_at
+  }
+  note_addenda {
+    TEXT id PK
+    TEXT note_id FK
+    TEXT body_enc
+    TEXT reason
+    TEXT created_by FK
+    TEXT created_at
+  }
+  inventory_items {
+    TEXT id PK
+    TEXT sku UK
+    TEXT name
+    TEXT category
+    TEXT unit
+    INTEGER reorder_level
+    INTEGER is_controlled
+    INTEGER is_active
+    TEXT created_at
+    TEXT created_by FK
+    TEXT updated_at
+  }
+  inventory_batches {
+    TEXT id PK
+    TEXT item_id FK
+    TEXT batch_number
+    TEXT expiry_date
+    INTEGER quantity_on_hand
+    INTEGER unit_cost_cents
+    TEXT received_at
+    TEXT created_by FK
+  }
+  stock_movements {
+    TEXT id PK
+    TEXT item_id FK
+    TEXT batch_id FK
+    TEXT movement_type
+    INTEGER quantity_delta
+    TEXT reason
+    TEXT ref_type
+    TEXT ref_id
+    TEXT performed_by FK
+    TEXT occurred_at
+  }
+  prescriptions {
+    TEXT id PK
+    TEXT visit_id FK
+    TEXT patient_id FK
+    TEXT doctor_id FK
+    TEXT status
+    TEXT issued_at
+    TEXT notes_enc
+    TEXT allergy_override_reason_enc
+    TEXT cancel_reason
+    TEXT created_by FK
+    TEXT created_at
+    TEXT updated_at
+  }
+  prescription_lines {
+    TEXT id PK
+    TEXT prescription_id FK
+    INTEGER line_no
+    TEXT item_id FK
+    TEXT drug_name
+    TEXT strength
+    TEXT dose
+    TEXT frequency
+    INTEGER duration_days
+    INTEGER quantity
+    INTEGER dispensed_quantity
+    TEXT instructions_enc
+  }
+  lab_orders {
+    TEXT id PK
+    TEXT visit_id FK
+    TEXT patient_id FK
+    TEXT test_name
+    TEXT priority
+    TEXT status
+    TEXT notes_enc
+    TEXT ordered_by FK
+    TEXT ordered_at
+  }
+  lab_results {
+    TEXT id PK
+    TEXT lab_order_id UK, FK
+    TEXT result_enc
+    TEXT unit
+    TEXT reference_range
+    TEXT abnormal_flag
+    TEXT comment_enc
+    TEXT entered_by FK
+    TEXT entered_at
+  }
+  dispensations {
+    TEXT id PK
+    TEXT prescription_line_id FK
+    TEXT batch_id FK
+    TEXT stock_movement_id UK, FK
+    INTEGER quantity
+    TEXT dispensed_by FK
+    TEXT dispensed_at
+  }
+  services {
+    TEXT id PK
+    TEXT code UK
+    TEXT name
+    INTEGER price_cents
+    INTEGER tax_applicable
+    INTEGER is_active
+    TEXT created_at
+    TEXT updated_at
+  }
+  invoices {
+    TEXT id PK
+    TEXT invoice_number UK
+    TEXT patient_id FK
+    TEXT visit_id FK
+    TEXT status
+    INTEGER subtotal_cents
+    INTEGER discount_cents
+    TEXT discount_reason
+    INTEGER tax_rate_bp
+    INTEGER tax_cents
+    INTEGER total_cents
+    INTEGER paid_cents
+    INTEGER refunded_cents
+    TEXT issued_at
+    TEXT voided_at
+    TEXT void_reason
+    TEXT created_by FK
+    TEXT created_at
+    TEXT updated_at
+  }
+  invoice_lines {
+    TEXT id PK
+    TEXT invoice_id FK
+    TEXT service_id FK
+    TEXT description
+    INTEGER quantity
+    INTEGER unit_price_cents
+    INTEGER line_total_cents
+    INTEGER tax_applicable
+  }
+  payments {
+    TEXT id PK
+    TEXT invoice_id FK
+    TEXT method
+    INTEGER amount_cents
+    TEXT reference
+    INTEGER is_simulated
+    TEXT received_by FK
+    TEXT received_at
+  }
+  refunds {
+    TEXT id PK
+    TEXT payment_id FK
+    TEXT invoice_id FK
+    INTEGER amount_cents
+    TEXT reason
+    TEXT status
+    TEXT requested_by FK
+    TEXT requested_at
+    TEXT decided_by FK
+    TEXT decided_at
+    TEXT decision_note
+  }
+  settings {
+    TEXT key PK
+    TEXT value
+    TEXT value_type
+    TEXT description
+    TEXT updated_by FK
+    TEXT updated_at
+  }
+  backups_registry {
+    TEXT id PK
+    TEXT kind
+    TEXT file_name
+    INTEGER size_bytes
+    TEXT sha256
+    TEXT app_version
+    TEXT status
+    TEXT detail
+    TEXT created_by FK
+    TEXT created_at
+  }

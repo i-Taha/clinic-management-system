@@ -1,0 +1,23 @@
+{
+  "code": "SET",
+  "name": "Settings & Backup",
+  "version": "0.1.0",
+  "layer": 1,
+  "core": false,
+  "dependencies": ["AUD", "AUT"],
+  "apiPrefixes": ["/settings", "/modules", "/backups", "/retention", "/encryption"],
+  "permissions": ["settings.manage", "modules.manage", "backup.manage"],
+  "eventsEmitted": ["ModuleStateChanged", "BackupCompleted", "RestoreCompleted"],
+  "eventsConsumed": [],
+  "ui": {
+    "basePath": "/settings",
+    "navItems": [
+      {
+        "label": "Settings",
+        "path": "/settings",
+        "permission": "settings.manage",
+        "order": 95
+      }
+    ]
+  }
+}

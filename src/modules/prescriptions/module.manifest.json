@@ -1,0 +1,23 @@
+{
+  "code": "RX",
+  "name": "Prescriptions & Lab Orders",
+  "version": "0.1.0",
+  "layer": 5,
+  "core": false,
+  "dependencies": ["AUD", "SET", "PAT", "VIS", "INV"],
+  "apiPrefixes": ["/prescriptions", "/lab-orders", "/visits/*/prescriptions"],
+  "permissions": ["rx.read", "rx.write", "rx.print", "lab.order", "lab.result", "lab.read"],
+  "eventsEmitted": ["PrescriptionIssued", "PrescriptionCancelled", "LabResulted"],
+  "eventsConsumed": ["DispensationRecorded"],
+  "ui": {
+    "basePath": "/prescriptions",
+    "navItems": [
+      {
+        "label": "Prescriptions",
+        "path": "/prescriptions",
+        "permission": "rx.read",
+        "order": 40
+      }
+    ]
+  }
+}

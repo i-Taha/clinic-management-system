@@ -1,0 +1,32 @@
+{
+  "code": "VIS",
+  "name": "Clinical Visits",
+  "version": "0.1.0",
+  "layer": 4,
+  "core": false,
+  "dependencies": ["AUD", "AUT", "SET", "PAT", "APT"],
+  "apiPrefixes": ["/visits", "/icd10", "/notes", "/patients/*/visits"],
+  "permissions": [
+    "visits.read",
+    "visits.start",
+    "visits.write",
+    "vitals.write",
+    "diagnoses.write",
+    "notes.write",
+    "notes.sign",
+    "notes.addendum"
+  ],
+  "eventsEmitted": ["VisitStarted", "VisitCompleted", "NoteSigned"],
+  "eventsConsumed": [],
+  "ui": {
+    "basePath": "/visits",
+    "navItems": [
+      {
+        "label": "Visits",
+        "path": "/visits",
+        "permission": "visits.read",
+        "order": 30
+      }
+    ]
+  }
+}

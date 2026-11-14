@@ -1,0 +1,381 @@
+/* UI kit styles. Tokens come from the shell (styles/tokens.css). No inline styles anywhere (CSP). */
+.cms-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  transition:
+    background-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease),
+    transform var(--motion-fast) var(--ease);
+}
+.cms-btn:hover:not(:disabled) {
+  background: var(--color-primary-hover);
+}
+.cms-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+.cms-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.cms-btn--secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
+}
+.cms-btn--secondary:hover:not(:disabled) {
+  background: var(--color-surface-alt);
+}
+.cms-btn--danger {
+  background: var(--color-danger);
+}
+.cms-btn--danger:hover:not(:disabled) {
+  background: var(--color-danger-hover);
+}
+.cms-btn--ghost {
+  background: transparent;
+  color: var(--color-primary);
+}
+.cms-btn--ghost:hover:not(:disabled) {
+  background: var(--color-primary-soft);
+}
+
+.cms-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+}
+.cms-field__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+.cms-field__hint {
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}
+.cms-field__error {
+  color: var(--color-danger);
+  font-size: 0.85rem;
+}
+.cms-input {
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius);
+  font: inherit;
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    border-color var(--motion-fast) var(--ease),
+    box-shadow var(--motion-fast) var(--ease);
+}
+.cms-input:hover {
+  border-color: var(--color-muted);
+}
+.cms-input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+.cms-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+.cms-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.cms-table th,
+.cms-table td {
+  text-align: left;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+.cms-table th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-muted);
+  background: var(--color-surface-alt);
+}
+.cms-table tbody tr {
+  transition: background-color var(--motion-fast) var(--ease);
+}
+.cms-table tbody tr:hover {
+  background: var(--color-primary-soft);
+}
+.cms-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.cms-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  z-index: 50;
+  animation: cms-fade var(--motion-base) var(--ease);
+}
+.cms-modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  width: min(520px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: var(--space-6);
+  animation: cms-pop var(--motion-base) var(--ease);
+}
+.cms-modal__title {
+  margin: 0 0 var(--space-3);
+  font-size: 1.2rem;
+}
+.cms-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.cms-toast-region {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  z-index: 60;
+}
+.cms-toast {
+  min-width: 260px;
+  max-width: 380px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-text);
+  color: #fff;
+  box-shadow: var(--shadow-md);
+  animation: cms-slide var(--motion-base) var(--ease);
+}
+.cms-toast--success {
+  background: var(--color-success);
+}
+.cms-toast--error {
+  background: var(--color-danger);
+}
+
+.cms-skeleton {
+  display: block;
+  height: 1rem;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--color-surface-alt), var(--color-border), var(--color-surface-alt));
+  background-size: 200% 100%;
+  animation: cms-shimmer 1.4s linear infinite;
+  margin-bottom: var(--space-2);
+}
+.cms-skeleton--title {
+  height: 1.6rem;
+  width: 40%;
+}
+.cms-skeleton--line {
+  width: 100%;
+}
+.cms-skeleton--short {
+  width: 60%;
+}
+
+.cms-banner {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-alt);
+  margin-bottom: var(--space-4);
+}
+.cms-banner--info {
+  border-color: var(--color-info);
+  background: var(--color-info-soft);
+}
+.cms-banner--warning {
+  border-color: var(--color-warning);
+  background: var(--color-warning-soft);
+}
+.cms-banner--error {
+  border-color: var(--color-danger);
+  background: var(--color-danger-soft);
+}
+.cms-banner--success {
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+.cms-banner__title {
+  font-weight: 700;
+}
+
+.cms-badge {
+  display: inline-block;
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+}
+.cms-badge--success {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  border-color: transparent;
+}
+.cms-badge--warning {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  border-color: transparent;
+}
+.cms-badge--danger {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  border-color: transparent;
+}
+.cms-badge--info {
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  border-color: transparent;
+}
+.cms-badge--simulated {
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+  border: 1px dashed var(--color-warning);
+}
+
+.cms-tabs {
+  display: flex;
+  gap: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-4);
+}
+.cms-tab {
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-muted);
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition:
+    color var(--motion-fast) var(--ease),
+    border-color var(--motion-fast) var(--ease);
+}
+.cms-tab:hover {
+  color: var(--color-text);
+}
+.cms-tab[aria-selected='true'] {
+  color: var(--color-primary);
+  border-bottom-color: var(--color-primary);
+}
+
+.cms-empty {
+  text-align: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--color-muted);
+}
+.cms-empty__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: var(--space-2);
+}
+
+.cms-print {
+  background: #fff;
+  color: #000;
+  padding: var(--space-6);
+  max-width: 800px;
+  margin: 0 auto;
+}
+.cms-print__header {
+  border-bottom: 2px solid #000;
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+}
+.cms-print__footer {
+  border-top: 1px solid #000;
+  margin-top: var(--space-6);
+  padding-top: var(--space-2);
+  font-size: 0.8rem;
+}
+@media print {
+  .cms-no-print {
+    display: none !important;
+  }
+  .cms-print {
+    padding: 0;
+    max-width: none;
+  }
+}
+
+@keyframes cms-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes cms-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cms-slide {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes cms-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.cms-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

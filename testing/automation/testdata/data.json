@@ -1,0 +1,319 @@
+{
+  "$comment": "SINGLE source of all test data. ALL VALUES ARE FICTIONAL SYNTHETIC DATA. Phone numbers use the reserved 555-01xx range. Dates are relative (daysFromToday) so the file never goes stale. Message texts are proposals to be aligned with the UX spec; tests reference them by key.",
+  "schemaVersion": "1.0",
+  "environment": {
+    "baseUrl": "http://127.0.0.1:4173",
+    "apiBase": "/api/v1",
+    "healthPath": "/api/health",
+    "timeouts": { "actionMs": 5000, "navigationMs": 15000, "expectMs": 5000, "apiMs": 10000 },
+    "retries": { "ci": 1, "local": 0 },
+    "workers": 2,
+    "viewports": [
+      { "name": "desktop", "width": 1920, "height": 1080 },
+      { "name": "laptop", "width": 1366, "height": 768 },
+      { "name": "tablet", "width": 1024, "height": 768 }
+    ],
+    "maxLoginAttempts": 5,
+    "lockoutMinutes": 1,
+    "inactivityTimeoutMinutes": 1,
+    "slotMinutes": 15,
+    "performance": { "coldStartMs": 5000, "idleMemoryMb": 250, "loadedMemoryMb": 500, "p95ApiMs": 300, "p95SearchReportMs": 500, "maxErrorRatePercent": 1, "concurrentUsers": 25, "soakMinutes": 30 }
+  },
+  "users": {
+    "admin": { "username": "admin", "password": "Admin@123456", "role": "Admin", "displayName": "System Administrator" },
+    "doctor": { "username": "doctor1", "password": "Doctor@123456", "role": "Doctor", "displayName": "Dr. Alice Morgan" },
+    "nurse": { "username": "nurse1", "password": "Nurse@123456", "role": "Nurse", "displayName": "Nora Bennett" },
+    "receptionist": { "username": "reception1", "password": "Reception@123456", "role": "Receptionist", "displayName": "Rita Alvarez" },
+    "billingClerk": { "username": "billing1", "password": "Billing@123456", "role": "BillingClerk", "displayName": "Brian Cole" },
+    "pharmacist": { "username": "pharmacist1", "password": "Pharmacy@123456", "role": "Pharmacist", "displayName": "Priya Nair" }
+  },
+  "invalidCredentials": {
+    "wrongPassword": "Wrong@Pass999",
+    "unknownUser": { "username": "ghost.user", "password": "Whatever@123456" }
+  },
+  "newUsers": [
+    { "username": "testuser1", "displayName": "Test User One", "role": "Receptionist", "password": "TempPass@2026x" },
+    { "username": "testuser2", "displayName": "Test User Two", "role": "Nurse", "password": "TempPass@2026y" }
+  ],
+  "passwordPolicy": {
+    "minLength": 12,
+    "validPassword": "Clinic#Secure2026",
+    "elevenCharPassword": "Abcdef#1234",
+    "twelveCharPassword": "Abcdef#12345",
+    "weakPasswords": ["password", "Password1", "12345678", "qwerty123456", "admin", "Admin@123456x1"]
+  },
+  "rbac": {
+    "navByRole": {
+      "Admin": ["Dashboard", "Patients", "Appointments", "Visits", "Billing", "Inventory", "Reports", "Audit", "Settings", "Users"],
+      "Doctor": ["Dashboard", "Patients", "Appointments", "Visits", "Prescriptions"],
+      "Nurse": ["Dashboard", "Patients", "Appointments", "Visits"],
+      "Receptionist": ["Dashboard", "Patients", "Appointments"],
+      "BillingClerk": ["Dashboard", "Billing", "Reports"],
+      "Pharmacist": ["Dashboard", "Prescriptions", "Inventory"]
+    },
+    "dashboardByRole": {
+      "Admin": ["todayAppointments", "revenueToday", "lowStock", "auditAlerts"],
+      "Doctor": ["myQueue", "myAppointments"],
+      "Nurse": ["queue", "vitalsPending"],
+      "Receptionist": ["todayAppointments", "walkInQueue"],
+      "BillingClerk": ["outstandingInvoices", "revenueToday"],
+      "Pharmacist": ["pendingDispense", "lowStock", "nearExpiry"]
+    },
+    "forbiddenRoutes": {
+      "BillingClerk": ["/patients", "/visits", "/inventory", "/audit", "/settings", "/users"],
+      "Receptionist": ["/billing", "/inventory", "/audit", "/settings", "/users", "/visits"],
+      "Pharmacist": ["/patients/new", "/billing", "/audit", "/settings", "/users"]
+    },
+    "protectedEndpoints": ["/users", "/patients", "/appointments", "/visits", "/prescriptions", "/invoices", "/inventory", "/reports/revenue", "/audit", "/settings", "/backup"]
+  },
+  "breakGlass": {
+    "reason": "Unconscious walk-in patient, need allergy list urgently",
+    "shortReason": "x"
+  },
+  "exportReason": { "valid": "Monthly compliance review" },
+  "boundaries": {
+    "login": { "emptyValues": { "username": "", "password": "" } },
+    "username": { "min": 3, "max": 32, "tooShort": "ab", "tooLong": "abcdefghijklmnopqrstuvwxyzabcdefg" },
+    "dob": {
+      "todayDaysFromToday": 0,
+      "tomorrowDaysFromToday": 1,
+      "oneHundredTwentyYearsAgoDaysFromToday": -43830,
+      "overOneHundredTwentyYearsAgoDaysFromToday": -43835
+    },
+    "searchMinChars": 2,
+    "allergyNote": { "max": 500 },
+    "noteLength": { "max": 10000 },
+    "rxDurationDays": { "min": 1, "max": 365, "zero": 0, "overMax": 366 },
+    "labValue": { "min": 0, "max": 100000, "negative": -1, "overMax": 100001 },
+    "priceCents": { "min": 0, "max": 100000000, "overMax": 100000001, "negative": -1 },
+    "discount": { "percentMin": 0, "percentMax": 100, "overMax": 101 },
+    "reorderLevel": { "min": 0, "negative": -1 },
+    "expiryToday": { "daysFromToday": 0 },
+    "taxRatePercent": { "min": 0, "max": 100, "below": -1, "above": 101 },
+    "auditRetentionYears": { "min": 6, "below": 5 }
+  },
+  "patients": {
+    "valid": [
+      { "firstName": "Marcus", "lastName": "Whitfield", "dobDaysFromToday": -14600, "sex": "Male", "phone": "555-0101", "email": "marcus.whitfield@example.test", "address": "101 Maple Lane, Springfield", "emergencyContact": { "name": "Dana Whitfield", "phone": "555-0102", "relation": "Spouse" }, "privacyNoticeAcknowledged": true },
+      { "firstName": "Elena", "lastName": "Park", "dobDaysFromToday": -9500, "sex": "Female", "phone": "555-0111", "email": "elena.park@example.test", "address": "22 Oak Street, Springfield", "emergencyContact": { "name": "Jin Park", "phone": "555-0112", "relation": "Parent" }, "privacyNoticeAcknowledged": true },
+      { "firstName": "Tobias", "lastName": "Nguyen", "dobDaysFromToday": -21900, "sex": "Male", "phone": "555-0121", "email": "tobias.nguyen@example.test", "address": "7 Cedar Court, Springfield", "emergencyContact": { "name": "Lan Nguyen", "phone": "555-0122", "relation": "Sibling" }, "privacyNoticeAcknowledged": true },
+      { "firstName": "Sofia", "lastName": "Reyes", "dobDaysFromToday": -3650, "sex": "Female", "phone": "555-0131", "email": "", "address": "58 Pine Road, Springfield", "emergencyContact": { "name": "Carlos Reyes", "phone": "555-0132", "relation": "Parent" }, "privacyNoticeAcknowledged": true },
+      { "firstName": "Henry", "lastName": "Okafor", "dobDaysFromToday": -27000, "sex": "Male", "phone": "555-0141", "email": "henry.okafor@example.test", "address": "9 Birch Avenue, Springfield", "emergencyContact": { "name": "Ada Okafor", "phone": "555-0142", "relation": "Spouse" }, "privacyNoticeAcknowledged": true }
+    ],
+    "duplicate": { "firstName": "Marcus", "lastName": "Whitfield", "dobDaysFromToday": -14600, "sex": "Male", "phone": "555-0199", "reason": "Different person with same name and birth date" },
+    "allergic": { "firstName": "Grace", "lastName": "Allen", "dobDaysFromToday": -12000, "sex": "Female", "phone": "555-0151", "address": "14 Elm Street, Springfield", "emergencyContact": { "name": "Tom Allen", "phone": "555-0152", "relation": "Spouse" }, "privacyNoticeAcknowledged": true, "allergies": ["Penicillin"] },
+    "invalid": [
+      { "label": "missingRequired", "firstName": "", "lastName": "", "dobDaysFromToday": null, "phone": "", "expectedMessageKey": "validation.required" },
+      { "label": "badPhone", "firstName": "Bad", "lastName": "Phone", "dobDaysFromToday": -9000, "phone": "12ab", "expectedMessageKey": "validation.phone" },
+      { "label": "badEmail", "firstName": "Bad", "lastName": "Email", "dobDaysFromToday": -9000, "phone": "555-0161", "email": "not-an-email", "expectedMessageKey": "validation.email" },
+      { "label": "futureDob", "firstName": "Future", "lastName": "Baby", "dobDaysFromToday": 1, "phone": "555-0162", "expectedMessageKey": "validation.dobFuture" }
+    ],
+    "search": { "noMatch": "Zzzxqv Nonexistent", "byName": "Whitfield", "byPartialName": "Whit" },
+    "edit": { "newAddress": "500 Updated Boulevard, Springfield", "newPhone": "555-0177" }
+  },
+  "allergies": [
+    { "substance": "Penicillin", "drugClass": "penicillin", "reaction": "Rash", "severity": "Moderate" },
+    { "substance": "Sulfa drugs", "drugClass": "sulfonamide", "reaction": "Hives", "severity": "Mild" }
+  ],
+  "doctors": [
+    { "username": "doctor1", "displayName": "Dr. Alice Morgan", "specialty": "General Practice" },
+    { "username": "doctor2", "displayName": "Dr. Samuel Lee", "specialty": "General Practice" },
+    { "username": "doctor3", "displayName": "Dr. Priyanka Rao", "specialty": "General Practice" }
+  ],
+  "schedules": [
+    { "doctor": "doctor1", "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri"], "start": "09:00", "end": "17:00", "slotMinutes": 15 },
+    { "doctor": "doctor2", "weekdays": ["Mon", "Wed", "Fri"], "start": "10:00", "end": "16:00", "slotMinutes": 15 }
+  ],
+  "schedulesExtra": {
+    "overlap": { "doctor": "doctor1", "weekday": "Mon", "start": "16:00", "end": "18:00" },
+    "invalidRange": { "doctor": "doctor1", "weekday": "Tue", "start": "17:00", "end": "09:00" },
+    "equalRange": { "doctor": "doctor1", "weekday": "Tue", "start": "10:00", "end": "10:00" },
+    "exception": { "doctor": "doctor1", "daysFromToday": 14, "reason": "Conference day" }
+  },
+  "appointments": {
+    "valid": [
+      { "patientIndex": 0, "doctor": "doctor1", "daysFromToday": 2, "time": "09:00", "reason": "Annual check-up" },
+      { "patientIndex": 1, "doctor": "doctor1", "daysFromToday": 2, "time": "09:15", "reason": "Follow-up" }
+    ],
+    "past": { "patientIndex": 0, "doctor": "doctor1", "daysFromToday": -1, "time": "09:00" },
+    "outsideHours": { "patientIndex": 0, "doctor": "doctor1", "daysFromToday": 2, "time": "20:00" },
+    "boundarySlots": { "first": "09:00", "last": "16:45", "beyondLast": "17:00" },
+    "reschedule": { "daysFromToday": 3, "time": "11:00" },
+    "cancelReason": "Patient requested cancellation",
+    "completed": { "note": "Use seeded appointment SEED-APT-COMPLETED" },
+    "cancelled": { "note": "Use seeded appointment SEED-APT-CANCELLED" },
+    "queueSet": [
+      { "patientIndex": 2, "arrivalOrder": 1 },
+      { "patientIndex": 3, "arrivalOrder": 2 },
+      { "patientIndex": 4, "arrivalOrder": 3 }
+    ]
+  },
+  "visits": {
+    "vitals": {
+      "valid": { "temperatureC": 36.8, "pulseBpm": 72, "systolic": 120, "diastolic": 80, "spo2Percent": 98, "weightKg": 70, "heightCm": 172 },
+      "boundary": [
+        { "label": "tempMin", "temperatureC": 30.0, "expectValid": true },
+        { "label": "tempBelowMin", "temperatureC": 29.9, "expectValid": false },
+        { "label": "tempMax", "temperatureC": 43.0, "expectValid": true },
+        { "label": "tempAboveMax", "temperatureC": 43.1, "expectValid": false },
+        { "label": "pulseMin", "pulseBpm": 20, "expectValid": true },
+        { "label": "pulseBelowMin", "pulseBpm": 19, "expectValid": false },
+        { "label": "pulseMax", "pulseBpm": 250, "expectValid": true },
+        { "label": "pulseAboveMax", "pulseBpm": 251, "expectValid": false },
+        { "label": "spo2Max", "spo2Percent": 100, "expectValid": true },
+        { "label": "spo2AboveMax", "spo2Percent": 101, "expectValid": false }
+      ],
+      "invalid": { "temperatureC": "abc", "pulseBpm": "fast" }
+    },
+    "notes": {
+      "valid": { "chiefComplaint": "Persistent cough for 5 days", "assessment": "Likely viral upper respiratory infection", "plan": "Rest, fluids, review in 7 days" },
+      "addendum": { "text": "Patient called: symptoms improving, no change to plan." }
+    }
+  },
+  "icd10": [
+    { "code": "J06.9", "description": "Acute upper respiratory infection, unspecified", "note": "Sample list; clinical content must be verified and approved by the human (G-12)" },
+    { "code": "I10", "description": "Essential (primary) hypertension" },
+    { "code": "E11.9", "description": "Type 2 diabetes mellitus without complications" }
+  ],
+  "icd10Invalid": ["ZZZ99", "NOT-A-CODE"],
+  "drugs": [
+    { "name": "Amoxicillin 500 mg capsule", "genericName": "amoxicillin", "drugClass": "penicillin", "dose": "500 mg", "frequency": "Three times daily", "durationDays": 7 },
+    { "name": "Paracetamol 500 mg tablet", "genericName": "paracetamol", "drugClass": "analgesic", "dose": "500 mg", "frequency": "Every 6 hours as needed", "durationDays": 5 },
+    { "name": "Metformin 500 mg tablet", "genericName": "metformin", "drugClass": "biguanide", "dose": "500 mg", "frequency": "Twice daily", "durationDays": 30 }
+  ],
+  "prescriptions": {
+    "valid": { "lines": [ { "drugIndex": 1, "dose": "500 mg", "frequency": "Every 6 hours as needed", "durationDays": 5, "instructions": "Take with water" } ] },
+    "invalid": { "lines": [ { "drugIndex": 1, "dose": "", "frequency": "", "durationDays": 5 } ] },
+    "overrideReason": "Benefit outweighs risk; patient tolerated this drug previously"
+  },
+  "labTests": [
+    { "name": "Fasting blood glucose", "unit": "mg/dL", "refLow": 70, "refHigh": 99 },
+    { "name": "Hemoglobin", "unit": "g/dL", "refLow": 12, "refHigh": 17 }
+  ],
+  "labResults": { "abnormal": { "testIndex": 0, "value": 140 }, "normal": { "testIndex": 0, "value": 85 } },
+  "services": [
+    { "code": "CONS-GEN", "name": "General consultation", "priceCents": 5000, "taxable": false },
+    { "code": "LAB-GLU", "name": "Blood glucose test", "priceCents": 1500, "taxable": true },
+    { "code": "PROC-DRS", "name": "Wound dressing", "priceCents": 2500, "taxable": true }
+  ],
+  "servicesInvalid": [
+    { "label": "negativePrice", "code": "BAD-NEG", "name": "Bad negative", "priceCents": -100 }
+  ],
+  "invoices": {
+    "fromVisit": { "serviceCodes": ["CONS-GEN", "LAB-GLU"], "expectedSubtotalCents": 6500 },
+    "taxCase": { "taxRatePercent": 8.25, "subtotalCents": 10000, "taxableSubtotalCents": 10000, "expectedTaxCents": 825, "expectedTotalCents": 10825 },
+    "roundingCase": { "taxRatePercent": 7.5, "taxableSubtotalCents": 999, "expectedTaxCents": 75 }
+  },
+  "payments": {
+    "cash": { "method": "Cash", "amountCents": 6500 },
+    "simulatedCard": { "method": "SimulatedCard", "amountCents": 6500, "testCardLast4": "4242" },
+    "partial": { "method": "Cash", "firstAmountCents": 2500, "secondAmountCents": 4000 },
+    "exact": { "method": "Cash", "amountCents": 6500 },
+    "overpay": { "method": "Cash", "amountCents": 999999 },
+    "zero": { "method": "Cash", "amountCents": 0 },
+    "refund": { "amountCents": 1500, "reason": "Service not performed" },
+    "refundTooHigh": { "amountCents": 99999999, "reason": "Too high" }
+  },
+  "inventory": {
+    "items": [
+      { "sku": "MED-PARA-500", "name": "Paracetamol 500 mg tablet", "unit": "tablet", "reorderLevel": 100 },
+      { "sku": "MED-AMOX-500", "name": "Amoxicillin 500 mg capsule", "unit": "capsule", "reorderLevel": 50 }
+    ],
+    "batches": [
+      { "sku": "MED-PARA-500", "lot": "PARA-L1", "quantity": 500, "expiryDaysFromToday": 365 },
+      { "sku": "MED-PARA-500", "lot": "PARA-L2", "quantity": 300, "expiryDaysFromToday": 90 }
+    ],
+    "batchesExpired": { "sku": "MED-AMOX-500", "lot": "AMOX-EXP", "quantity": 40, "expiryDaysFromToday": -10 },
+    "batchesNearExpiry": { "sku": "MED-AMOX-500", "lot": "AMOX-NEAR", "quantity": 60, "expiryDaysFromToday": 20 },
+    "adjustment": { "sku": "MED-PARA-500", "lot": "PARA-L1", "delta": -5, "reason": "Damaged packaging" },
+    "adjustmentInvalid": { "sku": "MED-PARA-500", "lot": "PARA-L1", "delta": -100000, "reason": "" },
+    "nearExpiryDays": 30
+  },
+  "settings": {
+    "clinicProfile": { "name": "Springfield Family Clinic (Demo)", "phone": "555-0100", "address": "1 Demo Plaza, Springfield" },
+    "taxRatePercent": 8.25,
+    "retentionYears": 10,
+    "modules": ["patients", "appointments", "visits", "prescriptions", "billing", "inventory", "reports"],
+    "coreModules": ["auth", "audit"]
+  },
+  "backup": {
+    "folder": "Documents\\ClinicBackups",
+    "invalidFolder": "Z:\\no-such-drive\\backups",
+    "tampered": { "note": "Test hook flips one byte of a generated backup file" }
+  },
+  "securityPayloads": {
+    "sqli": ["' OR '1'='1", "'; DROP TABLE patients;--", "\" OR 1=1 --", "1; SELECT * FROM users"],
+    "xss": ["<script>window.__xss=1</script>", "<img src=x onerror=window.__xss=1>", "\"><svg onload=window.__xss=1>"],
+    "csvFormula": ["=HYPERLINK(\"http://example.test\",\"x\")", "+1+1", "-2+3", "@SUM(A1:A2)"]
+  },
+  "seedExpectations": {
+    "daily": { "note": "Counts of the fixed demo seed (to be filled when seed script exists)", "appointments": 0, "newPatients": 0 },
+    "revenue": { "totalCents": 0 },
+    "outstanding": { "count": 0, "totalCents": 0 },
+    "stock": { "lowStockItems": 0, "nearExpiryBatches": 0 }
+  },
+  "pages": {
+    "list": [
+      { "name": "Login", "path": "/login" },
+      { "name": "Dashboard", "path": "/" },
+      { "name": "Patients", "path": "/patients" },
+      { "name": "NewPatient", "path": "/patients/new" },
+      { "name": "Appointments", "path": "/appointments" },
+      { "name": "Visits", "path": "/visits" },
+      { "name": "Billing", "path": "/billing" },
+      { "name": "Inventory", "path": "/inventory" }
+    ]
+  },
+  "messages": {
+    "auth": {
+      "invalidCredentials": "Invalid username or password.",
+      "accountLocked": "Account temporarily locked. Try again later.",
+      "sessionExpired": "Your session expired. Please sign in again."
+    },
+    "access": { "denied": "You do not have permission to view this page." },
+    "validation": {
+      "required": "This field is required.",
+      "length": "Value length is outside the allowed range.",
+      "phone": "Enter a valid phone number.",
+      "email": "Enter a valid email address.",
+      "number": "Enter a valid number.",
+      "price": "Enter a valid price.",
+      "amount": "Enter an amount greater than zero.",
+      "dobFuture": "Date of birth cannot be in the future."
+    },
+    "users": { "duplicateUsername": "This username is already in use." },
+    "password": { "tooWeak": "Password does not meet the policy.", "currentIncorrect": "Current password is incorrect." },
+    "breakGlass": { "reasonRequired": "A reason is required for emergency access." },
+    "export": { "reasonRequired": "A reason is required to export data." },
+    "allergy": { "duplicate": "This allergy is already recorded." },
+    "patient": { "inactive": "This patient is inactive.", "ackRequired": "Record the privacy notice acknowledgment status." },
+    "schedule": { "overlap": "This schedule overlaps an existing one.", "invalidRange": "End time must be after start time." },
+    "appointment": {
+      "pastTime": "Appointments cannot be booked in the past.",
+      "notAvailable": "The doctor is not available at this time.",
+      "reasonRequired": "A reason is required.",
+      "notChangeable": "This appointment can no longer be changed.",
+      "conflict": "This time slot is already taken.",
+      "invalidTransition": "This status change is not allowed."
+    },
+    "vitals": { "outOfRange": "Value is outside the plausible range." },
+    "diagnosis": { "unknownCode": "Select a diagnosis code from the list." },
+    "notes": { "notSigned": "Addenda can only be added to signed notes." },
+    "rx": { "printOnly": "Printable prescription only. Not transmitted electronically." },
+    "service": { "duplicate": "A service with this code already exists." },
+    "invoice": { "visitNotCompleted": "The visit is not completed.", "duplicate": "An invoice already exists for this visit." },
+    "payment": { "exceedsBalance": "Amount exceeds the outstanding balance." },
+    "refund": { "exceedsPaid": "Refund exceeds the amount paid." },
+    "inventory": {
+      "duplicateSku": "This SKU already exists.",
+      "expiredBatch": "Expiry date has already passed.",
+      "adjustInvalid": "Enter a reason and a valid quantity.",
+      "expiredBlocked": "Expired stock cannot be dispensed.",
+      "insufficient": "Not enough stock available.",
+      "noPrescription": "A prescription is required to dispense."
+    },
+    "settings": { "coreModule": "This module cannot be disabled." },
+    "backup": { "folderError": "The backup folder is not available.", "checksumFailed": "Backup file is damaged or has been modified." },
+    "startup": { "keyMissing": "Encryption key not found. The application cannot start." }
+  }
+}

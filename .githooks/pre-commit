@@ -1,0 +1,12 @@
+#!/bin/sh
+# Pre-commit gate (T0-03): lint (naming rules), typecheck, dependency rules, secret scan.
+# Install once:  git config core.hooksPath .githooks   (npm run hooks:install)
+echo "pre-commit: lint, typecheck, dependency rules..."
+npm run -s lint || exit 1
+npm run -s typecheck || exit 1
+npm run -s deps:check || exit 1
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner || exit 1
+else
+  echo "note: gitleaks not installed - local secret scan skipped (CI runs it). See docs/software-requirements.txt"
+fi

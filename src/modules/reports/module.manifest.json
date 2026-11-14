@@ -1,0 +1,30 @@
+{
+  "code": "RPT",
+  "name": "Reports & Dashboard",
+  "version": "0.1.0",
+  "layer": 6,
+  "core": false,
+  "dependencies": ["AUD", "SET", "PAT", "APT", "VIS", "INV", "RX", "BIL"],
+  "apiPrefixes": ["/dashboard", "/reports"],
+  "permissions": ["reports.view", "reports.export"],
+  "eventsEmitted": [],
+  "eventsConsumed": ["PatientRegistered", "AppointmentBooked", "InvoiceIssued", "PaymentRecorded"],
+  "ui": {
+    "basePath": "/reports",
+    "navItems": [
+      {
+        "label": "Dashboard",
+        "path": "/dashboard",
+        "permission": "reports.view",
+        "order": 1
+      },
+      {
+        "label": "Reports",
+        "path": "/reports",
+        "permission": "reports.view",
+        "order": 70
+      }
+    ],
+    "extraBasePaths": ["/dashboard"]
+  }
+}

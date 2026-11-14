@@ -1,0 +1,33 @@
+{
+  "code": "BIL",
+  "name": "Billing & Invoicing",
+  "version": "0.1.0",
+  "layer": 5,
+  "core": false,
+  "dependencies": ["AUD", "SET", "PAT", "VIS"],
+  "apiPrefixes": ["/services", "/invoices", "/payments", "/refunds"],
+  "permissions": [
+    "billing.read",
+    "catalogue.manage",
+    "invoices.create",
+    "invoices.issue",
+    "invoices.void",
+    "payments.record",
+    "refunds.request",
+    "refunds.approve",
+    "billing.print"
+  ],
+  "eventsEmitted": ["InvoiceIssued", "InvoiceVoided", "PaymentRecorded", "RefundApproved"],
+  "eventsConsumed": ["VisitCompleted"],
+  "ui": {
+    "basePath": "/billing",
+    "navItems": [
+      {
+        "label": "Billing",
+        "path": "/billing",
+        "permission": "billing.read",
+        "order": 50
+      }
+    ]
+  }
+}

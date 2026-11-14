@@ -1,0 +1,56 @@
+name: CI
+
+# Local-first project: CI only validates (no deployment). Production/cloud deployment needs explicit human approval.
+on:
+  push:
+    branches: [main, develop, 'feature/**', 'bugfix/**', 'release/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint (includes naming-convention rules)
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Dependency rules (no cycles, module boundaries)
+        run: npm run deps:check
+
+      - name: Unit and API tests
+        run: npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Dependency vulnerability audit (G-18)
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Secret scan (G-19)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: clinic-build
+          path: dist/
+          retention-days: 7

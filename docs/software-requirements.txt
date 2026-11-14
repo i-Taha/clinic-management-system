@@ -1,0 +1,258 @@
+=====================================================================
+CLINIC MANAGEMENT SYSTEM - SOFTWARE REQUIREMENTS AND INSTALLATION GUIDE
+Windows 10 / 11 (64-bit).  Status: DRAFT (planning).  Date: 2026-11-14
+=====================================================================
+
+HOW TO READ THIS FILE
+- Every program is listed with: why it is needed, the official download link,
+  which version to choose, exact install steps, how to verify, and common errors.
+- "PowerShell" means Windows PowerShell or Windows Terminal.  To open it:
+  press the Windows key, type  PowerShell , press Enter.
+- After installing a program, CLOSE and REOPEN PowerShell so the new PATH is used.
+- Versions: always choose the current LTS / stable release.  Version numbers shown
+  below are examples; re-check the official page before downloading.
+- Links must be re-verified at implementation time (websites change).
+- Use only the official links below.  Do not download installers from other sites.
+
+SUMMARY TABLE
+ #  Program                         Needed for                          Required?
+ 1  Node.js LTS (includes npm)      Run/build the app, run tests         YES
+ 2  Git for Windows                 Version control                      YES
+ 3  GitHub account + GitHub CLI     Private repository and push          YES (for push)
+ 4  Visual Studio Code              Editor                               Recommended
+ 5  Google Chrome or Microsoft Edge Use the app, run browser tests       YES (Edge is preinstalled)
+ 6  Playwright browsers             Automated UI tests                   YES (for tests)
+ 7  Java JDK 17+ (Temurin)          Needed by JMeter                     For load tests
+ 8  Apache JMeter                   Load and stress tests                For load tests
+ 9  .NET SDK (current LTS)          Build and run NBomber                For load tests
+10  NBomber (NuGet package)         Load and stress tests                For load tests
+11  DB Browser for SQLite           Look inside the database (synthetic) Optional
+12  gitleaks                        Secret scanning                      Optional (also in CI)
+
+Minimum machine: 4 CPU cores, 8 GB RAM, 10 GB free disk, Windows 10/11.
+No internet is needed to RUN the application after setup; internet is needed to
+download tools and packages during setup.
+
+---------------------------------------------------------------------
+1. NODE.JS LTS  (includes npm)
+---------------------------------------------------------------------
+Why: runs the Clinic application, builds the user interface, runs unit/API/UI tests.
+Download: https://nodejs.org/en/download  (choose "LTS", Windows, x64, .msi installer)
+Version: current LTS (even-numbered major, e.g. 22.x or newer LTS). Do not use "Current".
+Install:
+ 1. Open the link, click the green "Windows Installer (.msi)" button for the LTS version.
+ 2. Double-click the downloaded .msi file.
+ 3. Click Next, accept the license, keep the default folder, click Next.
+ 4. On "Custom Setup" keep "Add to PATH" selected. Click Next.
+ 5. If you see "Tools for Native Modules", you may tick it (helps if a native package
+    must be compiled); this downloads extra build tools and takes longer.
+ 6. Click Install, approve the Windows prompt, click Finish.
+Verify (new PowerShell):
+    node --version        expected: v22.x.x (or the LTS you installed)
+    npm --version         expected: 10.x.x or newer
+Common errors:
+ - "node is not recognized": close and reopen PowerShell; if still failing, reinstall and
+   keep "Add to PATH" ticked, or sign out/in to Windows.
+ - "npm.ps1 cannot be loaded because running scripts is disabled": run once
+       Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
+   and answer Y.  (This changes only your user account.)
+ - Corporate proxy blocks npm: ask IT for the proxy address, then
+       npm config set proxy http://PROXY:PORT   and   npm config set https-proxy http://PROXY:PORT
+
+---------------------------------------------------------------------
+2. GIT FOR WINDOWS
+---------------------------------------------------------------------
+Why: version control; required to push the code to GitHub.
+Download: https://git-scm.com/download/win  (choose "64-bit Git for Windows Setup")
+Version: latest stable.
+Install:
+ 1. Run the downloaded .exe and click Next through the license and folder pages.
+ 2. Components: keep defaults ("Git Bash Here", "Git GUI" optional).
+ 3. Default editor: choose "Visual Studio Code" if installed, otherwise Notepad.
+ 4. Initial branch name: choose "Override the default branch name" and type  main
+ 5. PATH: choose "Git from the command line and also from 3rd-party software".
+ 6. HTTPS transport: "Use the OpenSSL library" (default).
+ 7. Line endings: "Checkout Windows-style, commit Unix-style" (default).
+ 8. Terminal: "Use MinTTY" or Windows default (either is fine).
+ 9. Credential helper: keep "Git Credential Manager".
+10. Click Install, then Finish.
+Verify:
+    git --version         expected: git version 2.4x.x.windows.x
+Set your identity once (use your own name and email):
+    git config --global user.name "Your Name"
+    git config --global user.email "you@example.com"
+    git config --global init.defaultBranch main
+Common errors:
+ - "git is not recognized": reopen PowerShell, or re-run installer and pick the PATH option in step 5.
+
+---------------------------------------------------------------------
+3. GITHUB ACCOUNT + GITHUB CLI (gh)
+---------------------------------------------------------------------
+Why: hosts the PRIVATE repository  clinic-management-system  and lets you push code.
+Account:  https://github.com/signup   (free account is enough; private repos are free)
+CLI download: https://cli.github.com   (Windows installer .msi)
+Install CLI:
+ 1. Download and run the .msi, accept defaults, Finish.
+ 2. New PowerShell: gh --version   expected: gh version 2.x.x
+Sign in (browser based; never paste passwords or tokens into chat):
+    gh auth login
+    -> GitHub.com -> HTTPS -> "Login with a web browser" -> copy the one-time code ->
+       press Enter -> sign in in the browser -> paste the code -> Authorize.
+Verify:  gh auth status     expected: "Logged in to github.com as <your name>"
+Common errors:
+ - Browser does not open: copy the URL shown in PowerShell into a browser manually.
+ - "Permission denied" on push: run gh auth status; re-run gh auth login.
+Note: pushing to GitHub happens ONLY after your explicit approval (Gate 11).
+
+---------------------------------------------------------------------
+4. VISUAL STUDIO CODE  (recommended editor)
+---------------------------------------------------------------------
+Why: view and edit code and Markdown documents.
+Download: https://code.visualstudio.com/download  ("User Installer 64 bit")
+Install: run the installer, accept defaults, tick "Add to PATH" and "Open with Code".
+Recommended extensions (Extensions panel, Ctrl+Shift+X): ESLint, Prettier, Playwright Test
+for VSCode, Markdown All in One, Mermaid Markdown Syntax Highlighting.
+Verify:  code --version     expected: a version number such as 1.9x.x
+Common errors: "code is not recognized": reopen PowerShell or reinstall with "Add to PATH".
+
+---------------------------------------------------------------------
+5. BROWSER: GOOGLE CHROME OR MICROSOFT EDGE
+---------------------------------------------------------------------
+Why: the application runs in a browser; Playwright can use Chromium or Edge.
+Edge is already installed on Windows 10/11.  Chrome: https://www.google.com/chrome
+Verify: open the browser and visit  chrome://version  (or edge://version).
+The application is opened automatically at http://127.0.0.1:4173 by start-clinic.bat.
+
+---------------------------------------------------------------------
+6. PLAYWRIGHT AND ITS BROWSERS  (automated UI tests)
+---------------------------------------------------------------------
+Why: runs the automated UI tests written in TypeScript.
+Docs: https://playwright.dev/docs/intro
+Install (after Node.js is installed and the project is downloaded):
+    cd testing\automation
+    npm install
+    npx playwright install chromium
+    (optional more browsers:  npx playwright install   )
+Verify:
+    npx playwright --version     expected: Version 1.xx.x
+    npx playwright test --list   expected: a list of tests (once tests exist)
+Common errors:
+ - Download blocked/slow: retry; set  $env:PLAYWRIGHT_DOWNLOAD_HOST  only if IT provides a mirror.
+ - "Executable doesn't exist": run  npx playwright install chromium  again.
+ - Antivirus quarantines a browser file: add an exclusion for the Playwright cache
+   folder  %USERPROFILE%\AppData\Local\ms-playwright
+
+---------------------------------------------------------------------
+7. JAVA JDK 17 OR NEWER (TEMURIN)  - needed by JMeter
+---------------------------------------------------------------------
+Why: Apache JMeter runs on Java.
+Download: https://adoptium.net/temurin/releases/
+          (choose Operating System: Windows, Architecture: x64, Package Type: JDK,
+           Version: 17 (or a newer LTS), installer type .msi)
+Install:
+ 1. Run the .msi, click Next.
+ 2. On "Custom Setup" set  "Set JAVA_HOME variable"  to "Will be installed on local hard drive"
+    and make sure "Add to PATH" is also enabled.
+ 3. Click Install, approve, Finish.
+Verify (new PowerShell):
+    java -version           expected: openjdk version "17.x.x" ... Temurin
+    echo $env:JAVA_HOME     expected: C:\Program Files\Eclipse Adoptium\jdk-17...
+Common errors:
+ - "java is not recognized": reopen PowerShell; reinstall with PATH option enabled.
+ - JMeter says JAVA_HOME not set: add it in "Edit environment variables for your account".
+
+---------------------------------------------------------------------
+8. APACHE JMETER  (load and stress tests)
+---------------------------------------------------------------------
+Why: simulates many users to measure speed and find the breaking point.
+Download: https://jmeter.apache.org/download_jmeter.cgi
+          (choose the "Binary" ZIP:  apache-jmeter-X.Y.zip  - latest 5.x)
+Install:
+ 1. Create the folder  C:\tools  (PowerShell: New-Item -ItemType Directory C:\tools -Force)
+ 2. Right-click the ZIP -> Extract All -> destination  C:\tools
+    Result:  C:\tools\apache-jmeter-X.Y\bin\jmeter.bat
+ 3. Add to PATH: Windows search -> "Edit environment variables for your account" ->
+    select Path -> Edit -> New -> paste  C:\tools\apache-jmeter-X.Y\bin  -> OK.
+ 4. Close and reopen PowerShell.
+Verify:
+    jmeter -v               expected: the Apache JMeter ASCII banner and version number
+Run in non-GUI mode (see testing\performance-test-strategy.md):
+    jmeter -n -t plan.jmx -l result.jtl -e -o report-folder
+Common errors:
+ - "Java is not installed": complete step 7 first.
+ - Out of memory with big plans: edit  bin\jmeter.bat  and increase the HEAP setting (e.g. -Xmx2g).
+ - Report folder must be EMPTY or not exist before running with -e -o.
+
+---------------------------------------------------------------------
+9. .NET SDK (CURRENT LTS)  - needed for NBomber
+---------------------------------------------------------------------
+Why: NBomber load tests are C# programs built with the .NET SDK.
+Download: https://dotnet.microsoft.com/download   (choose the current LTS, "SDK x64" for Windows)
+Install: run the installer, accept defaults, Close.
+Verify (new PowerShell):
+    dotnet --version        expected: 8.0.x (or newer LTS)
+    dotnet --list-sdks      expected: the installed SDK listed
+Common errors:
+ - "dotnet is not recognized": reopen PowerShell or sign out/in.
+ - First run prints a welcome banner: harmless. To disable telemetry: setx DOTNET_CLI_TELEMETRY_OPTOUT 1
+
+---------------------------------------------------------------------
+10. NBOMBER (NuGet package)  - load and stress tests
+---------------------------------------------------------------------
+Why: second load-testing tool (scenarios written in C#).  Site: https://nbomber.com
+Package pages: https://www.nuget.org/packages/NBomber  and  https://www.nuget.org/packages/NBomber.Http
+License: check the current terms on https://nbomber.com before using it inside an organization.
+Install (inside the project, after .NET SDK is installed):
+    cd testing\performance\nbomber
+    dotnet new console -n ClinicLoadTests
+    cd ClinicLoadTests
+    dotnet add package NBomber
+    dotnet add package NBomber.Http
+    dotnet build
+Verify:
+    dotnet build            expected: "Build succeeded. 0 Warning(s) 0 Error(s)"
+Run:
+    dotnet run -c Release   (the application must be running; see local-deployment-guide.md)
+Common errors:
+ - NuGet source unreachable: check internet/proxy; run  dotnet nuget list source
+ - License message at start: follow the on-screen instructions on nbomber.com.
+
+---------------------------------------------------------------------
+11. DB BROWSER FOR SQLITE  (optional)
+---------------------------------------------------------------------
+Why: look at the database file (synthetic data only). NOTE: PHI columns are encrypted, so
+many text columns will look like unreadable text - that is expected and correct.
+Download: https://sqlitebrowser.org/dl/   (Windows 64-bit installer)
+Install: run installer, accept defaults.
+Verify: start "DB Browser for SQLite" from the Start menu; File -> Open Database -> data\clinic.db
+Common errors: "database is locked": stop the clinic application first (scripts\stop-clinic.bat)
+and open the file read-only.
+
+---------------------------------------------------------------------
+12. GITLEAKS  (optional secret scanner; CI also runs it)
+---------------------------------------------------------------------
+Why: detects accidentally committed passwords/keys (guardrail G-19).
+Download: https://github.com/gitleaks/gitleaks/releases   (Windows x64 .zip)
+Install: extract gitleaks.exe to  C:\tools\gitleaks  and add that folder to PATH (same method as JMeter).
+Verify:  gitleaks version      expected: a version number
+Run:     gitleaks detect --source . --no-banner
+
+---------------------------------------------------------------------
+INSTALL ORDER (recommended)
+---------------------------------------------------------------------
+ 1) Node.js  2) Git  3) VS Code  4) GitHub account + gh  5) Chrome/Edge
+ 6) Project download + npm install + Playwright browsers
+ 7) Later (Sprint 6): Java, JMeter, .NET SDK, NBomber
+ 8) Optional: DB Browser for SQLite, gitleaks
+
+QUICK VERIFY SCRIPT (copy into PowerShell after installing)
+    node --version; npm --version; git --version; gh --version
+    java -version; jmeter -v; dotnet --version
+    (Programs you have not installed yet will show an error - that is fine until you need them.)
+
+GENERAL TROUBLESHOOTING
+ - Always close and reopen PowerShell after installing something.
+ - Run PowerShell as a normal user unless a step says otherwise.
+ - If a download is blocked by antivirus or company policy, ask your IT administrator.
+ - Keep installation paths free of special characters; avoid spaces for C:\tools items.
+=====================================================================

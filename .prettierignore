@@ -1,0 +1,9 @@
+dist
+node_modules
+data
+coverage
+testing/automation/testdata
+package-lock.json
+*.sql
+*.md
+*.txt

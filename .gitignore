@@ -1,0 +1,56 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Database, keys, backups (never commit PHI or key material)
+/data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+backups/
+*.enc
+
+# Test and performance artifacts
+playwright-report/
+test-results/
+blob-report/
+testing/performance/reports/
+testing/performance/data/*.csv
+*.jtl
+jmeter.log
+**/bin/
+**/obj/
+
+# Logs and temp
+logs/
+*.log
+tmp/
+.tmp/
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Visual Studio / IDE
+.vs/
+*.suo
+*.user

@@ -1,0 +1,32 @@
+{
+  "code": "PAT",
+  "name": "Patients",
+  "version": "0.1.0",
+  "layer": 2,
+  "core": false,
+  "dependencies": ["AUD", "SET"],
+  "apiPrefixes": ["/patients"],
+  "permissions": [
+    "patients.read",
+    "patients.read_full",
+    "patients.create",
+    "patients.update",
+    "patients.deactivate",
+    "allergies.read",
+    "allergies.manage",
+    "consents.manage"
+  ],
+  "eventsEmitted": ["PatientRegistered", "PatientUpdated", "PatientDeactivated", "PatientReactivated"],
+  "eventsConsumed": [],
+  "ui": {
+    "basePath": "/patients",
+    "navItems": [
+      {
+        "label": "Patients",
+        "path": "/patients",
+        "permission": "patients.read",
+        "order": 10
+      }
+    ]
+  }
+}
