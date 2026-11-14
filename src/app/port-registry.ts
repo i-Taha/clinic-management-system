@@ -24,7 +24,10 @@ function CreateDefaults(): ClinicPorts {
       GetModuleState: () => 'enabled',
     },
     session: { ResolveSession: () => ({ kind: 'none' }) },
-    prescriptionReader: { GetPrescriptionLineForDispense: (): PrescriptionLineForDispense | null => null },
+    prescriptionReader: {
+      GetPrescriptionLineForDispense: (): PrescriptionLineForDispense | null => null,
+      ListIssuedLinesForDispense: (): PrescriptionLineForDispense[] => [],
+    },
     prescriptionDispenseCallback: {
       ApplyDispensedQuantity: (_lineId: string, _quantity: number, _db: Db) => undefined,
     },
@@ -51,6 +54,7 @@ export class PortRegistry {
     prescriptionReader: {
       GetPrescriptionLineForDispense: (lineId) =>
         this.implementations.prescriptionReader.GetPrescriptionLineForDispense(lineId),
+      ListIssuedLinesForDispense: () => this.implementations.prescriptionReader.ListIssuedLinesForDispense(),
     },
     prescriptionDispenseCallback: {
       ApplyDispensedQuantity: (lineId, quantity, db) =>

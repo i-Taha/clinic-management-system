@@ -1,0 +1,62 @@
+/* Inventory module styles. Tokens come from the shell; no inline styles (CSP). */
+.inv-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.inv-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.inv-heading {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 1.125rem;
+}
+
+.inv-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+
+.inv-check input {
+  width: 20px;
+  height: 20px;
+}
+
+.inv-badges,
+.inv-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.inv-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: min(420px, 80vw);
+}
+
+.inv-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.inv-alerts h3 {
+  margin: var(--space-6) 0 var(--space-2);
+  font-size: 1rem;
+}
+
+.inv-alerts h3:first-child {
+  margin-top: 0;
+}

@@ -60,7 +60,7 @@ Search: blind-index columns on `patients`. Scheduling: `(doctor_id,start_at)`, `
 | Module | Tables |
 |--------|--------|
 | Shared kernel | `schema_migrations`, `counters` |
-| M1 AUT | `roles`, `permissions`, `role_permissions`, `users`, `staff_profiles`, `sessions`, `break_glass_events` |
+| M1 AUT | `roles`, `permissions`, `role_permissions`, `users`, `staff_profiles`, `password_history`, `sessions`, `break_glass_events` |
 | M9 AUD | `audit_log` |
 | M2 PAT | `patients`, `patient_allergies`, `patient_conditions`, `patient_consents`, `patient_change_history` |
 | M3 APT | `doctor_schedules`, `doctor_time_off`, `appointments` |

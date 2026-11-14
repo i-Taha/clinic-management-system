@@ -1,0 +1,130 @@
+/* Prescriptions & Lab Orders module styles. Tokens come from the shell; no inline styles (CSP). */
+.rx-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.rx-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.rx-heading {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 1.25rem;
+}
+
+.rx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.rx-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 480px;
+}
+
+.rx-muted {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.rx-error {
+  display: block;
+  color: var(--color-danger);
+  font-size: 0.875rem;
+}
+
+.rx-textarea {
+  height: auto;
+  min-height: 80px;
+  padding: var(--space-2) var(--space-3);
+  resize: vertical;
+  font: inherit;
+}
+
+.rx-picker {
+  max-width: 560px;
+}
+
+.rx-picker__list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+
+.rx-picker__hit {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+
+.rx-picker__hit:hover,
+.rx-picker__hit:focus-visible {
+  background: var(--color-primary-soft);
+}
+
+.rx-grid .cms-input {
+  min-width: 96px;
+}
+
+.rx-warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.rx-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.rx-print-meta {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-1) var(--space-4);
+}
+
+.rx-print-meta dd {
+  margin: 0;
+}
+
+.rx-print-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.rx-print-table th,
+.rx-print-table td {
+  padding: var(--space-2);
+  border: 1px solid #000;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rx-picker__hit {
+    transition: none;
+  }
+}

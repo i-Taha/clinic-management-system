@@ -14,6 +14,8 @@ export interface PrescriptionLineForDispense {
 /** Implemented by RX, consumed by INV (port-only to avoid an RX<->INV import cycle). */
 export interface PrescriptionReaderPort {
   GetPrescriptionLineForDispense(lineId: string): PrescriptionLineForDispense | null;
+  /** Issued / partially dispensed lines awaiting dispensing (pharmacist worklist). */
+  ListIssuedLinesForDispense(): PrescriptionLineForDispense[];
 }
 
 /** Implemented by RX, called by INV after recording a dispensation (same transaction). */

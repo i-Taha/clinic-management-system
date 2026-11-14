@@ -70,21 +70,16 @@ describe('full application (all 10 module skeletons, real migrations)', () => {
     expect(res.body.data).toHaveLength(10);
   });
 
-  it('unknown API routes return a 404 envelope; module placeholder routes work', async () => {
+  it('unknown API routes return a 404 envelope', async () => {
     const missing = await agent.get('/api/v1/nope').set('Cookie', authCookie);
     expect(missing.status).toBe(404);
     expect(missing.body.error.code).toBe('NOT_FOUND');
-    const status = await agent
-      .get('/patients/_status'.replace('/patients', '/api/v1/patients'))
-      .set('Cookie', authCookie);
-    expect(status.status).toBe(200);
-    expect(status.body.data).toMatchObject({ module: 'PAT', status: 'ok', implemented: false });
   });
 
-  it('placeholder login is public but reports NOT_IMPLEMENTED until US-AUT-001 exists', async () => {
-    const res = await agent.post('/api/v1/auth/login').send({ username: 'a', password: 'b' });
-    expect(res.status).toBe(501);
-    expect(res.body.error.code).toBe('NOT_IMPLEMENTED');
+  it('login is public and rejects bad credentials with a generic 401 envelope (real AUT module)', async () => {
+    const res = await agent.post('/api/v1/auth/login').send({ username: 'nobody', password: 'wrong-password-123' });
+    expect(res.status).toBe(401);
+    expect(res.body.success).toBe(false);
   });
 
   it('every module route declares Authorize/RequireSession (only POST /auth/login is public)', () => {

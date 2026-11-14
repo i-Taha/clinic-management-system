@@ -1,0 +1,109 @@
+/* Billing module styles. Tokens come from the shell; no inline styles (CSP). */
+.bil-page,
+.bil-editor {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.bil-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.bil-heading {
+  margin: 0;
+  flex: 1 1 auto;
+  font-size: 1.25rem;
+}
+
+.bil-note {
+  margin: 0;
+  flex: 1 1 auto;
+}
+
+.bil-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+}
+
+.bil-check input {
+  width: 20px;
+  height: 20px;
+}
+
+.bil-row-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.bil-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: min(420px, 80vw);
+}
+
+.bil-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.bil-simulated {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed currentcolor;
+  border-radius: 6px;
+}
+
+.bil-editor-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.bil-totals {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  justify-content: end;
+  gap: var(--space-1) var(--space-6);
+  margin: 0;
+}
+
+.bil-totals dt {
+  font-weight: 600;
+}
+
+.bil-totals dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.bil-mark {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.bil-print-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bil-print-table th,
+.bil-print-table td {
+  text-align: left;
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid #000;
+}

@@ -4,7 +4,12 @@
   "version": "0.1.0",
   "layer": 3,
   "core": false,
-  "dependencies": ["AUD", "AUT", "SET", "PAT"],
+  "dependencies": [
+    "AUD",
+    "AUT",
+    "SET",
+    "PAT"
+  ],
   "apiPrefixes": [
     "/appointments",
     "/walk-ins",
@@ -26,7 +31,11 @@
     "AppointmentCancelled",
     "PatientCheckedIn"
   ],
-  "eventsConsumed": ["VisitStarted", "VisitCompleted", "PatientDeactivated"],
+  "eventsConsumed": [
+    "VisitStarted",
+    "VisitCompleted",
+    "PatientDeactivated"
+  ],
   "ui": {
     "basePath": "/appointments",
     "navItems": [
@@ -41,6 +50,12 @@
         "path": "/appointments/queue",
         "permission": "appointments.read",
         "order": 25
+      },
+      {
+        "label": "Doctor schedules",
+        "path": "/appointments/schedules",
+        "permission": "schedules.manage",
+        "order": 26
       }
     ]
   }

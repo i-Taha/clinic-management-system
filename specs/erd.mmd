@@ -99,6 +99,12 @@ erDiagram
     TEXT created_at
     TEXT updated_at
   }
+  password_history {
+    TEXT id PK
+    TEXT user_id FK
+    TEXT password_hash
+    TEXT created_at
+  }
   sessions {
     TEXT id PK
     TEXT user_id FK
@@ -500,3 +506,4 @@ erDiagram
     TEXT created_by FK
     TEXT created_at
   }
+    users ||--o{ password_history : "remembers"

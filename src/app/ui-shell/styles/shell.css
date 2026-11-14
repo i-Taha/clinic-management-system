@@ -109,6 +109,10 @@ a {
   animation: cms-fade var(--motion-base) var(--ease);
 }
 
+.cms-integrity {
+  margin-bottom: var(--space-4);
+}
+
 .cms-login {
   min-height: 100vh;
   display: grid;
@@ -142,5 +146,27 @@ a {
   .cms-nav__list {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+}
+
+/* Printing: only the page content; navigation, header, banners and the skip link are screen-only. */
+@media print {
+  .cms-header,
+  .cms-nav,
+  .cms-skip-link,
+  .cms-integrity {
+    display: none !important;
+  }
+  .cms-shell {
+    display: block;
+    min-height: 0;
+  }
+  .cms-main {
+    padding: 0;
+    max-width: none;
+    animation: none;
+  }
+  body {
+    background: #fff;
   }
 }

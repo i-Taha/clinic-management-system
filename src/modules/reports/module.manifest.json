@@ -1,14 +1,50 @@
 {
   "code": "RPT",
   "name": "Reports & Dashboard",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "layer": 6,
   "core": false,
-  "dependencies": ["AUD", "SET", "PAT", "APT", "VIS", "INV", "RX", "BIL"],
-  "apiPrefixes": ["/dashboard", "/reports"],
-  "permissions": ["reports.view", "reports.export"],
+  "dependencies": [
+    "AUD",
+    "SET",
+    "PAT",
+    "APT",
+    "VIS",
+    "INV",
+    "RX",
+    "BIL",
+    "AUT"
+  ],
+  "apiPrefixes": [
+    "/dashboard",
+    "/reports"
+  ],
+  "permissions": [
+    "reports.view",
+    "reports.export"
+  ],
   "eventsEmitted": [],
-  "eventsConsumed": ["PatientRegistered", "AppointmentBooked", "InvoiceIssued", "PaymentRecorded"],
+  "eventsConsumed": [
+    "PatientRegistered",
+    "PatientUpdated",
+    "PatientDeactivated",
+    "PatientReactivated",
+    "AppointmentBooked",
+    "AppointmentRescheduled",
+    "AppointmentCancelled",
+    "PatientCheckedIn",
+    "VisitStarted",
+    "VisitCompleted",
+    "PrescriptionIssued",
+    "PrescriptionCancelled",
+    "DispensationRecorded",
+    "StockLow",
+    "StockNearExpiry",
+    "InvoiceIssued",
+    "InvoiceVoided",
+    "PaymentRecorded",
+    "RefundApproved"
+  ],
   "ui": {
     "basePath": "/reports",
     "navItems": [
@@ -25,6 +61,8 @@
         "order": 70
       }
     ],
-    "extraBasePaths": ["/dashboard"]
+    "extraBasePaths": [
+      "/dashboard"
+    ]
   }
 }

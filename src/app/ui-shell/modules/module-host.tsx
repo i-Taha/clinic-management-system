@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { Banner, EmptyState, Skeleton, type ModuleUi } from '../../../shared/ui-kit';
 import { useAuth } from '../auth/auth-context';
 import { ModuleErrorBoundary } from './module-error-boundary';
+import { ResolveHomePath } from './home-path';
 import { GetNavItems, GetRegisteredModules, type RegisteredModule } from './module-registry';
 
 function ModuleRoutes({ ui }: { ui: ModuleUi }) {
@@ -51,7 +52,7 @@ export function ModuleHost() {
       GetRegisteredModules().map((module) => ({ module, screen: createElement(CreateLazyModule(module)) })),
     [],
   );
-  const home = GetNavItems(user?.permissions ?? [])[0]?.path;
+  const home = ResolveHomePath(GetNavItems(user?.permissions ?? []));
 
   return (
     <Routes>

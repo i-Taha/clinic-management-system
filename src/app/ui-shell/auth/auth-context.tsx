@@ -29,6 +29,8 @@ export interface AuthState {
   Logout(message?: string): Promise<void>;
   /** Keep-alive: a cheap authenticated call refreshes the server-side sliding session. */
   Refresh(): Promise<void>;
+  /** Re-reads the signed-in account (e.g. after the forced password change); null when that fails. */
+  ReloadUser(): Promise<CurrentUser | null>;
   HasPermission(permission: string): boolean;
   /** Message shown on the login page after an automatic sign-out. */
   notice: string | null;
@@ -106,6 +108,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const ReloadUser = useCallback(async (): Promise<CurrentUser | null> => {
+    try {
+      const me = await api.Get<CurrentUser>('/auth/me');
+      setUser(me.data);
+      return me.data;
+    } catch {
+      return null;
+    }
+  }, []);
+
   const value = useMemo<AuthState>(
     () => ({
       status,
@@ -113,10 +125,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       Login,
       Logout,
       Refresh,
+      ReloadUser,
       notice,
       HasPermission: (permission) => user?.permissions.includes(permission) ?? false,
     }),
-    [status, user, Login, Logout, Refresh, notice],
+    [status, user, Login, Logout, Refresh, ReloadUser, notice],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

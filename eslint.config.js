@@ -50,7 +50,12 @@ export default tseslint.config(
       'node_modules/**',
       'data/**',
       'coverage/**',
-      'testing/**',
+      // TS-007: lint testing/automation (naming rules apply); every other testing/ folder stays ignored.
+      'testing/*',
+      '!testing/automation',
+      'testing/automation/node_modules/**',
+      'testing/automation/playwright-report/**',
+      'testing/automation/test-results/**',
       'eslint.config.js',
       '.dependency-cruiser.cjs',
     ],
@@ -81,6 +86,11 @@ export default tseslint.config(
   {
     files: ['**/*.test.ts', '**/*.test.tsx'],
     rules: { 'max-lines-per-function': 'off', 'max-lines': 'off' },
+  },
+  {
+    // Playwright fixtures require an empty destructuring pattern for fixtures-free setup.
+    files: ['testing/automation/**/*.ts'],
+    rules: { 'no-empty-pattern': 'off', 'max-lines-per-function': 'off' },
   },
   {
     files: ['scripts/**/*.mjs'],

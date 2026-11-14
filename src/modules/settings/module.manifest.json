@@ -3,7 +3,7 @@
   "name": "Settings & Backup",
   "version": "0.1.0",
   "layer": 1,
-  "core": false,
+  "core": true,
   "dependencies": ["AUD", "AUT"],
   "apiPrefixes": ["/settings", "/modules", "/backups", "/retention", "/encryption"],
   "permissions": ["settings.manage", "modules.manage", "backup.manage"],

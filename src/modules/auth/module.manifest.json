@@ -6,17 +6,30 @@
   "core": true,
   "dependencies": ["AUD", "SET"],
   "apiPrefixes": ["/auth", "/users", "/roles", "/doctors$", "/break-glass"],
-  "permissions": ["users.read", "users.manage", "breakglass.use", "breakglass.review"],
+  "permissions": [
+    "users.read",
+    "users.manage",
+    "auth.changeOwnPassword",
+    "breakglass.use",
+    "breakglass.review"
+  ],
   "eventsEmitted": ["UserLoggedIn", "UserLoggedOut", "UserDeactivated", "BreakGlassStarted"],
   "eventsConsumed": ["UserDeactivated"],
   "ui": {
     "basePath": "/users",
+    "extraBasePaths": ["/account"],
     "navItems": [
       {
         "label": "Users",
         "path": "/users",
         "permission": "users.read",
         "order": 80
+      },
+      {
+        "label": "My account",
+        "path": "/account",
+        "permission": "auth.changeOwnPassword",
+        "order": 95
       }
     ]
   }

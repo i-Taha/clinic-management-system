@@ -88,6 +88,15 @@ CREATE TABLE staff_profiles (
 );
 CREATE INDEX ix_staff_profiles_doctor ON staff_profiles(is_doctor);
 
+-- Added in AUT migration 002 (US-AUT-004: reject the last 5 passwords). Stores salted PBKDF2 hashes only.
+CREATE TABLE password_history (
+  id             TEXT PRIMARY KEY,
+  user_id        TEXT NOT NULL REFERENCES users(id),
+  password_hash  TEXT NOT NULL,                  -- 'pbkdf2-sha256$<iterations>$<saltB64>$<hashB64>' of a previously set password
+  created_at     TEXT NOT NULL
+);
+CREATE INDEX ix_password_history_user ON password_history(user_id, created_at);
+
 CREATE TABLE sessions (
   id                TEXT PRIMARY KEY,
   user_id           TEXT NOT NULL REFERENCES users(id),

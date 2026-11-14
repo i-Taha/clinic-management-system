@@ -1,0 +1,6 @@
+{
+  "name": "clinic-ui-automation",
+  "private": true,
+  "type": "commonjs",
+  "description": "Marker so the Playwright code is compiled as CommonJS (root package is ESM). Dependencies live in the root package.json."
+}

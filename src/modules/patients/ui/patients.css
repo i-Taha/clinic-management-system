@@ -1,0 +1,143 @@
+/* Patients module styles. Uses shell tokens; no inline styles (CSP). Motion uses the shared (<= 250 ms) tokens. */
+.pat-page {
+  max-width: 1100px;
+}
+.pat-page__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.pat-page__header h1 {
+  margin-bottom: var(--space-1);
+}
+.pat-muted {
+  color: var(--color-muted);
+  margin: 0 0 var(--space-3);
+}
+.pat-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+.pat-search .cms-field {
+  margin-bottom: 0;
+  min-width: 220px;
+}
+.pat-search .cms-btn {
+  margin-bottom: 0;
+}
+.pat-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.pat-link-button {
+  text-decoration: none;
+}
+.pat-form {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+.pat-fieldset {
+  border: 0;
+  margin: 0 0 var(--space-6);
+  padding: 0;
+  min-width: 0;
+}
+.pat-fieldset legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: var(--space-3);
+}
+.pat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  column-gap: var(--space-4);
+}
+.pat-textarea {
+  height: auto;
+  min-height: 88px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  resize: vertical;
+}
+.pat-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.pat-check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.pat-check input {
+  width: 20px;
+  height: 20px;
+}
+.pat-notice-text {
+  white-space: pre-wrap;
+  background: var(--color-surface-alt);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+}
+.pat-panel {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+}
+.pat-panel h2 {
+  font-size: 1.2rem;
+  margin: 0 0 var(--space-3);
+}
+.pat-panel h2:not(:first-child) {
+  margin-top: var(--space-6);
+}
+.pat-list {
+  margin: 0 0 var(--space-4);
+  padding-left: var(--space-6);
+}
+.pat-list li {
+  margin-bottom: var(--space-2);
+}
+.pat-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.pat-inline-form .cms-field {
+  margin-bottom: 0;
+  min-width: 180px;
+}
+.pat-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 var(--space-4);
+}
+.pat-dl dt {
+  font-weight: 600;
+  color: var(--color-muted);
+}
+.pat-dl dd {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .pat-dl {
+    grid-template-columns: 1fr;
+  }
+}
