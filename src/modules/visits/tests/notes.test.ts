@@ -61,7 +61,7 @@ describe('US-VIS-003 draft notes', () => {
     expect((await Call(harness, 'post', `/visits/${visitId}/notes`, 'doctor', { body: 'a', noteType: 'xray' })).status).toBe(400);
   });
 
-  it('only doctors write notes: nurse, receptionist, billing and pharmacist get 403 (TC-VIS-009)', async () => {
+  it('only doctors write notes: nurse, receptionist, billing and pharmacist get 403 (TC-VIS-009) (TC-VIS-019)', async () => {
     for (const role of ['nurse', 'receptionist', 'billing', 'pharmacist']) {
       expect((await Call(harness, 'post', `/visits/${visitId}/notes`, role, { body: 'x' })).status).toBe(403);
     }
@@ -91,7 +91,7 @@ describe('US-VIS-004 sign and lock', () => {
     expect(ActionsOf(harness)).toContain('note.signed');
   });
 
-  it('a missing chief complaint blocks signing and names the field (AC-VIS-003-3)', async () => {
+  it('a missing chief complaint blocks signing and names the field (AC-VIS-003-3) (TC-VIS-020)', async () => {
     const note = await DraftNote();
     const response = await Call(harness, 'post', `/notes/${note.id}/sign`, 'doctor');
     expect(response.status).toBe(400);
@@ -99,7 +99,7 @@ describe('US-VIS-004 sign and lock', () => {
     expect(harness.db.prepare("SELECT COUNT(*) AS n FROM clinical_notes WHERE status = 'signed'").get()).toEqual({ n: 0 });
   });
 
-  it('a different doctor cannot sign (TC-VIS-011/AC-VIS-004-2); nurse and others get 403 (TC-VIS-013)', async () => {
+  it('a different doctor cannot sign (TC-VIS-011/AC-VIS-004-2); nurse and others get 403 (TC-VIS-013) (TC-VIS-021)', async () => {
     const note = await DraftNote();
     await WithChiefComplaint();
     expect((await Call(harness, 'post', `/notes/${note.id}/sign`, 'doctor2')).status).toBe(403);
@@ -178,7 +178,7 @@ describe('US-VIS-005 addenda', () => {
     expect(raw.b).not.toContain('Patient called');
   });
 
-  it('rejects an empty addendum or reason (TC-VIS-014 negative)', async () => {
+  it('rejects an empty addendum or reason (TC-VIS-014 negative) (TC-VIS-022)', async () => {
     const signed = await SignedNote();
     expect((await Addendum(signed.id, { body: '', reason: 'r' })).status).toBe(400);
     expect((await Addendum(signed.id, { body: '  ', reason: 'r' })).status).toBe(400);

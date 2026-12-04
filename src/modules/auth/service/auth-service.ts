@@ -1,5 +1,6 @@
 import type { SessionContext } from '../../../shared/contracts';
 import { AppError, ErrorCode } from '../../../shared/http';
+import { IsShowcaseRole, SHOWCASE_BANNER } from '../data/permission-matrix';
 import type { UserRepository } from '../repository/user-repository';
 import type { AuthDeps, RequestMeta, SessionUserDto, UserRecord } from '../types/auth-types';
 import type { DemoAccountCheck } from './demo-account-check';
@@ -41,6 +42,10 @@ export class AuthService {
     if (!user) throw this.RecordUnknownUser(meta);
     const nowMs = this.deps.clock.Now().getTime();
     if (!user.isActive) throw this.RecordFailure(user, meta, 'account inactive');
+    // Demo-only role (security-design 4.5): refused with the generic response (and audited) unless the flag is on.
+    if (IsShowcaseRole(user.roleId) && !this.deps.config.demoShowcaseEnabled) {
+      throw this.RecordFailure(user, meta, 'showcase role disabled');
+    }
     if (user.lockedUntil !== null && Date.parse(user.lockedUntil) > nowMs) {
       this.deps.audit.Record({
         ...this.Actor(user, meta),
@@ -195,7 +200,11 @@ export class AuthService {
       id,
       role,
       ...rest,
-      securityNotice: rest.permissions.includes('users.manage') ? this.demoAccounts.GetNotice() : null,
+      securityNotice: IsShowcaseRole(rest.roleId)
+        ? SHOWCASE_BANNER
+        : rest.permissions.includes('users.manage')
+          ? this.demoAccounts.GetNotice()
+          : null,
       permissions: [...rest.permissions],
       idleTimeoutSeconds: this.deps.config.sessionTimeoutMinutes * 60,
     };

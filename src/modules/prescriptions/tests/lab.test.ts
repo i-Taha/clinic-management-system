@@ -155,7 +155,7 @@ describe('US-RX-005 lab result entry', () => {
     expect((await result(id, { result: value })).status).toBe(status);
   });
 
-  it('the numeric maximum is configurable', async () => {
+  it('the numeric maximum is configurable (TC-RX-015)', async () => {
     h.settings.set('rx.labNumericMax', 50);
     const id = await Order();
     expect((await result(id, { result: '51' })).status).toBe(400);

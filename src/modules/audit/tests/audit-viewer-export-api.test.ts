@@ -87,7 +87,7 @@ describe('US-AUD-002 viewer API', () => {
     expect(res.body.data).toEqual({ items: [], nextAfter: null });
   });
 
-  it('viewing is itself audited with filter NAMES only (AC-AUD-002-4)', async () => {
+  it('viewing is itself audited with filter NAMES only (AC-AUD-002-4) (TC-AUD-016)', async () => {
     const harness = CreateHarness();
     await Get(BuildAuditApp(harness, CreateSession(ADMIN_PERMISSIONS)), '/audit?userId=secret-user-id');
     const row = harness.db

@@ -1,6 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { SessionContext, SessionResolution, SessionResolverPort } from '../../../shared/contracts';
 import { HashCsrfToken } from '../../../shared/http';
+import { IsShowcaseRole } from '../data/permission-matrix';
 import type { SessionRepository } from '../repository/session-repository';
 import type { UserRepository } from '../repository/user-repository';
 import type { AuthDeps, RevokeReason } from '../types/auth-types';
@@ -80,6 +81,10 @@ export class SessionService implements SessionResolverPort {
     const user = this.users.FindById(row.userId);
     if (!user || !user.isActive) {
       this.sessions.Revoke(row.id, 'deactivated', clock.NowIso());
+      return { kind: 'none' };
+    }
+    if (IsShowcaseRole(user.roleId) && !config.demoShowcaseEnabled) {
+      this.sessions.Revoke(row.id, 'admin_revoke', clock.NowIso());
       return { kind: 'none' };
     }
     if (nowMs - Date.parse(row.lastActivityAt) >= REFRESH_INTERVAL_MS) {

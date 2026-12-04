@@ -116,6 +116,7 @@ describe('AUT seed (demo users)', () => {
     expect(rows.map((row) => row.username)).toEqual([
       'admin',
       'billing1',
+      'demo', // CHG-014: demo-only showcase presenter
       'doctor1',
       'doctor2',
       'doctor3',
@@ -123,7 +124,7 @@ describe('AUT seed (demo users)', () => {
       'pharmacist1',
       'reception1',
     ]);
-    expect(rows.filter((row) => row.isDoctor === 1)).toHaveLength(3);
+    expect(rows.filter((row) => row.isDoctor === 1)).toHaveLength(4); // 3 doctors + the showcase presenter
   });
 
   it('lets every documented demo account log in with its 12+ character demo password', async () => {

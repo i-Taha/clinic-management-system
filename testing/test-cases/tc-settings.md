@@ -52,3 +52,4 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-SET-017 | US-SET-006 / FR-SET-006 | Admin sets retention period | Pos | P2 | settings.retentionYears | Update | Saved | UI | Not run |
 | TC-SET-018 | US-SET-006 / FR-SET-006 | Audit retention below 6 years rejected, 6 accepted | Bnd | P2 | boundaries.auditRetentionYears | Submit 5 and 6 | 5 rejected; 6 accepted | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-SET-019 | US-SET-006 / FR-SET-006 | No automatic purge occurs in the MVP | Pos | P2 | settings.retentionYears | Set retention; age test records past the period (clock or test data); run start-up and scheduled jobs | No records purged. Note: AC does not say how elapsed time is simulated | API | Not run |

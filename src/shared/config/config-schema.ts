@@ -28,6 +28,8 @@ export const appConfigSchema = z
     passwordMinLength: z.number().int().min(8).max(128),
     pbkdf2Iterations: z.number().int().min(1000),
     forcePasswordChangeOnFirstLogin: z.boolean(),
+    /** DEMO ONLY: lets the `showcase` role (every permission) sign in. Default false (security-design 4.5). */
+    demoShowcaseEnabled: z.boolean(),
     openBrowser: z.boolean(),
     rateLimitEnabled: z.boolean(),
     /** Overload protection (PERF-05): concurrent API requests before 503 SERVER_BUSY; 0 turns the limit off. */

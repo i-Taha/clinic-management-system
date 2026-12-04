@@ -22,7 +22,7 @@ describe('full application (all 10 module skeletons, real migrations)', () => {
   application.portRegistry.Provide({ session: CreateFakeResolver(CreateSession(ALL_PERMISSIONS)) });
   const agent = Agent(application.app);
 
-  it('migrates the real schema and loads every module as ok', () => {
+  it('migrates the real schema and loads every module as ok (TC-TS-004)', () => {
     expect(application.migrationReport?.coreOk).toBe(true);
     const states = application.loader.GetStatuses();
     expect(states).toHaveLength(10);
@@ -49,7 +49,7 @@ describe('full application (all 10 module skeletons, real migrations)', () => {
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
-  it('sets security headers (CSP, nosniff, no-referrer) and hides x-powered-by', async () => {
+  it('sets security headers (CSP, nosniff, no-referrer) and hides x-powered-by (TC-SEC-004)', async () => {
     const res = await agent.get('/api/health');
     expect(res.headers['content-security-policy']).toContain("default-src 'self'");
     expect(res.headers['content-security-policy']).toContain("frame-ancestors 'none'");
@@ -82,7 +82,7 @@ describe('full application (all 10 module skeletons, real migrations)', () => {
     expect(res.body.success).toBe(false);
   });
 
-  it('every module route declares Authorize/RequireSession (only POST /auth/login is public)', () => {
+  it('every module route declares Authorize/RequireSession (only POST /auth/login is public) (TC-SEC-014)', () => {
     const router = application.loader.CreateRouter();
     expect(FindUnauthorizedRoutes(router, ['POST /auth/login'])).toEqual([]);
   });
@@ -95,7 +95,7 @@ describe('full application (all 10 module skeletons, real migrations)', () => {
 });
 
 describe('launcher helpers', () => {
-  it('PickPort returns the first free port from an injected checker', async () => {
+  it('PickPort returns the first free port from an injected checker (TC-TS-007)', async () => {
     const taken = new Set([4173, 4174]);
     expect(await PickPort(4173, 10, async (port) => !taken.has(port))).toBe(4175);
   });
@@ -104,7 +104,7 @@ describe('launcher helpers', () => {
     await expect(PickPort(4173, 3, async () => false)).rejects.toThrow(/No free port/);
   });
 
-  it('IsPortFree detects a really occupied loopback port', async () => {
+  it('IsPortFree detects a really occupied loopback port (TC-TS-007)', async () => {
     const blocker = createServer();
     await new Promise<void>((resolvePromise) => blocker.listen(0, '127.0.0.1', resolvePromise));
     const port = (blocker.address() as { port: number }).port;

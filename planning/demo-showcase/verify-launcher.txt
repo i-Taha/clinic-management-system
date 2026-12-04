@@ -1,0 +1,35 @@
+
+ ============================================================
+  Clinic Management System - one-click demo
+ ============================================================
+
+ [setup] Adding the showcase demo account...
+
+> clinic-management-system@0.1.0 seed
+> tsx database/seeds/seed-runner.ts
+
+{"ts":"2026-12-04T13:16:14.845Z","level":"info","module":"seed","message":"seeding","step":"aut-seed"}
+{"ts":"2026-12-04T13:16:14.996Z","level":"info","module":"seed","message":"AUT seed complete","demoUsers":9}
+{"ts":"2026-12-04T13:16:14.998Z","level":"info","module":"seed","message":"seeding","step":"set-seed"}
+{"ts":"2026-12-04T13:16:14.999Z","level":"info","module":"seed","message":"seeding","step":"pat-seed"}
+{"ts":"2026-12-04T13:16:15.003Z","level":"info","module":"seed","message":"pat-seed done","created":0,"requested":30}
+{"ts":"2026-12-04T13:16:15.004Z","level":"info","module":"seed","message":"seeding","step":"apt-seed"}
+{"ts":"2026-12-04T13:16:15.008Z","level":"info","module":"seed","message":"APT seed complete","scheduleBlocks":0,"appointments":0}
+{"ts":"2026-12-04T13:16:15.009Z","level":"info","module":"seed","message":"seeding","step":"vis-seed"}
+{"ts":"2026-12-04T13:16:15.014Z","level":"info","module":"seed","message":"vis-seed done","visits":6,"icd10Source":"SAMPLE - not an official code list (CQ-021 open); replace via CSV import"}
+{"ts":"2026-12-04T13:16:15.015Z","level":"info","module":"seed","message":"seeding","step":"inv-seed"}
+{"ts":"2026-12-04T13:16:15.017Z","level":"info","module":"seed","message":"inv-seed done","items":25,"source":"synthetic sample, not clinical reference"}
+{"ts":"2026-12-04T13:16:15.017Z","level":"info","module":"seed","message":"seeding","step":"rx-seed"}
+{"ts":"2026-12-04T13:16:15.020Z","level":"info","module":"seed","message":"rx-seed done","prescriptions":3,"source":"synthetic sample, not clinical reference"}
+{"ts":"2026-12-04T13:16:15.020Z","level":"info","module":"seed","message":"seeding","step":"bil-seed"}
+{"ts":"2026-12-04T13:16:15.022Z","level":"info","module":"seed","message":"bil-seed done","servicesCreated":0,"invoices":"skipped: invoices exist"}
+Seeded: aut-seed, set-seed, pat-seed, apt-seed, vis-seed, inv-seed, rx-seed, bil-seed
+ [start] Starting the clinic application...
+ [start] Waiting until it is ready (up to 60 seconds)...
+
+ ------------------------------------------------------------
+  The clinic is running at:  http://127.0.0.1:4173
+  Logins are in:             CLINIC-LOGIN-CREDENTIALS.txt
+ ------------------------------------------------------------
+
+ [test mode] Not opening the browser or the credentials file.

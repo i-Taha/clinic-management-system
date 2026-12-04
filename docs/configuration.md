@@ -15,6 +15,7 @@ Status: DRAFT (planning). Config is read from environment variables (`.env`, unt
 | MAX_LOGIN_ATTEMPTS | 5 | Lockout threshold |
 | LOCKOUT_MINUTES | 15 | Lockout duration |
 | FORCE_PASSWORD_CHANGE_ON_FIRST_LOGIN | false | **true for any real use** |
+| DEMO_SHOWCASE_ENABLED | false | **DEMO ONLY.** `true` lets the `showcase` role (user `demo`, every permission) sign in, appear in role lists and be assigned. Keep `false` for any real use. See security-design 4.5 |
 | BACKUP_DIR | ./data/backups | Default is changed to `Documents\ClinicBackups` by setup |
 | RECORD_RETENTION_YEARS | 10 | Until the clinic's US state is known |
 | AUDIT_RETENTION_YEARS | 10 | Minimum 6 |

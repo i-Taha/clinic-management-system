@@ -1,5 +1,5 @@
 import type { Db } from '../../../shared/db';
-import { PERMISSION_DEFINITIONS, ROLE_DEFINITIONS } from '../data/permission-matrix';
+import { IsShowcaseRole, PERMISSION_DEFINITIONS, ROLE_DEFINITIONS, SHOWCASE_ROLE } from '../data/permission-matrix';
 
 export interface RoleWithPermissions {
   id: string;
@@ -9,7 +9,11 @@ export interface RoleWithPermissions {
 }
 
 export class RoleRepository {
-  constructor(private readonly db: Db) {}
+  /** `showcaseEnabled` is DEMO_SHOWCASE_ENABLED: while false the showcase role is hidden and cannot be assigned. */
+  constructor(
+    private readonly db: Db,
+    private readonly showcaseEnabled = false,
+  ) {}
 
   ListWithPermissions(): RoleWithPermissions[] {
     const roles = this.db.prepare('SELECT id, name, description FROM roles ORDER BY name').all() as Array<{
@@ -17,10 +21,13 @@ export class RoleRepository {
       name: string;
       description: string;
     }>;
-    return roles.map((role) => ({ ...role, permissions: this.PermissionsOf(role.id) }));
+    return roles
+      .filter((role) => this.showcaseEnabled || !IsShowcaseRole(role.id))
+      .map((role) => ({ ...role, permissions: this.PermissionsOf(role.id) }));
   }
 
   Exists(roleId: string): boolean {
+    if (IsShowcaseRole(roleId) && !this.showcaseEnabled) return false;
     return this.db.prepare('SELECT 1 FROM roles WHERE id = ?').get(roleId) !== undefined;
   }
 
@@ -47,12 +54,14 @@ export function SyncRolesAndPermissions(db: Db): void {
   );
   const clearMappings = db.prepare('DELETE FROM role_permissions');
   const run = db.transaction(() => {
-    for (const role of ROLE_DEFINITIONS) insertRole.run(role.id, role.name, role.description);
+    for (const role of [...ROLE_DEFINITIONS, SHOWCASE_ROLE]) insertRole.run(role.id, role.name, role.description);
     clearMappings.run();
     for (const permission of PERMISSION_DEFINITIONS) {
       const [moduleName, ...rest] = permission.id.split('.');
       insertPermission.run(permission.id, moduleName, rest.join('.'), permission.description);
       for (const roleId of permission.roles) insertMapping.run(roleId, permission.id);
+      // Demo-only exception (security-design 4.5): the showcase role holds every permission.
+      insertMapping.run(SHOWCASE_ROLE.id, permission.id);
     }
   });
   run();

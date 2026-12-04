@@ -75,7 +75,7 @@ describe('US-PAT-003 edit with change history', () => {
     expect(kit.audits.length).toBe(before);
   });
 
-  it('TC-PAT-011/AC-003-2: MRN is read-only (unknown key rejected) and invalid edits leave data unchanged', async () => {
+  it('TC-PAT-011/AC-003-2: MRN is read-only (unknown key rejected) and invalid edits leave data unchanged (TC-PAT-029)', async () => {
     const { id, mrn } = await Register(kit);
     expect((await As(kit, 'receptionist').patch(`/patients/${id}`).send({ mrn: 'MRN-000099' })).status).toBe(
       400,
@@ -101,7 +101,7 @@ describe('US-PAT-003 edit with change history', () => {
     ).toBe(400);
   });
 
-  it('AC-003-3: a stale edit is refused with a conflict and nothing is overwritten', async () => {
+  it('AC-003-3: a stale edit is refused with a conflict and nothing is overwritten (TC-PAT-030)', async () => {
     const { id } = await Register(kit);
     const opened = await As(kit, 'nurse').get(`/patients/${id}`);
     const staleToken = opened.body.data.updatedAt as string;
@@ -176,7 +176,7 @@ describe('US-PAT-006 deactivate / reactivate (soft)', () => {
     );
   });
 
-  it('TC-PAT-022/AC-006-3: blocked while future appointments exist (check registered by APT)', async () => {
+  it('TC-PAT-022/AC-006-3: blocked while future appointments exist (check registered by APT) (TC-PAT-034)', async () => {
     const { id } = await Register(kit);
     const services = (await import('..')).RegisterFutureAppointmentCheck;
     services(() => true);

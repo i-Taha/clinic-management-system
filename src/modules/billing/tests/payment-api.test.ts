@@ -16,7 +16,7 @@ async function Invoice(id: string) {
 }
 
 describe('US-BIL-004 record payment', () => {
-  it('AC-BIL-004-1: a cash payment equal to the balance makes the invoice paid and gives a receipt number', async () => {
+  it('AC-BIL-004-1: a cash payment equal to the balance makes the invoice paid and gives a receipt number (TC-BIL-020)', async () => {
     const id = await CreateIssued(harness, 6_500);
     const response = await Pay(id, { method: 'cash', amountCents: 6_500, reference: 'Till 2' });
     expect(response.status).toBe(201);
@@ -44,7 +44,7 @@ describe('US-BIL-004 record payment', () => {
     expect((await Pay(id, { method: 'card_simulated', amountCents: 1_000 })).status).toBe(201);
   });
 
-  it('AC-BIL-004-4: a simulated decline leaves the balance unchanged, answers a clear message and is audited', async () => {
+  it('AC-BIL-004-4: a simulated decline leaves the balance unchanged, answers a clear message and is audited (TC-BIL-029)', async () => {
     const id = await CreateIssued(harness, 6_500);
     const response = await Pay(id, { method: 'card_simulated', amountCents: 6_500, cardToken: 'SIM-DECLINE' });
     expect(response.status).toBe(422);
@@ -114,7 +114,7 @@ describe('US-BIL-005 partial payments and balance', () => {
     expect(last.body.data.invoice).toMatchObject({ status: 'paid', balanceCents: 0 });
   });
 
-  it('AC-BIL-005-2: the outstanding list shows balances; paid and draft invoices are excluded', async () => {
+  it('AC-BIL-005-2: the outstanding list shows balances; paid and draft invoices are excluded (TC-BIL-030)', async () => {
     const owing = await CreateIssued(harness, 10_000);
     await Pay(owing, { method: 'cash', amountCents: 2_500 });
     const settled = await CreateIssued(harness, 500);

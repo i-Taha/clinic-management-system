@@ -68,7 +68,7 @@ test.describe('Login and logout @auth @US-AUT-001 @FR-AUT-001', () => {
     expect(loginCalls).toEqual([]);
   });
 
-  test('BUG-004 signing in from the explicit /login route lands on a working home page @regression', async ({
+  test('TC-AUT-001 BUG-004 signing in from the explicit /login route lands on a working home page @regression', async ({
     loginPage,
     data,
     page,
@@ -123,7 +123,7 @@ test.describe('Lockout after failed attempts @auth @US-AUT-005 @FR-AUT-005', () 
 });
 
 test.describe('Session handling @auth @US-AUT-001', () => {
-  test('an unauthenticated visit to a protected URL shows the login form @smoke @regression', async ({ page, data }) => {
+  test('TC-AUT-009 an unauthenticated visit to a protected URL shows the login form @smoke @regression', async ({ page, data }) => {
     await page.goto(data.GetPagePath('Patients'));
     await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
     await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);

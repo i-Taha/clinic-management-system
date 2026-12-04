@@ -6,7 +6,7 @@ import { Authed, CreateAuthKit, FindUser, Http, LoginAs, START_TIME } from './he
 const MINUTE_MS = 60_000;
 
 describe('US-AUT-001 login and logout', () => {
-  it('logs in with valid credentials, returns the shell contract and sets a hardened cookie (TC-AUT-001)', async () => {
+  it('logs in with valid credentials, returns the shell contract and sets a hardened cookie (TC-AUT-001) (TC-AUD-001)', async () => {
     const kit = await CreateAuthKit();
     const response = await Http(kit)
       .post('/api/v1/auth/login')
@@ -34,7 +34,7 @@ describe('US-AUT-001 login and logout', () => {
     expect(kit.published).toContainEqual({ name: 'UserLoggedIn', payload: { userId: user.id } });
   });
 
-  it('stores only the SHA-256 of the session token and a new token per login (fixation)', async () => {
+  it('stores only the SHA-256 of the session token and a new token per login (fixation) (TC-SEC-012)', async () => {
     const kit = await CreateAuthKit();
     const first = await LoginAs(kit, 'nurse1');
     const second = await LoginAs(kit, 'nurse1');
@@ -46,7 +46,7 @@ describe('US-AUT-001 login and logout', () => {
     expect(rows.every((row) => row.tokenHash !== token && /^[0-9a-f]{64}$/.test(row.tokenHash))).toBe(true);
   });
 
-  it('answers wrong password and unknown user identically and audits both (TC-AUT-002, TC-AUT-003)', async () => {
+  it('answers wrong password and unknown user identically and audits both (TC-AUT-002, TC-AUT-003) (TC-AUD-001)', async () => {
     const kit = await CreateAuthKit();
     const wrong = await Http(kit)
       .post('/api/v1/auth/login')
@@ -75,7 +75,7 @@ describe('US-AUT-001 login and logout', () => {
     expect(hashes[0]).toMatch(/^pbkdf2-sha256\$1000\$/);
   });
 
-  it('rejects a deactivated user with the same generic message (AC-AUT-001-3)', async () => {
+  it('rejects a deactivated user with the same generic message (AC-AUT-001-3) (TC-AUT-029)', async () => {
     const kit = await CreateAuthKit();
     kit.db.prepare("UPDATE users SET is_active = 0 WHERE username = 'reception1'").run();
     const response = await Http(kit)
@@ -152,7 +152,7 @@ describe('US-AUT-001 login and logout', () => {
     expect((await Authed(kit, sessions[3]!).get('/auth/me')).status).toBe(200);
   });
 
-  it('rate limits login to 5 per minute when the limiter is enabled', async () => {
+  it('rate limits login to 5 per minute when the limiter is enabled (TC-SEC-006)', async () => {
     const kit = await CreateAuthKit({ config: { rateLimitEnabled: true } });
     const statuses: number[] = [];
     for (let index = 0; index < 6; index += 1) {
@@ -224,7 +224,7 @@ describe('US-AUT-005 lockout and inactivity', () => {
     ).toBe(200);
   });
 
-  it('4 failures then a success resets the counter (AC-AUT-005-2)', async () => {
+  it('4 failures then a success resets the counter (AC-AUT-005-2) (TC-AUT-023)', async () => {
     const kit = await CreateAuthKit();
     await FailLogins(kit, 4);
     expect(FindUser(kit.db, 'billing1').failedAttempts).toBe(4);
@@ -259,7 +259,7 @@ describe('US-AUT-005 lockout and inactivity', () => {
     expect((await Authed(kit, session).get('/auth/me')).body.error.code).toBe('UNAUTHENTICATED');
   });
 
-  it('extends the idle window while the user stays active (AC-AUT-005-4)', async () => {
+  it('extends the idle window while the user stays active (AC-AUT-005-4) (TC-AUT-034)', async () => {
     const kit = await CreateAuthKit();
     const session = await LoginAs(kit, 'nurse1');
     for (let index = 0; index < 4; index += 1) {

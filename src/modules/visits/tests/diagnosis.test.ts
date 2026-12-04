@@ -71,7 +71,7 @@ describe('US-VIS-002 ICD-10 local subset', () => {
     expect((await Add({ icd10Code: 'I10' })).status).toBe(409);
   });
 
-  it('allows exactly one primary: marking another primary demotes the first (AC-VIS-002-3)', async () => {
+  it('allows exactly one primary: marking another primary demotes the first (AC-VIS-002-3) (TC-VIS-007)', async () => {
     await Add({ icd10Code: 'I10', isPrimary: true });
     const second = await Add({ icd10Code: 'E11.9', isPrimary: true });
     const list = await List();

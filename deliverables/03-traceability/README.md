@@ -9,18 +9,20 @@ Shows, for every requirement, which story, acceptance criteria, test cases and a
 | File | Content |
 |---|---|
 | `RTM.md` | Full matrix: FR -> story -> ACs -> test cases -> Playwright test -> result -> defects (requirement level, test-case level, cross-cutting cases), plus the ID-convention differences |
-| `rtm.csv` | Same data, one row per test case (249 rows, 24 columns, UTF-8 with BOM for Excel) |
+| `rtm.csv` | Same data, one row per test case (302 rows, 26 columns, UTF-8 with BOM for Excel) |
+| `id-fixes.md` | Every ID change made by the tester agent: AC references, new cases, cross-cutting references, synchronised documents (pending owner approval) |
+| `tools/build-rtm.mjs` | Node script (no packages) that regenerates RTM.md, rtm.csv and coverage-summary.md and prints the consistency report; `--check` exits 1 if not clean |
 | `coverage-summary.md` | Gap analysis with exact counts and lists; verification of the old `testing/traceability-matrix.md` |
 
 ## Headline results
 
 | Measure | Value |
 |---|---|
-| FR / stories / ACs / clinic TCs | 65 / 65 / 210 / 249 |
+| FR / stories / ACs / clinic TCs | 65 / 65 / 210 / 302 |
 | FR without story; story without AC; story without TC | 0; 0; 0 |
-| ACs naming a missing TC / a TC of another story | 11 / 47 (of 210) |
-| Cases tied to a Playwright test by ID | 117 of 249 |
-| Cases with no automated reference at all | 87 |
+| ACs naming a missing TC / a TC of another story | 0 / 0 (of 210; was 11 / 47, see id-fixes.md) |
+| Cases tied to a Playwright test by ID | 136 of 302 (re-run the tool for current figures) |
+| Cases with no automated reference at all (Playwright or Vitest title) | 83 |
 
 ## How to read
 

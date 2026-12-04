@@ -87,7 +87,7 @@ describe('US-RX-001 create prescription', () => {
     expect((await create({ visitId: VISIT_ID, lines: [Line({ quantity: 2.5 })] })).status).toBe(400);
   });
 
-  it('AC-RX-001-3 blocks controlled substances with a clear message (BR-RX-03)', async () => {
+  it('AC-RX-001-3 blocks controlled substances with a clear message (BR-RX-03, TC-RX-016)', async () => {
     const response = await create({ visitId: VISIT_ID, lines: [Line({ itemId: CONTROLLED_ID })] });
     expect(response.status).toBe(422);
     expect(response.body.error.message).toContain('Controlled-substance prescribing is not supported');

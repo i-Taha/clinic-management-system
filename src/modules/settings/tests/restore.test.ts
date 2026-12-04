@@ -49,7 +49,7 @@ async function BackupThenChange(): Promise<{ fileName: string; id: string }> {
 }
 
 describe('US-SET-004 restore (AC-SET-004-1)', () => {
-  it('returns the data to the backup state, keeps encrypted PHI readable and the DB healthy', async () => {
+  it('returns the data to the backup state, keeps encrypted PHI readable and the DB healthy (TC-SET-009)', async () => {
     const created = await BackupThenChange();
     const res = await restore(created.fileName);
     expect(res.status).toBe(200);
@@ -85,7 +85,7 @@ describe('US-SET-004 restore (AC-SET-004-1)', () => {
     expect(harness.settingsPort.GetSetting('clinic.name')).toBe('Clinic Before');
   });
 
-  it('creates an automatic safety backup of the state before the restore, which itself verifies', async () => {
+  it('creates an automatic safety backup of the state before the restore, which itself verifies (TC-SET-012)', async () => {
     const created = await BackupThenChange();
     const res = await restore(created.fileName);
     const safety = res.body.data.safetyBackupFile as string;
@@ -163,7 +163,7 @@ describe('US-SET-004 rejected restores leave the live database untouched (AC-SET
     expect(harness.published.filter((event) => event.name === 'RestoreCompleted')).toHaveLength(0);
   }
 
-  it('a modified file fails the checksum check before anything is decrypted', async () => {
+  it('a modified file fails the checksum check before anything is decrypted (TC-SET-010)', async () => {
     const created = await BackupThenChange();
     FlipByte(BackupPath(harness, created.fileName), 200);
     const res = await restore(created.fileName);
@@ -181,7 +181,7 @@ describe('US-SET-004 rejected restores leave the live database untouched (AC-SET
     ]);
   });
 
-  it('a modified file that is not in the registry is still rejected by the GCM tag', async () => {
+  it('a modified file that is not in the registry is still rejected by the GCM tag (TC-SET-010)', async () => {
     const created = await BackupThenChange();
     const copyName = 'foreign-copy.cmsbk';
     writeFileSync(BackupPath(harness, copyName), readFileSync(BackupPath(harness, created.fileName)));
@@ -201,7 +201,7 @@ describe('US-SET-004 rejected restores leave the live database untouched (AC-SET
     await ExpectUntouched();
   });
 
-  it('a missing file is a 404 and a truncated or foreign file is invalid', async () => {
+  it('a missing file is a 404 and a truncated or foreign file is invalid (TC-SET-010)', async () => {
     const created = await BackupThenChange();
     expect((await restore('does-not-exist.cmsbk')).status).toBe(404);
     writeFileSync(BackupPath(harness, 'tiny.cmsbk'), Buffer.from('CMSBK1'));

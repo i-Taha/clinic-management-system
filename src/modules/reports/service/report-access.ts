@@ -29,8 +29,11 @@ export const REPORT_DESCRIPTIONS: Record<ReportName, string> = {
   stock: 'Current stock per item, low-stock items and batches near expiry.',
 };
 
+/** Demo-only role with every permission (security-design 4.5): sees every report and every dashboard widget. */
+export const SHOWCASE_ROLE = 'showcase';
+
 export function CanOpenReport(roleId: string, name: ReportName): boolean {
-  return REPORT_ROLES[name].includes(roleId);
+  return roleId === SHOWCASE_ROLE || REPORT_ROLES[name].includes(roleId);
 }
 
 /** Dashboard widgets per role (US-RPT-001, data.json rbac.dashboardByRole). Nurses do not hold reports.view. */
@@ -40,6 +43,14 @@ export const ROLE_WIDGETS: ReadonlyMap<string, readonly string[]> = new Map([
   ['receptionist', ['todayAppointments', 'waitingQueue', 'newPatientsToday']],
   ['billing_clerk', ['outstandingInvoices', 'revenueToday', 'paymentsByMethod']],
   ['pharmacist', ['pendingDispense', 'lowStock', 'nearExpiry']],
+  [
+    SHOWCASE_ROLE,
+    [
+      'todayAppointments', 'waitingQueue', 'newPatientsToday', 'patientsTotal', 'myQueue', 'myAppointments',
+      'myOpenVisits', 'myPrescriptionsToday', 'revenueToday', 'outstandingInvoices', 'paymentsByMethod',
+      'lowStock', 'nearExpiry', 'pendingDispense', 'auditAlerts',
+    ],
+  ],
 ]);
 
 export function WidgetsForRole(roleId: string): readonly string[] {

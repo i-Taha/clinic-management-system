@@ -84,7 +84,7 @@ test.describe('User management (Admin) @users @US-AUT-003 @FR-AUT-003', () => {
     await context.close();
   });
 
-  test('the users list can be searched and filtered by role @regression', async ({ asAdmin, clinicApi, page, data }) => {
+  test('TC-AUT-010 the users list can be searched and filtered by role @regression', async ({ asAdmin, clinicApi, page, data }) => {
     void asAdmin;
     const created = await clinicApi.CreateUser('nurse');
     const users = new UsersPage(page);

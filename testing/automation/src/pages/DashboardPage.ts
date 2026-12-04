@@ -67,4 +67,9 @@ export class DashboardPage extends BasePage {
   async OpenRoute(path: string): Promise<void> {
     await this.page.goto(path);
   }
+
+  /** With print media the main navigation is not rendered on paper. */
+  async ExpectNavigationHiddenForPrint(): Promise<void> {
+    await expect(this.page.getByRole('navigation', { name: 'Main' })).toBeHidden();
+  }
 }

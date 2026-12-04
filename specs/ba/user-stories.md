@@ -87,7 +87,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | None |
 | Sprint | S0 |
 | Business rules | BR-GEN-03 |
-| Related test scenarios | TC-DEP-001, TC-DEP-002, TC-DEP-003 |
+| Related test scenarios | TC-TS-001, TC-TS-002, TC-TS-003, TC-TS-019, TC-TS-020 |
 
 ## TS-002 — Module loader with fault-isolation boundary + dependency checks
 
@@ -104,7 +104,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-001 |
 | Sprint | S0 |
 | Business rules | BR-GEN-04 |
-| Related test scenarios | TC-ISO-001, TC-ISO-002, TC-ISO-003 |
+| Related test scenarios | TC-TS-004, TC-TS-005, TC-TS-021, TC-TS-022 |
 
 ## TS-003 — One-click launcher, health endpoint, port auto-pick
 
@@ -121,7 +121,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-001 |
 | Sprint | S0 |
 | Business rules | BR-GEN-05 |
-| Related test scenarios | TC-DEP-004, TC-DEP-005, TC-DEP-006 |
+| Related test scenarios | TC-TS-006, TC-TS-007, TC-TS-008, TC-TS-023 |
 
 ## TS-004 — Synthetic data generator and seed scripts
 
@@ -138,7 +138,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-001 |
 | Sprint | S0 |
 | Business rules | BR-GEN-01 |
-| Related test scenarios | TC-DEP-007, TC-DEP-008 |
+| Related test scenarios | TC-TS-009, TC-TS-010 |
 
 ## TS-005 — CI skeleton (lint, build, tests, audit, secret scan)
 
@@ -155,7 +155,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-001 |
 | Sprint | S0 |
 | Business rules | BR-GEN-03 |
-| Related test scenarios | TC-DEP-009, TC-DEP-010 |
+| Related test scenarios | TC-TS-011, TC-TS-012, TC-TS-024 |
 
 ## TS-006 — UI shell and design system (tokens, layout, motion rules)
 
@@ -172,7 +172,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-001 |
 | Sprint | S0 |
 | Business rules | BR-GEN-06 |
-| Related test scenarios | TC-ACC-001, TC-ACC-002, TC-ACC-003 |
+| Related test scenarios | TC-TS-013, TC-TS-014, TC-TS-015, TC-TS-025 |
 
 ## TS-007 — Playwright framework base: POM base classes, DataProvider, data.json schema
 
@@ -189,7 +189,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-001, TS-003 |
 | Sprint | S1 |
 | Business rules | BR-GEN-07 |
-| Related test scenarios | TC-DEP-011, TC-DEP-012, TC-DEP-013 |
+| Related test scenarios | TC-TS-016, TC-TS-017, TC-TS-018, TC-TS-026 |
 
 ## US-AUT-001 — Login and logout
 
@@ -206,7 +206,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-003, TS-006 |
 | Sprint | S1 |
 | Business rules | BR-AUT-01, BR-AUT-07 |
-| Related test scenarios | TC-AUT-001, TC-AUT-002, TC-AUT-003, TC-AUT-004 |
+| Related test scenarios | TC-AUT-001, TC-AUT-002, TC-AUT-003, TC-AUT-004, TC-AUT-005, TC-AUT-029 |
 
 ## US-AUT-002 — Role-based access control (server-side)
 
@@ -223,7 +223,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-001 |
 | Sprint | S1 |
 | Business rules | BR-AUT-06 |
-| Related test scenarios | TC-AUT-005, TC-AUT-006, TC-AUT-007, TC-AUT-008, TC-AUT-009 |
+| Related test scenarios | TC-AUT-006, TC-AUT-007, TC-AUT-008, TC-AUT-009, TC-AUT-030, TC-AUT-031, TC-AUT-032 |
 
 ## US-AUT-003 — User management (create, edit, deactivate, reset)
 
@@ -240,7 +240,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-002, US-AUD-001 |
 | Sprint | S1 |
 | Business rules | BR-AUT-01, BR-AUT-02, BR-AUT-07, BR-AUT-09 |
-| Related test scenarios | TC-AUT-010, TC-AUT-011, TC-AUT-012, TC-AUT-013, TC-AUT-014 |
+| Related test scenarios | TC-AUT-010, TC-AUT-011, TC-AUT-012, TC-AUT-013, TC-AUT-014, TC-AUT-015, TC-AUT-033 |
 
 ## US-AUT-004 — Password policy and change password
 
@@ -257,7 +257,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-001 |
 | Sprint | S1 |
 | Business rules | BR-AUT-03 |
-| Related test scenarios | TC-AUT-015, TC-AUT-016, TC-AUT-017, TC-AUT-018, TC-AUT-019 |
+| Related test scenarios | TC-AUT-016, TC-AUT-017, TC-AUT-018, TC-AUT-019, TC-AUT-020 |
 
 ## US-AUT-005 — Lockout after failed attempts and inactivity logout
 
@@ -274,7 +274,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-001 |
 | Sprint | S1 |
 | Business rules | BR-AUT-04, BR-AUT-05 |
-| Related test scenarios | TC-AUT-020, TC-AUT-021, TC-AUT-022, TC-AUT-023 |
+| Related test scenarios | TC-AUT-021, TC-AUT-022, TC-AUT-023, TC-AUT-024, TC-AUT-034 |
 
 ## US-AUT-006 — Break-glass emergency access
 
@@ -291,7 +291,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-002, US-AUD-001 |
 | Sprint | S5 |
 | Business rules | BR-AUT-08 |
-| Related test scenarios | TC-AUT-024, TC-AUT-025, TC-AUT-026, TC-AUT-027 |
+| Related test scenarios | TC-AUT-025, TC-AUT-026, TC-AUT-027, TC-AUT-028, TC-AUT-035 |
 
 ## US-AUD-001 — Record audit events for every PHI/auth action
 
@@ -308,7 +308,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | TS-002, US-AUT-001 |
 | Sprint | S1 |
 | Business rules | BR-AUD-01, BR-AUD-02, BR-AUD-03, BR-AUD-04, BR-AUD-07 |
-| Related test scenarios | TC-AUD-001, TC-AUD-002, TC-AUD-003, TC-AUD-004, TC-AUD-005 |
+| Related test scenarios | TC-AUD-001, TC-AUD-002, TC-AUD-003, TC-AUD-004, TC-AUD-005, TC-AUD-015 |
 
 ## US-AUD-002 — Audit viewer with filters
 
@@ -325,7 +325,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUD-001 |
 | Sprint | S2 |
 | Business rules | BR-AUD-01, BR-AUD-06 |
-| Related test scenarios | TC-AUD-006, TC-AUD-007, TC-AUD-008, TC-AUD-009 |
+| Related test scenarios | TC-AUD-006, TC-AUD-007, TC-AUD-008, TC-AUD-016 |
 
 ## US-AUD-003 — Audit integrity verification (hash chain)
 
@@ -342,7 +342,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUD-001 |
 | Sprint | S5 |
 | Business rules | BR-AUD-03 |
-| Related test scenarios | TC-AUD-010, TC-AUD-011, TC-AUD-012 |
+| Related test scenarios | TC-AUD-009, TC-AUD-010, TC-AUD-011 |
 
 ## US-AUD-004 — Audit export (permission-gated, audited)
 
@@ -359,7 +359,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUD-002 |
 | Sprint | S5 |
 | Business rules | BR-AUD-06 |
-| Related test scenarios | TC-AUD-013, TC-AUD-014, TC-AUD-015 |
+| Related test scenarios | TC-AUD-012, TC-AUD-013, TC-AUD-014 |
 
 ## US-PAT-001 — Register patient
 
@@ -376,7 +376,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-002, US-AUD-001, TS-006 |
 | Sprint | S2 |
 | Business rules | BR-PAT-01, BR-PAT-02, BR-PAT-03 |
-| Related test scenarios | TC-PAT-001, TC-PAT-002, TC-PAT-003, TC-PAT-004 |
+| Related test scenarios | TC-PAT-001, TC-PAT-002, TC-PAT-003, TC-PAT-004, TC-PAT-005 |
 
 ## US-PAT-002 — Search patients
 
@@ -393,7 +393,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-07, BR-AUD-01 |
-| Related test scenarios | TC-PAT-005, TC-PAT-006, TC-PAT-007, TC-PAT-008, TC-PAT-009 |
+| Related test scenarios | TC-PAT-006, TC-PAT-007, TC-PAT-008, TC-PAT-009, TC-PAT-028 |
 
 ## US-PAT-003 — Edit patient with change history
 
@@ -410,7 +410,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-01, BR-PAT-08 |
-| Related test scenarios | TC-PAT-010, TC-PAT-011, TC-PAT-012 |
+| Related test scenarios | TC-PAT-010, TC-PAT-011, TC-PAT-012, TC-PAT-029, TC-PAT-030 |
 
 ## US-PAT-004 — Duplicate patient detection
 
@@ -427,7 +427,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-04 |
-| Related test scenarios | TC-PAT-013, TC-PAT-014, TC-PAT-015 |
+| Related test scenarios | TC-PAT-013, TC-PAT-014, TC-PAT-015, TC-PAT-031 |
 
 ## US-PAT-005 — Allergies and chronic conditions
 
@@ -444,7 +444,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-08 |
-| Related test scenarios | TC-PAT-016, TC-PAT-017, TC-PAT-018, TC-PAT-019 |
+| Related test scenarios | TC-PAT-016, TC-PAT-017, TC-PAT-018, TC-PAT-019, TC-PAT-032, TC-PAT-033 |
 
 ## US-PAT-006 — Deactivate/reactivate patient (soft)
 
@@ -461,7 +461,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-05 |
-| Related test scenarios | TC-PAT-020, TC-PAT-021, TC-PAT-022, TC-PAT-023 |
+| Related test scenarios | TC-PAT-020, TC-PAT-021, TC-PAT-022, TC-PAT-034, TC-PAT-035 |
 
 ## US-PAT-007 — Privacy notice acknowledgment record
 
@@ -478,7 +478,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-06 |
-| Related test scenarios | TC-PAT-024, TC-PAT-025 |
+| Related test scenarios | TC-PAT-023, TC-PAT-024, TC-PAT-036 |
 
 ## US-PAT-008 — PHI masking by role
 
@@ -495,7 +495,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-002, US-PAT-001 |
 | Sprint | S2 |
 | Business rules | BR-PAT-07 |
-| Related test scenarios | TC-PAT-026, TC-PAT-027, TC-PAT-028 |
+| Related test scenarios | TC-PAT-025, TC-PAT-026, TC-PAT-027, TC-PAT-037, TC-PAT-038 |
 
 ## US-APT-001 — Doctor schedules and availability
 
@@ -512,7 +512,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-003 |
 | Sprint | S2 |
 | Business rules | BR-APT-01, BR-APT-04 |
-| Related test scenarios | TC-APT-001, TC-APT-002, TC-APT-003 |
+| Related test scenarios | TC-APT-001, TC-APT-002, TC-APT-003, TC-APT-004 |
 
 ## US-APT-002 — Book appointment
 
@@ -529,7 +529,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-PAT-001, US-APT-001 |
 | Sprint | S2 |
 | Business rules | BR-APT-02, BR-APT-04, BR-APT-08 |
-| Related test scenarios | TC-APT-004, TC-APT-005, TC-APT-006, TC-APT-007 |
+| Related test scenarios | TC-APT-005, TC-APT-006, TC-APT-007, TC-APT-008, TC-APT-023 |
 
 ## US-APT-003 — Reschedule and cancel appointment
 
@@ -546,7 +546,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-002 |
 | Sprint | S2 |
 | Business rules | BR-APT-05, BR-APT-06 |
-| Related test scenarios | TC-APT-008, TC-APT-009, TC-APT-010 |
+| Related test scenarios | TC-APT-009, TC-APT-010, TC-APT-011, TC-APT-012, TC-APT-024 |
 
 ## US-APT-004 — Conflict prevention
 
@@ -563,7 +563,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-002 |
 | Sprint | S2 |
 | Business rules | BR-APT-02, BR-APT-03 |
-| Related test scenarios | TC-APT-011, TC-APT-012, TC-APT-013 |
+| Related test scenarios | TC-APT-013, TC-APT-014, TC-APT-015, TC-APT-025 |
 
 ## US-APT-005 — Walk-in check-in and daily queue
 
@@ -580,7 +580,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-002 |
 | Sprint | S3 |
 | Business rules | BR-APT-06, BR-APT-08 |
-| Related test scenarios | TC-APT-014, TC-APT-015, TC-APT-016, TC-APT-017 |
+| Related test scenarios | TC-APT-016, TC-APT-017, TC-APT-018, TC-APT-019, TC-APT-026 |
 
 ## US-APT-006 — Status flow and no-show marking
 
@@ -597,7 +597,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-005 |
 | Sprint | S3 |
 | Business rules | BR-APT-06, BR-APT-07 |
-| Related test scenarios | TC-APT-018, TC-APT-019, TC-APT-020, TC-APT-021 |
+| Related test scenarios | TC-APT-020, TC-APT-021, TC-APT-022 |
 
 ## US-VIS-001 — Start visit and record vitals
 
@@ -614,7 +614,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-005, US-PAT-005 |
 | Sprint | S3 |
 | Business rules | BR-VIS-01, BR-VIS-02 |
-| Related test scenarios | TC-VIS-001, TC-VIS-002, TC-VIS-003 |
+| Related test scenarios | TC-VIS-001, TC-VIS-002, TC-VIS-003, TC-VIS-004 |
 
 ## US-VIS-002 — Diagnosis using local ICD-10 subset
 
@@ -631,7 +631,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-001 |
 | Sprint | S3 |
 | Business rules | BR-VIS-03 |
-| Related test scenarios | TC-VIS-004, TC-VIS-005, TC-VIS-006 |
+| Related test scenarios | TC-VIS-005, TC-VIS-006, TC-VIS-007 |
 
 ## US-VIS-003 — Clinical notes
 
@@ -648,7 +648,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-001 |
 | Sprint | S3 |
 | Business rules | BR-VIS-01, BR-VIS-06 |
-| Related test scenarios | TC-VIS-007, TC-VIS-008, TC-VIS-009 |
+| Related test scenarios | TC-VIS-008, TC-VIS-009, TC-VIS-010, TC-VIS-019, TC-VIS-020 |
 
 ## US-VIS-004 — Sign and lock note
 
@@ -665,7 +665,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-003 |
 | Sprint | S3 |
 | Business rules | BR-VIS-04, BR-VIS-06 |
-| Related test scenarios | TC-VIS-010, TC-VIS-011, TC-VIS-012 |
+| Related test scenarios | TC-VIS-011, TC-VIS-012, TC-VIS-013, TC-VIS-021 |
 
 ## US-VIS-005 — Addendum to signed note
 
@@ -682,7 +682,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-004 |
 | Sprint | S3 |
 | Business rules | BR-VIS-05 |
-| Related test scenarios | TC-VIS-013, TC-VIS-014, TC-VIS-015 |
+| Related test scenarios | TC-VIS-014, TC-VIS-015, TC-VIS-016, TC-VIS-022 |
 
 ## US-VIS-006 — Patient visit history view
 
@@ -699,7 +699,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-004 |
 | Sprint | S3 |
 | Business rules | BR-AUD-01, BR-PAT-07 |
-| Related test scenarios | TC-VIS-016, TC-VIS-017 |
+| Related test scenarios | TC-VIS-017, TC-VIS-018, TC-VIS-023 |
 
 ## US-RX-001 — Create prescription
 
@@ -716,7 +716,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-001, US-INV-001 |
 | Sprint | S3 |
 | Business rules | BR-RX-01, BR-RX-03, BR-RX-05 |
-| Related test scenarios | TC-RX-001, TC-RX-002, TC-RX-003, TC-RX-004 |
+| Related test scenarios | TC-RX-001, TC-RX-002, TC-RX-003, TC-RX-004, TC-RX-016 |
 
 ## US-RX-002 — Allergy and duplicate-therapy warning (advisory)
 
@@ -733,7 +733,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-RX-001, US-PAT-005 |
 | Sprint | S3 |
 | Business rules | BR-RX-02, BR-RX-06, BR-RX-08 |
-| Related test scenarios | TC-RX-005, TC-RX-006, TC-RX-007 |
+| Related test scenarios | TC-RX-005, TC-RX-006, TC-RX-007, TC-RX-008 |
 
 ## US-RX-003 — Print prescription
 
@@ -750,7 +750,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-RX-001 |
 | Sprint | S3 |
 | Business rules | BR-RX-04, BR-AUD-01 |
-| Related test scenarios | TC-RX-008, TC-RX-009 |
+| Related test scenarios | TC-RX-009, TC-RX-010, TC-RX-017 |
 
 ## US-RX-004 — Create lab order
 
@@ -767,7 +767,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-001 |
 | Sprint | S3 |
 | Business rules | BR-RX-07 |
-| Related test scenarios | TC-RX-010, TC-RX-011 |
+| Related test scenarios | TC-RX-011, TC-RX-012 |
 
 ## US-RX-005 — Enter lab result
 
@@ -784,7 +784,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-RX-004 |
 | Sprint | S3 |
 | Business rules | BR-RX-07 |
-| Related test scenarios | TC-RX-012, TC-RX-013, TC-RX-014 |
+| Related test scenarios | TC-RX-013, TC-RX-014, TC-RX-015, TC-RX-018 |
 
 ## US-BIL-001 — Service and price catalogue
 
@@ -801,7 +801,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-002 |
 | Sprint | S4 |
 | Business rules | BR-BIL-01 |
-| Related test scenarios | TC-BIL-001, TC-BIL-002, TC-BIL-003, TC-BIL-004 |
+| Related test scenarios | TC-BIL-001, TC-BIL-002, TC-BIL-003, TC-BIL-004, TC-BIL-005, TC-BIL-026 |
 
 ## US-BIL-002 — Create invoice from visit
 
@@ -818,7 +818,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-VIS-004, US-BIL-001 |
 | Sprint | S4 |
 | Business rules | BR-BIL-02, BR-BIL-07 |
-| Related test scenarios | TC-BIL-005, TC-BIL-006, TC-BIL-007, TC-BIL-008 |
+| Related test scenarios | TC-BIL-006, TC-BIL-007, TC-BIL-008, TC-BIL-009, TC-BIL-027 |
 
 ## US-BIL-003 — Discounts and tax
 
@@ -835,7 +835,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-BIL-002, US-SET-001 |
 | Sprint | S4 |
 | Business rules | BR-BIL-01, BR-BIL-03, BR-BIL-04 |
-| Related test scenarios | TC-BIL-009, TC-BIL-010, TC-BIL-011, TC-BIL-012 |
+| Related test scenarios | TC-BIL-010, TC-BIL-011, TC-BIL-012, TC-BIL-013, TC-BIL-028 |
 
 ## US-BIL-004 — Record payment (cash / simulated card)
 
@@ -852,7 +852,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-BIL-002 |
 | Sprint | S4 |
 | Business rules | BR-BIL-05, BR-BIL-06, BR-BIL-09 |
-| Related test scenarios | TC-BIL-013, TC-BIL-014, TC-BIL-015, TC-BIL-016 |
+| Related test scenarios | TC-BIL-014, TC-BIL-015, TC-BIL-016, TC-BIL-017, TC-BIL-029 |
 
 ## US-BIL-005 — Partial payments and outstanding balance
 
@@ -869,7 +869,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-BIL-004 |
 | Sprint | S4 |
 | Business rules | BR-BIL-06, BR-BIL-07 |
-| Related test scenarios | TC-BIL-017, TC-BIL-018, TC-BIL-019 |
+| Related test scenarios | TC-BIL-018, TC-BIL-019, TC-BIL-020, TC-BIL-030 |
 
 ## US-BIL-006 — Refund with reason and approval
 
@@ -886,7 +886,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-BIL-004 |
 | Sprint | S4 |
 | Business rules | BR-BIL-08 |
-| Related test scenarios | TC-BIL-020, TC-BIL-021, TC-BIL-022 |
+| Related test scenarios | TC-BIL-021, TC-BIL-022, TC-BIL-023 |
 
 ## US-BIL-007 — Print invoice and receipt
 
@@ -903,7 +903,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-BIL-002, US-BIL-004 |
 | Sprint | S4 |
 | Business rules | BR-BIL-07, BR-BIL-09 |
-| Related test scenarios | TC-BIL-023, TC-BIL-024 |
+| Related test scenarios | TC-BIL-024, TC-BIL-025, TC-BIL-031 |
 
 ## US-INV-001 — Manage inventory items
 
@@ -920,7 +920,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-AUT-002 |
 | Sprint | S4 |
 | Business rules | BR-INV-05, BR-INV-06 |
-| Related test scenarios | TC-INV-001, TC-INV-002, TC-INV-003 |
+| Related test scenarios | TC-INV-001, TC-INV-002, TC-INV-003, TC-INV-019 |
 
 ## US-INV-002 — Batches and expiry
 
@@ -971,7 +971,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-RX-001, US-INV-002 |
 | Sprint | S4 |
 | Business rules | BR-INV-01, BR-INV-02, BR-INV-03, BR-INV-06, BR-INV-07 |
-| Related test scenarios | TC-INV-010, TC-INV-011, TC-INV-012, TC-INV-013, TC-INV-014 |
+| Related test scenarios | TC-INV-010, TC-INV-011, TC-INV-012, TC-INV-013, TC-INV-014, TC-INV-015, TC-INV-020 |
 
 ## US-INV-005 — Low-stock and near-expiry alerts
 
@@ -988,7 +988,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-INV-002 |
 | Sprint | S4 |
 | Business rules | BR-INV-05 |
-| Related test scenarios | TC-INV-015, TC-INV-016, TC-INV-017 |
+| Related test scenarios | TC-INV-016, TC-INV-017, TC-INV-018 |
 
 ## US-RPT-001 — Role-based dashboards
 
@@ -1005,7 +1005,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-005, US-BIL-005, US-INV-005 |
 | Sprint | S5 |
 | Business rules | BR-RPT-01, BR-RPT-03, BR-RPT-04 |
-| Related test scenarios | TC-RPT-001, TC-RPT-002, TC-RPT-003 |
+| Related test scenarios | TC-RPT-001, TC-RPT-002, TC-RPT-012 |
 
 ## US-RPT-002 — Appointment and patient reports
 
@@ -1022,7 +1022,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-APT-006, US-PAT-001 |
 | Sprint | S5 |
 | Business rules | BR-RPT-01, BR-RPT-04 |
-| Related test scenarios | TC-RPT-004, TC-RPT-005 |
+| Related test scenarios | TC-RPT-003, TC-RPT-004, TC-RPT-013 |
 
 ## US-RPT-003 — Revenue and outstanding-invoice reports
 
@@ -1039,7 +1039,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-BIL-005, US-BIL-006 |
 | Sprint | S5 |
 | Business rules | BR-RPT-01, BR-RPT-03 |
-| Related test scenarios | TC-RPT-006, TC-RPT-007 |
+| Related test scenarios | TC-RPT-005, TC-RPT-006, TC-RPT-007, TC-RPT-014 |
 
 ## US-RPT-004 — Stock status and expiry report
 
@@ -1073,7 +1073,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-RPT-002 |
 | Sprint | S5 |
 | Business rules | BR-RPT-02, BR-AUD-06 |
-| Related test scenarios | TC-RPT-009, TC-RPT-010, TC-RPT-011 |
+| Related test scenarios | TC-RPT-009, TC-RPT-010, TC-RPT-011, TC-RPT-015 |
 
 ## US-SET-001 — Clinic profile and operational settings
 
@@ -1141,7 +1141,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-SET-003 |
 | Sprint | S5 |
 | Business rules | BR-SET-03 |
-| Related test scenarios | TC-SET-009, TC-SET-010, TC-SET-011 |
+| Related test scenarios | TC-SET-009, TC-SET-010, TC-SET-011, TC-SET-012 |
 
 ## US-SET-005 — PHI encryption at rest
 
@@ -1158,7 +1158,7 @@ Totals: 65 stories, 230 story points.
 | Dependencies | ADR-003 (ID registry note), TS-002 |
 | Sprint | S5 |
 | Business rules | BR-SET-06 |
-| Related test scenarios | TC-SET-012, TC-SET-013, TC-SET-014 |
+| Related test scenarios | TC-SET-013, TC-SET-014, TC-SET-015, TC-SET-016 |
 
 ## US-SET-006 — Retention settings
 
@@ -1175,4 +1175,4 @@ Totals: 65 stories, 230 story points.
 | Dependencies | US-SET-001 |
 | Sprint | S5 |
 | Business rules | BR-SET-04 |
-| Related test scenarios | TC-SET-015, TC-SET-016, TC-SET-017 |
+| Related test scenarios | TC-SET-017, TC-SET-018, TC-SET-019 |

@@ -4,7 +4,7 @@ import { ParseHash, PasswordHasher } from '..';
 const testHasher = new PasswordHasher({ iterations: 1000, minIterations: 600_000, allowLowIterations: true });
 
 describe('PasswordHasher (PBKDF2-HMAC-SHA256, ADR-005)', () => {
-  it('produces pbkdf2-sha256$iterations$salt$hash with a 16-byte salt and 32-byte hash', async () => {
+  it('produces pbkdf2-sha256$iterations$salt$hash with a 16-byte salt and 32-byte hash (TC-SEC-009)', async () => {
     const stored = await testHasher.Hash('Correct Horse 9!');
     const parsed = ParseHash(stored);
     expect(stored.startsWith('pbkdf2-sha256$1000$')).toBe(true);

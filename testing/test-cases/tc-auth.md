@@ -14,6 +14,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUT-003 | US-AUT-001 / FR-AUT-001 | Unknown username shows the same generic error (no user enumeration) | Neg | P1 | invalidCredentials.unknownUser | Submit unknown username | Same message and same response shape as wrong password | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUT-004 | US-AUT-001 / FR-AUT-001 | Logout ends the session | Pos | P1 | users.receptionist | Log in; click Logout; press browser Back | Login page shown; protected page not accessible; API returns 401 | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUT-005 | US-AUT-001 / FR-AUT-001 | Empty username or password shows field validation | Bnd | P2 | boundaries.login.emptyValues | Submit empty form | Inline messages.validation.required on both fields; no request sent | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-AUT-029 | US-AUT-001 / FR-AUT-001 | Deactivated user gets the same generic login error | Neg | P1 | newUsers[0] (deactivated by Admin) ; invalidCredentials.wrongPassword | Log in with the deactivated user's correct credentials | Login rejected with messages.auth.invalidCredentials; same message and response shape as for a wrong password | UI+API | Not run |
 
 ### US-AUT-002 - Role-based access control (server-side)
 
@@ -23,6 +24,9 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUT-007 | US-AUT-002 / FR-AUT-002 | Receptionist calling user-management API gets 403 | Neg | P1 | users.receptionist | Authenticate; GET /api/v1/users | 403 with error code FORBIDDEN; audit event recorded | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUT-008 | US-AUT-002 / FR-AUT-002 | Direct URL to a forbidden page shows access denied | Neg | P1 | users.billingClerk ; rbac.forbiddenRoutes | Log in; open forbidden route by URL | Access-denied page; no data shown; event audited | UI | Passed in part (E2E-1 UI: all forbidden routes of the data.json list pass except /users, /users/new and /appointments/schedules); open defect BUG-005 |
 | TC-AUT-009 | US-AUT-002 / FR-AUT-002 | Unauthenticated API call returns 401 on every protected endpoint (deny by default) | Sec | P1 | rbac.protectedEndpoints | Call each endpoint without session | 401 for all; no data in body | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-AUT-030 | US-AUT-002 / FR-AUT-002 | Doctor can request a patient's visits via the API | Pos | P1 | users.doctor ; patients.valid[0] | Authenticate as Doctor; request the patient's visits endpoint | Response is 200 with the visit list. Note: endpoint path per specs/api-specification.md | API | Not run |
+| TC-AUT-031 | US-AUT-002 / FR-AUT-002 | Receptionist calling a clinical-notes endpoint directly gets 403 and is audited | Sec | P1 | users.receptionist ; visits.notes.valid | Authenticate as Receptionist; call a clinical-notes endpoint directly, bypassing the UI | 403 FORBIDDEN; the denied attempt is audited | API | Not run |
+| TC-AUT-032 | US-AUT-002 / FR-AUT-002 | Newly added endpoint without a permission mapping is denied by default | Sec | P1 | test-only route registered without a permission mapping | Call the route as each role | Denied for every role. Note: AC does not define how an unmapped endpoint is simulated; route-table check is TC-SEC-014 | Unit | Not run |
 
 ### US-AUT-003 - User management (create, edit, deactivate, reset)
 
@@ -34,6 +38,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUT-013 | US-AUT-003 / FR-AUT-003 | Admin resets a password | Pos | P2 | newUsers[0] ; passwordPolicy.validPassword | Admin triggers reset; user logs in with new password | Login works; old password fails; audit event recorded | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUT-014 | US-AUT-003 / FR-AUT-003 | Non-admin cannot manage users | Neg | P1 | users.doctor | Doctor calls POST /api/v1/users | 403 | API | Defect BUG-005 (test.fixme, E2E-1 UI) |
 | TC-AUT-015 | US-AUT-003 / FR-AUT-003 | Username length limits | Bnd | P2 | boundaries.username | Create with min-1, min, max, max+1 characters | Min and max accepted; outside rejected with messages.validation.length | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-AUT-033 | US-AUT-003 / FR-AUT-003 | Last active Admin cannot be deactivated | Neg | P1 | users.admin (only active Admin) | With exactly one active Admin, Admin tries to deactivate that account | Action rejected; the account stays active | UI+API | Not run |
 
 ### US-AUT-004 - Password policy and change password
 
@@ -53,6 +58,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUT-022 | US-AUT-005 / FR-AUT-005 | Lockout expires after lockoutMinutes | Pos | P2 | environment.lockoutMinutes (shortened in test env) | Lock account; wait configured test duration; login | Login succeeds after expiry | API | Not run |
 | TC-AUT-023 | US-AUT-005 / FR-AUT-005 | Counter resets after success (N-1 failures then success) | Bnd | P1 | environment.maxLoginAttempts | Fail N-1 times; succeed; fail once more | Not locked | API | Not run |
 | TC-AUT-024 | US-AUT-005 / FR-AUT-005 | Inactivity logout after configured timeout | Pos | P1 | environment.inactivityTimeoutMinutes (test env override) | Log in; stay idle past timeout; click anything | Session ended; login page with messages.auth.sessionExpired | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-AUT-034 | US-AUT-005 / FR-AUT-005 | Activity before the timeout extends the idle timer | Bnd | P2 | environment.inactivityTimeoutMinutes (test env override) | Log in; act shortly before the timeout elapses; wait again for less than the timeout; act | Session still active; the idle timer was extended by the earlier activity | UI | Not run |
 
 ### US-AUT-006 - Break-glass emergency access
 
@@ -62,3 +68,4 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUT-026 | US-AUT-006 / FR-AUT-006 | Empty or too short reason rejected | Neg | P2 | breakGlass.shortReason | Submit without reason | messages.breakGlass.reasonRequired; no access | UI+API | Not run |
 | TC-AUT-027 | US-AUT-006 / FR-AUT-006 | Roles without permission cannot use break-glass | Neg | P2 | users.billingClerk | Try endpoint | 403 | API | Not run |
 | TC-AUT-028 | US-AUT-006 / FR-AUT-006 | Admin sees break-glass review item | Pos | P2 | users.admin | Open audit review list | Entry with user, reason, time listed | UI | Not run |
+| TC-AUT-035 | US-AUT-006 / FR-AUT-006 | Access is revoked when the break-glass window ends | Bnd | P2 | users.nurse ; breakGlass.reason ; break-glass duration (test override) | Activate break-glass; wait until the configured window ends; request the record again | Access to the restricted record is revoked. Note: AC does not state the configured duration | UI+API | Not run |

@@ -64,7 +64,7 @@ describe('US-AUT-006 break-glass disabled by default (CQ-018 open)', () => {
 });
 
 describe('US-AUT-006 break-glass enabled', () => {
-  it('grants a 30 minute time-boxed access with reason, audit, event and review item (AC-AUT-006-1)', async () => {
+  it('grants a 30 minute time-boxed access with reason, audit, event and review item (AC-AUT-006-1) (TC-AUT-025)', async () => {
     const { kit, nurse, admin, patientId } = await Setup(true);
     const response = await Authed(kit, nurse).post('/break-glass').send({ patientId, reason: REASON });
     expect(response.status).toBe(201);
@@ -91,7 +91,7 @@ describe('US-AUT-006 break-glass enabled', () => {
     });
   });
 
-  it('rejects an empty or too-short reason (AC-AUT-006-2) and accepts exactly 15 characters', async () => {
+  it('rejects an empty or too-short reason (AC-AUT-006-2) and accepts exactly 15 characters (TC-AUT-026)', async () => {
     const { kit, nurse, patientId } = await Setup(true);
     for (const reason of ['', 'x', 'a'.repeat(14)]) {
       const response = await Authed(kit, nurse).post('/break-glass').send({ patientId, reason });
@@ -114,7 +114,7 @@ describe('US-AUT-006 break-glass enabled', () => {
     ).toBe(400);
   });
 
-  it('denies roles without breakglass.use (AC-AUT-006-3)', async () => {
+  it('denies roles without breakglass.use (AC-AUT-006-3) (TC-AUT-027)', async () => {
     const { kit, patientId } = await Setup(true);
     for (const username of ['reception1', 'billing1', 'admin', 'pharmacist1']) {
       const session = await LoginAs(kit, username);
@@ -135,7 +135,7 @@ describe('US-AUT-006 break-glass enabled', () => {
     expect(kit.audit.length).toBe(before);
   });
 
-  it('revokes access when the time box ends (AC-AUT-006-4) and honours the configurable window', async () => {
+  it('revokes access when the time box ends (AC-AUT-006-4) and honours the configurable window (TC-AUT-035)', async () => {
     const { kit, nurse, patientId } = await Setup(true);
     await Authed(kit, nurse).post('/break-glass').send({ patientId, reason: REASON });
     // keep the idle window open with periodic activity while the 30 minute time box runs
@@ -183,7 +183,7 @@ describe('US-AUT-006 break-glass enabled', () => {
     ).toBe(1);
   });
 
-  it('lets the Admin review once (justified / not_justified / escalated) and audits it; review works while disabled', async () => {
+  it('lets the Admin review once (justified / not_justified / escalated) and audits it; review works while disabled (TC-AUT-028)', async () => {
     const { kit, nurse, admin, patientId } = await Setup(true);
     const { breakGlassId } = (
       await Authed(kit, nurse).post('/break-glass').send({ patientId, reason: REASON })

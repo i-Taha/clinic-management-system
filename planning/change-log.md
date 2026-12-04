@@ -112,3 +112,20 @@ Owner: Project Manager. Records every meaningful change to approved specificatio
 - List: AC-VIS-004-1 (signing does not set status Signed or complete the appointment); BR-APT-07 no-show after start plus grace (not slot end); queue refresh 10 s (A33 says 30 s); near-expiry default 30 days (data-model lists 60); half-up rounding (component design says banker's); void by Admin and BillingClerk (BR-BIL-07 says Admin only); phone required at patient creation; duplicate rule includes phone; temperature 30 to 43 C placeholder vs DB 25 to 45; TC-PAT-024 and TC-PAT-026 not implemented; `backup.retainCount` not implemented; restore without audit verification; blocklist 5,662 vs 10,000; CSRF token derived from session token; restore swaps content in place; PBKDF2-HMAC-SHA256 instead of plain SHA-256 (KI-01).
 - Approval: PENDING (each needs a human or BA decision; see `approval-log.md`).
 - Implemented in: S1 to S6.
+
+### CHG-013 · Test-case and acceptance-criteria ID reconciliation (tester agent)
+- Date: 2026-12-04
+- Requested by: Tester / Business Analyst documentation agent (traceability gaps found in `deliverables/03-traceability/coverage-summary.md`)
+- Reason / business value: 58 of 210 acceptance criteria named a test case that did not exist (11) or belonged to another story (47); 8 stories had fewer cases than criteria; 35 cross-cutting cases cited only a placeholder instead of a guardrail or NFR. The RTM could not be trusted at AC level.
+- Affected artifacts: `specs/ba/acceptance-criteria.md` (TC reference inside each AC line, 157 lines, header sentence), `testing/test-cases/tc-*.md` (53 new cases, 35 cross-cutting Story / Req cells), `testing/traceability-matrix.md` (AC and TC lists, total 249 to 302), `specs/ba/requirements.md` section 7 (AC and TC ranges), `specs/ba/user-stories.md` ("Related test scenarios" per story), `deliverables/03-traceability/` (RTM.md, rtm.csv, coverage-summary.md regenerated; new `tools/build-rtm.mjs`, `id-fixes.md`). No AC text, product code, test automation, data.json or "Last result" cell was changed.
+- Impact estimate: documentation only; the 53 new cases are "Not run" and need automation and a data.json update (keys marked "key to be added" in the cases).
+- Approval: made by the tester agent, pending owner approval (every change is listed in `deliverables/03-traceability/id-fixes.md`; partial matches and ambiguities in its section 6).
+- Implemented in: documentation pass 2026-12-04; verify with `node deliverables/03-traceability/tools/build-rtm.mjs --check`.
+- Version of spec after change: acceptance-criteria.md DRAFT v0.1 (unchanged status).
+
+### CHG-014 - Demo showcase role and user (exception to least privilege)
+- Date: 2026-12-04
+- Requested by: Owner (for client and investor demonstrations)
+- Change: new role `showcase` that holds every permission, seeded user `demo` (password in `docs/credentials.md`), behind the environment flag `DEMO_SHOWCASE_ENABLED` (default false). Flag off: sign-in refused with the generic response (audited), role hidden and not assignable. Flag on: works, with the banner "Showcase account: has every permission, for demonstration only". Reports and dashboards include the role; the user carries a placeholder doctor profile so clinical flows run. Separation-of-duty rules unchanged. Documented in security-design 4.5, credentials, configuration; KI-23.
+- Approval: PENDING (owner approval; the approved permission matrix of the six roles is unchanged).
+- Implemented in: demo showcase patch (auth, reports, config, seeds, docs, tests).

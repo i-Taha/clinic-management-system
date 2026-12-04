@@ -1,0 +1,61 @@
+﻿
+Running 3 tests using 2 workers
+
+node.exe : (node:14592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:14592) Wa... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:14304) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 2 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (13.8s)
+(node:8512) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (12.6s)
+  x  1 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (30.2s)
+
+
+  1) [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments 
+
+    Test timeout of 30000ms exceeded.
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Reyesnsnxea, Sofia').first()
+    Expected: visible
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Reyesnsnxea, Sofia').first() with timeout 30000ms
+      - waiting for getByText('Reyesnsnxea, Sofia').first()
+      - Test timeout of 30000ms exceeded.
+
+
+       at ..\src\pages\QueuePage.ts:55
+
+      53 |   /** The entry appears without a reload (the board polls) within the given time. */
+      54 |   async ExpectWaitingWithin(patientName: string, timeoutMs: number): Promise<void> {
+    > 55 |     await expect(this.page.getByText(patientName).first()).toBeVisible({ timeout: timeoutMs });
+         |                                                            ^
+      56 |   }
+      57 | }
+      58 |
+        at QueuePage.ExpectWaitingWithin (C:\dev_projects\Applied Software Testing\clinic-management-system\testing\automation\src\pages\QueuePage.ts:55:60)
+        at C:\dev_projects\Applied Software Testing\clinic-management-system\testing\automation\tests\module-gaps.spec.ts:32:17
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    testing\automation\test-results\module-gaps-Module-gap-che-bf37a-hin-30-seconds-appointments-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    testing\automation\test-results\module-gaps-Module-gap-che-bf37a-hin-30-seconds-appointments-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: testing\automation\test-results\module-gaps-Module-gap-che-bf37a-hin-30-seconds-appointments-chromium\error-context.md
+
+  1 failed
+    [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments 
+  2 passed (35.9s)

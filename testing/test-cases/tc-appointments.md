@@ -22,6 +22,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-APT-006 | US-APT-002 / FR-APT-002 | Booking in the past rejected | Neg | P1 | appointments.past | Submit | messages.appointment.pastTime | API | Not run |
 | TC-APT-007 | US-APT-002 / FR-APT-002 | Outside doctor availability rejected | Neg | P1 | appointments.outsideHours | Submit | messages.appointment.notAvailable | API | Not run |
 | TC-APT-008 | US-APT-002 / FR-APT-002 | First and last slot of the day bookable, next slot not | Bnd | P1 | appointments.boundarySlots | Book each | First and last OK; beyond rejected | API | Not run |
+| TC-APT-023 | US-APT-002 / FR-APT-002 | Booking for a deactivated patient rejected | Neg | P1 | patients.valid[2] (deactivated) ; appointments.valid[0] | Try to book an appointment for the deactivated patient | Rejected (messages.patient.inactive is used by TC-PAT-021) | UI+API | Not run |
 
 ### US-APT-003 - Reschedule and cancel appointment
 
@@ -31,6 +32,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-APT-010 | US-APT-003 / FR-APT-003 | Cancel with a reason | Pos | P1 | appointments.valid[0] ; appointments.cancelReason | Cancel | Status Cancelled; reason stored | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-APT-011 | US-APT-003 / FR-APT-003 | Cancel requires a reason | Neg | P1 | - | Cancel with empty reason | messages.appointment.reasonRequired | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-APT-012 | US-APT-003 / FR-APT-003 | Completed appointment cannot be rescheduled | Neg | P2 | appointments.completed | Try reschedule | messages.appointment.notChangeable | API | Not run |
+| TC-APT-024 | US-APT-003 / FR-APT-003 | Cancelling a Completed appointment rejected | Neg | P1 | appointments.completed | Try to cancel the Completed appointment | Rejected; status stays Completed. Note: message key to be confirmed (messages.appointment.notChangeable is used for reschedule) | UI+API | Not run |
 
 ### US-APT-004 - Conflict prevention
 
@@ -39,6 +41,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-APT-013 | US-APT-004 / FR-APT-004 | Double-booking the same doctor and time is blocked | Neg | P1 | appointments.valid[0] | Book same slot twice | Second rejected messages.appointment.conflict | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-APT-014 | US-APT-004 / FR-APT-004 | Overlapping appointments for the same patient blocked | Neg | P1 | patients.valid[0] | Book two doctors at overlapping times | Rejected with conflict message | API | Not run |
 | TC-APT-015 | US-APT-004 / FR-APT-004 | Two simultaneous requests for one slot: exactly one succeeds | Sec | P1 | appointments.valid[0] | Send 2 parallel requests | One 201, one 409; no duplicate row | API | Not run |
+| TC-APT-025 | US-APT-004 / FR-APT-004 | Adjacent back-to-back slots are both accepted | Bnd | P2 | appointments.boundarySlots ; environment.slotMinutes | Book two adjacent slots for the same doctor | Both bookings accepted | API | Not run |
 
 ### US-APT-005 - Walk-in check-in and daily queue
 
@@ -48,6 +51,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-APT-017 | US-APT-005 / FR-APT-005 | Walk-in creates appointment and queue entry | Pos | P1 | patients.valid[1] | Add walk-in for available doctor | Queue entry created with arrival time | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-APT-018 | US-APT-005 / FR-APT-005 | Queue ordered by arrival/appointment time | Pos | P2 | appointments.queueSet | Check in several patients | Order matches rule BR-APT | UI | Not run |
 | TC-APT-019 | US-APT-005 / FR-APT-005 | Cancelled appointment cannot be checked in | Neg | P2 | appointments.cancelled | Try check in | Rejected with message | API | Not run |
+| TC-APT-026 | US-APT-005 / FR-APT-005 | Queue board refreshes automatically within 30 seconds | Pos | P2 | appointments.queueSet | Open the queue board; change data (check in a patient) from a second session; wait | Board shows the change within 30 s without reload. Note: CHG-012 records an implemented refresh of 10 s; verify against the 30 s limit in the AC | UI | Not run |
 
 ### US-APT-006 - Status flow and no-show marking
 

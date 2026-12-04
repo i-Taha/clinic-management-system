@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 
 describe('AlertService (US-INV-005)', () => {
-  it('lists an item at or below its reorder level and not above it (TC-INV-016/018)', () => {
+  it('lists an item at or below its reorder level and not above it (TC-INV-016, TC-INV-018)', () => {
     const atLevel = InsertItem(harness, { reorderLevel: 10, name: 'At level' });
     InsertBatch(harness, atLevel, 200, 10);
     const above = InsertItem(harness, { reorderLevel: 10, name: 'Above' });
@@ -88,7 +88,7 @@ describe('AlertService (US-INV-005)', () => {
     expect(harness.events.filter((event) => event.name === 'StockLow')).toHaveLength(2);
   });
 
-  it('classifies batch status at the boundaries', () => {
+  it('classifies batch status at the boundaries (TC-INV-006)', () => {
     expect(ClassifyBatch('2026-11-14', '2026-11-14', 30)).toBe('expired');
     expect(ClassifyBatch('2026-11-15', '2026-11-14', 30)).toBe('near_expiry');
     expect(ClassifyBatch('2026-12-14', '2026-11-14', 30)).toBe('near_expiry');

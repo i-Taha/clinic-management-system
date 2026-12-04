@@ -7,7 +7,7 @@ const data = DataProvider.Instance();
 test.describe('Login data-driven @auth @regression', () => {
   for (const key of data.GetUserKeys()) {
     const user = data.GetUser(key);
-    test(`${user.role} can sign in and sees role navigation @FR-AUTH-001`, async ({
+    test(`TC-AUT-001 ${user.role} can sign in and sees role navigation @FR-AUT-001`, async ({
       signInAs,
     }) => {
       const dashboard = await signInAs(key);
@@ -16,7 +16,7 @@ test.describe('Login data-driven @auth @regression', () => {
     });
   }
 
-  test('rejected credentials show the generic error @FR-AUTH-002', async ({ loginPage }) => {
+  test('TC-AUT-002 rejected credentials show the generic error @FR-AUT-001', async ({ loginPage }) => {
     const unknown = data.GetData().invalidCredentials.unknownUser;
     await loginPage.Open();
     await loginPage.SubmitCredentials(unknown.username, unknown.password);
@@ -24,8 +24,8 @@ test.describe('Login data-driven @auth @regression', () => {
   });
 });
 
-test.describe('Data validation @TS-007', () => {
-  test('every page in pages.list has an absolute path', async () => {
+test.describe('Data validation @FR-TS-007', () => {
+  test('TC-TS-016 every page in pages.list has an absolute path', async () => {
     for (const entry of data.GetData().pages.list) {
       test.expect(entry.path.startsWith('/')).toBe(true);
     }

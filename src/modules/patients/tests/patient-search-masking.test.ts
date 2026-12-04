@@ -102,7 +102,7 @@ describe('US-PAT-002 search', () => {
     expect(kit.db.prepare('SELECT COUNT(*) AS n FROM patients').get()).toEqual({ n: 3 });
   });
 
-  it('AC-002-5: audits a patient.search event with the query SHAPE only, never the search text', async () => {
+  it('AC-002-5: audits a patient.search event with the query SHAPE only, never the search text (TC-PAT-028)', async () => {
     await SeedThree();
     await As(kit, 'receptionist').get('/patients?q=Anderson');
     const search = kit.audits.filter((entry) => entry.event.action === 'patient.search').at(-1);
@@ -146,7 +146,7 @@ describe('US-PAT-002 search', () => {
 });
 
 describe('US-PAT-008 PHI masking by role', () => {
-  it('AC-008-1: a billing clerk list is masked (phone last 4, no DOB/address/notes)', async () => {
+  it('AC-008-1: a billing clerk list is masked (phone last 4, no DOB/address/notes) (TC-PAT-038)', async () => {
     await Register(kit, { privacyNoticeAck: { documentVersion: 'v1', method: 'in_person' } });
     const response = await As(kit, 'billing_clerk').get('/patients');
     const row = response.body.data[0];
@@ -186,7 +186,7 @@ describe('US-PAT-008 PHI masking by role', () => {
     }
   });
 
-  it('AC-008-2: doctor/nurse/receptionist see full demographics on open; admin sees masked', async () => {
+  it('AC-008-2: doctor/nurse/receptionist see full demographics on open; admin sees masked (TC-PAT-037)', async () => {
     const { id } = await Register(kit);
     for (const role of ['doctor', 'nurse', 'receptionist']) {
       const full = await As(kit, role).get(`/patients/${id}`);
@@ -203,7 +203,7 @@ describe('US-PAT-008 PHI masking by role', () => {
     expect(admin.body.data).not.toHaveProperty('birthDate');
   });
 
-  it('audits masked and full reads distinctly (patient.read view=...)', async () => {
+  it('audits masked and full reads distinctly (patient.read view=...) (TC-AUD-002)', async () => {
     const { id } = await Register(kit);
     await As(kit, 'doctor').get(`/patients/${id}`);
     await As(kit, 'billing_clerk').get(`/patients/${id}`);

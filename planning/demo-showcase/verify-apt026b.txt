@@ -1,0 +1,23 @@
+﻿
+Running 4 tests using 2 workers
+
+node.exe : (node:3784) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ((node:3784) War... env being set.:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 1 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (13.7s)
+  ok 2 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (13.8s)
+(node:18160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:6400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 3 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (2.7s)
+  ok 4 [chromium] › testing\automation\tests\module-gaps.spec.ts:22:3 › Module gap checks (queue, audit, billing, inventory, prescriptions, retention) @regression › TC-APT-026 the queue board shows a walk-in registered elsewhere without a reload, within 30 seconds @appointments (12.7s)
+
+  4 passed (33.8s)

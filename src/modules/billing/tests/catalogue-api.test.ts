@@ -41,7 +41,7 @@ describe('US-BIL-001 service and price catalogue', () => {
     expect(response.body.error.fieldErrors.name).toBeDefined();
   });
 
-  it('AC-BIL-001-4: deactivating a service leaves existing invoice lines unchanged and blocks new use', async () => {
+  it('AC-BIL-001-4: deactivating a service leaves existing invoice lines unchanged and blocks new use (TC-BIL-026)', async () => {
     const created = (await Call(harness, 'admin', 'post', '/services', SERVICE)).body.data;
     const invoice = await Call(harness, 'clerk', 'post', '/invoices', {
       patientId: '30000000-0000-4000-8000-000000000001',

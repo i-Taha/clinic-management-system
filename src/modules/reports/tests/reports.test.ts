@@ -37,7 +37,7 @@ async function Run(path: string, role: string): Promise<ReportResult> {
 }
 
 describe('US-RPT-002 appointment and patient reports', () => {
-  it('shows counts by day and status with totals (AC-RPT-002-1)', async () => {
+  it('shows counts by day and status with totals (AC-RPT-002-1) (TC-RPT-003)', async () => {
     const report = await Run('/reports/appointments?from=2026-11-15&to=2026-11-16', 'receptionist');
     expect(report.available).toBe(true);
     expect(report.summary.find((item) => item.label === 'Appointments')?.value).toBe(9);
@@ -101,7 +101,7 @@ describe('US-RPT-002 appointment and patient reports', () => {
 });
 
 describe('US-RPT-003 revenue and outstanding invoices', () => {
-  it('computes revenue net of approved refunds per day (AC-RPT-003-1/2, TC-RPT-006/007)', async () => {
+  it('computes revenue net of approved refunds per day (AC-RPT-003-1/2, TC-RPT-006/007) (TC-RPT-014)', async () => {
     const report = await Run('/reports/revenue?from=2026-11-15&to=2026-11-16&groupBy=day', 'billing_clerk');
     expect(report.summary.map((item) => item.value)).toEqual([35050, 5000, 30050]);
     expect(report.sections[0]?.rows[1]).toMatchObject({ group: '2026-11-16', gross: 25050, refunds: 5000, net: 20050 });

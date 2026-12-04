@@ -49,4 +49,9 @@ export class QueuePage extends BasePage {
   async ExpectRegisterWalkInVisible(visible: boolean): Promise<void> {
     await expect(this.Button('Register walk-in')).toHaveCount(visible ? 1 : 0);
   }
+
+  /** The entry appears without a reload (the board polls) within the given time. */
+  async ExpectWaitingWithin(patientName: string, timeoutMs: number): Promise<void> {
+    await expect(this.page.getByText(patientName).first()).toBeVisible({ timeout: timeoutMs });
+  }
 }

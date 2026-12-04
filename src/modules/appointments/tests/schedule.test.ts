@@ -58,7 +58,7 @@ describe('US-APT-001 weekly schedule (TC-APT-001..003)', () => {
     expect(response.body.error.fieldErrors['rules.0.endTime'][0]).toContain('after the start');
   });
 
-  it('boundary: end equal to start is rejected, one minute longer than a slot is accepted', async () => {
+  it('boundary: end equal to start is rejected, one minute longer than a slot is accepted (TC-APT-003)', async () => {
     const equal = await As(kit, 'admin')
       .put(`/doctors/${doctor}/schedule`)
       .send([{ ...RULE, startTime: '09:00', endTime: '09:00' }]);
@@ -74,7 +74,7 @@ describe('US-APT-001 weekly schedule (TC-APT-001..003)', () => {
     expect(ok.status).toBe(200);
   });
 
-  it('rejects overlapping blocks on the same weekday, the second one is flagged (AC-APT-001-3)', async () => {
+  it('rejects overlapping blocks on the same weekday, the second one is flagged (AC-APT-001-3) (TC-APT-002)', async () => {
     const response = await As(kit, 'admin')
       .put(`/doctors/${doctor}/schedule`)
       .send([RULE, { ...RULE, startTime: '16:00', endTime: '18:00' }]);

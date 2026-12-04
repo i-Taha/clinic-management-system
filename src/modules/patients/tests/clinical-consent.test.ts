@@ -64,7 +64,7 @@ describe('US-PAT-005 allergies', () => {
     expect(again.body.error.code).toBe('DUPLICATE_ALLERGY');
   });
 
-  it('AC-005-2: "No known allergies" is an explicit, separate status and yields to a real allergy', async () => {
+  it('AC-005-2: "No known allergies" is an explicit, separate status and yields to a real allergy (TC-PAT-032)', async () => {
     expect((await As(kit, 'nurse').get(`/patients/${patient.id}/allergies`)).body.meta.allergyStatus).toBe(
       'unknown',
     );

@@ -14,6 +14,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-BIL-003 | US-BIL-001 / FR-BIL-001 | Price 0 and max accepted, max+1 rejected | Bnd | P2 | boundaries.priceCents | Submit | As described | API | Not run |
 | TC-BIL-004 | US-BIL-001 / FR-BIL-001 | Duplicate service code rejected | Neg | P2 | services[0] | Add twice | messages.service.duplicate | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-005 | US-BIL-001 / FR-BIL-001 | Nurse cannot change prices | Neg | P2 | users.nurse | Call endpoint | 403 | API | Not run |
+| TC-BIL-026 | US-BIL-001 / FR-BIL-001 | Deactivating a used service leaves past invoices unchanged | Pos | P2 | services[0] ; invoices.fromVisit | Create an invoice with the service; deactivate the service; reopen the invoice | Past invoice lines and totals unchanged | UI+API | Not run |
 
 ### US-BIL-002 - Create invoice from visit
 
@@ -23,6 +24,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-BIL-007 | US-BIL-002 / FR-BIL-002 | Invoice for an open visit blocked | Neg | P1 | - | Try create | messages.invoice.visitNotCompleted | API | Not run |
 | TC-BIL-008 | US-BIL-002 / FR-BIL-002 | Second invoice for the same visit blocked | Neg | P1 | invoices.fromVisit | Create again | messages.invoice.duplicate | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-009 | US-BIL-002 / FR-BIL-002 | VisitCompleted event creates a draft invoice automatically (if enabled) | Pos | P2 | - | Complete visit | Draft invoice exists; billing works if visits module degraded | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-BIL-027 | US-BIL-002 / FR-BIL-002 | Issued invoice cannot be edited; only Admin can void | Neg | P1 | invoices.fromVisit ; users.billingClerk ; users.admin | Issue the invoice; attempt edit; attempt void as clerk; void as Admin | Edit rejected; void allowed only for Admin. Note: CHG-012 records that the implementation lets Billing Clerk void; the AC follows BR-BIL-07 (Admin only) | UI+API | Not run |
 
 ### US-BIL-003 - Discounts and tax
 
@@ -32,6 +34,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-BIL-011 | US-BIL-003 / FR-BIL-003 | Discount 0% and 100% accepted, above subtotal rejected | Bnd | P1 | boundaries.discount | Apply | As described; total never negative | Unit+API | Not run |
 | TC-BIL-012 | US-BIL-003 / FR-BIL-003 | Changing tax rate affects only new invoices | Pos | P2 | settings.taxRatePercent | Change rate; create invoice | Old invoices unchanged | API | Not run |
 | TC-BIL-013 | US-BIL-003 / FR-BIL-003 | Rounding of cents is deterministic | Bnd | P1 | invoices.roundingCase | Calculate | Expected totals in data.json | Unit | Not run |
+| TC-BIL-028 | US-BIL-003 / FR-BIL-003 | Tax rate 0 adds no tax | Bnd | P2 | settings.taxRatePercent set to 0 ; invoices.taxCase | Set tax rate 0; total an invoice | No tax added to the total | API | Not run |
 
 ### US-BIL-004 - Record payment (cash / simulated card)
 
@@ -41,6 +44,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-BIL-015 | US-BIL-004 / FR-BIL-004 | Simulated card payment is labelled SIMULATED and stores no card data | Pos | P1 | payments.simulatedCard | Pay by card | SIMULATED label shown; DB has no PAN/CVV fields | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-016 | US-BIL-004 / FR-BIL-004 | Overpayment rejected | Neg | P1 | payments.overpay | Pay more than balance | messages.payment.exceedsBalance | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-017 | US-BIL-004 / FR-BIL-004 | Zero or negative amount rejected | Neg | P1 | payments.zero | Submit | messages.validation.amount | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-BIL-029 | US-BIL-004 / FR-BIL-004 | Simulated decline leaves the balance unchanged | Neg | P2 | payments.simulatedCard (decline variant, key to be added) | Submit a simulated card payment that is declined | Balance unchanged; clear message shown | UI+API | Not run |
 
 ### US-BIL-005 - Partial payments and outstanding balance
 
@@ -49,6 +53,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-BIL-018 | US-BIL-005 / FR-BIL-005 | Partial payment leaves outstanding balance | Pos | P1 | payments.partial | Pay part | Status Partially paid; balance correct | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-019 | US-BIL-005 / FR-BIL-005 | Final payment closes invoice | Pos | P1 | payments.partial | Pay remaining | Status Paid; balance 0 | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-020 | US-BIL-005 / FR-BIL-005 | Payment equal to balance accepted | Bnd | P1 | payments.exact | Pay exact | Accepted | API | Not run |
+| TC-BIL-030 | US-BIL-005 / FR-BIL-005 | Outstanding list shows invoices with balance amounts | Pos | P2 | payments.partial ; seedExpectations.outstanding | Open the outstanding list | Invoices with open balances are listed with their balance amounts. Note: related report case TC-RPT-006 | UI+API | Not run |
 
 ### US-BIL-006 - Refund with reason and approval
 
@@ -64,3 +69,4 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-BIL-024 | US-BIL-007 / FR-BIL-007 | Print invoice and receipt | Pos | P2 | invoices.fromVisit | Open print view | Clinic profile, lines, tax, total, payments present | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-BIL-025 | US-BIL-007 / FR-BIL-007 | Unknown invoice id gives not-found | Neg | P2 | - | Open random id | 404 page; no data leak | UI+API | Not run |
+| TC-BIL-031 | US-BIL-007 / FR-BIL-007 | Draft invoice prints with a DRAFT mark | Pos | P2 | invoices.fromVisit (status Draft) | Choose print on a Draft invoice | DRAFT mark shown | UI | Not run |

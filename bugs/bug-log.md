@@ -121,3 +121,25 @@ See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-
 - Status / owner: Fixed 2026-11-15 / Developer (verification by Tester pending)
 - Fix: `visits/ui/form-errors.ts` `ToMessage` appends the server's field messages to the summary ("The visit is incomplete: Chief complaint is required before a note can be signed."). The texts are fixed server strings (field names/rules, never record values), so no PHI reaches the message.
 - Evidence: unit test `src/modules/visits/tests/form-errors.test.ts` (2 tests); Playwright `visits.spec.ts` "BUG-006 the sign-note error names the missing chief complaint" (`test.fixme` removed) passes.
+
+### BUG-007 - Required "Phone *" gives no inline error (not announced, not linked) when left empty
+- Module / Story: PAT UI (patient-form.tsx, register form) / US-PAT-001, accessibility TC-ACC-004
+- Severity / Priority: Medium / P2
+- Found by / date / sprint: Tester, 2026-12-04, E2E-2
+- Steps to reproduce: 1. Sign in as Receptionist. 2. Open /patients/new. 3. Click "Register patient" with every field empty.
+- Expected result: First name, Last name, Date of birth AND Phone each show an inline error (role alert), the input has aria-invalid="true" and aria-describedby pointing at the message.
+- Actual result: First name, Last name and Date of birth are flagged; the Phone input (label "Phone *") has no aria-invalid and no error message, so a screen-reader user and a sighted user get no hint that it is required.
+- Evidence: Playwright `ux-accessibility.spec.ts` TC-ACC-004 (phone variant, `test.fixme('BUG-007')`); error context shows no alert next to "Phone *" (3 alerts only).
+- Linked test case / requirement: TC-ACC-004, TC-PAT-002, FR-PAT-001
+- Status / owner: Open / Developer
+
+### BUG-008 - Local deployment guide names npm scripts that do not exist
+- Module / Story: docs/local-deployment-guide.md section 3 / TS-003 (deployment)
+- Severity / Priority: Low / P3
+- Found by / date / sprint: Tester, 2026-12-04, E2E-2
+- Steps to reproduce: 1. Follow "Manual equivalent" in section 3: `npm run db:migrate`, `npm run db:seed`.
+- Expected result: The commands run (guide says "Follow guide ... all steps pass", TC-DEP-004).
+- Actual result: npm reports "Missing script". package.json defines `migrate` and `seed`. In addition `scripts\backup-clinic.bat` (section 9, guide and backup guide) does not exist (guide marks it PLANNED), so TC-DEP-003 cannot run.
+- Evidence: `src/app/tests/tooling-checks.test.ts` "TC-DEP-004 BUG-008 ..." (written with `it.fails`).
+- Linked test case / requirement: TC-DEP-004, TC-DEP-003
+- Status / owner: Open / Developer (docs fix) 

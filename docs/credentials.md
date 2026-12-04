@@ -13,8 +13,10 @@
 | Receptionist | `reception1` | `Reception@123456` | Patients, appointments, check-in |
 | Billing Clerk | `billing1` | `Billing@123456` | Invoices, payments |
 | Pharmacist | `pharmacist1` | `Pharmacy@123456` | Inventory, dispensing |
+| **Showcase (DEMO ONLY)** | `demo` | `Showcase@2026` | Demo presenter with **every permission** for client and investor demonstrations. Can sign in only when `DEMO_SHOWCASE_ENABLED=true` (default false). Shows a banner on every screen. Never use outside a local demo (security-design 4.5, KI-23). |
 
 ## Notes
+- The `demo` account is the single deliberate exception to least privilege. To show separation of duty with it, sign in as a second user: a refund requested by `billing1` is approved by `demo` or `admin` (never by the requester); a note written and signed by `demo` stays immutable, and only its author signs, so `doctor1` cannot sign it.
 - Default URL (planned): http://127.0.0.1:4173 (the launcher prints the real URL if the port is busy).
 - Password policy (planned): minimum 12 characters; the demo passwords satisfy it.
 - Account lockout after 5 failed attempts (configurable); the Admin can reset a locked user.

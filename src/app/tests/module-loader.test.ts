@@ -47,7 +47,7 @@ function Registration(
 }
 
 describe('module fault isolation (G-26, ADR-004)', () => {
-  it('a module that throws while loading is degraded alone; others keep serving', async () => {
+  it('a module that throws while loading is degraded alone; others keep serving (TC-TS-021)', async () => {
     const application = BuildTestApplication({
       skipMigrations: true,
       registrations: [
@@ -78,7 +78,7 @@ describe('module fault isolation (G-26, ADR-004)', () => {
     expect(health.body.modules).toEqual({ PAT: 'ok', BIL: 'degraded' });
   });
 
-  it('runtime errors trip the circuit breaker for that module only, then recover after cooldown', async () => {
+  it('runtime errors trip the circuit breaker for that module only, then recover after cooldown (TC-ISO-002)', async () => {
     let now = 1_000_000;
     const application = BuildTestApplication({
       skipMigrations: true,

@@ -66,7 +66,7 @@ test.describe('Settings @settings @US-SET-001 @FR-SET-001', () => {
     await expect(page.getByRole('button', { name: /^Disable (Authentication|Audit)/ })).toHaveCount(0);
   });
 
-  test('the encryption tab reports that all stored values are encrypted @regression @sec', async ({ page, signInAs }) => {
+  test('TC-SET-014 the encryption tab reports that all stored values are encrypted @regression @sec', async ({ page, signInAs }) => {
     await signInAs('admin');
     const settings = new SettingsPage(page);
     await settings.Open();

@@ -23,3 +23,16 @@ export async function RunAxeScan(page: Page): Promise<AxeViolationSummary[]> {
       nodes: violation.nodes.length,
     }));
 }
+
+/** Runs only the named axe rules (any impact), e.g. ['color-contrast'], optionally limited to a CSS selector. */
+export async function RunAxeRules(page: Page, rules: string[], include?: string): Promise<AxeViolationSummary[]> {
+  let builder = new AxeBuilder({ page }).withRules(rules);
+  if (include) builder = builder.include(include);
+  const results = await builder.analyze();
+  return results.violations.map((violation) => ({
+    id: violation.id,
+    impact: violation.impact ?? 'unknown',
+    help: violation.help,
+    nodes: violation.nodes.length,
+  }));
+}

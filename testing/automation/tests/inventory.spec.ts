@@ -47,7 +47,7 @@ test.describe('Inventory items @inventory @US-INV-001 @FR-INV-001', () => {
     await inventory.CloseDialog();
   });
 
-  test('admin and doctor can read the catalogue but cannot manage stock @regression @rbac', async ({ page, signInAs }) => {
+  test('TC-INV-001 admin and doctor can read the catalogue but cannot manage stock @regression @rbac', async ({ page, signInAs }) => {
     const inventory = new InventoryPage(page);
     const admin = await signInAs('admin');
     await inventory.Open();
@@ -59,7 +59,7 @@ test.describe('Inventory items @inventory @US-INV-001 @FR-INV-001', () => {
     await inventory.ExpectManageButtonsVisible(false);
   });
 
-  test('the pharmacist sees the dispense worklist tab @regression @rbac', async ({ page, signInAs }) => {
+  test('TC-INV-010 the pharmacist sees the dispense worklist tab @regression @rbac', async ({ page, signInAs }) => {
     const inventory = new InventoryPage(page);
     await signInAs('pharmacist');
     await inventory.Open();

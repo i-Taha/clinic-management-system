@@ -26,7 +26,7 @@ describe('AppointmentStatusMachine (BR-APT-06, TC-APT-020/021)', () => {
     }
   });
 
-  it('never moves backwards: Completed -> Scheduled is a 422 BR-APT-06', () => {
+  it('never moves backwards: Completed -> Scheduled is a 422 BR-APT-06 (TC-APT-021)', () => {
     try {
       AppointmentStatusMachine.Assert('completed', 'scheduled');
       expect.unreachable();

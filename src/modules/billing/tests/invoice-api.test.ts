@@ -42,7 +42,7 @@ describe('US-BIL-002 create invoice from visit', () => {
     expect(harness.audit.map((event) => event.action)).toContain('billing.invoice.create');
   });
 
-  it('AC-BIL-002-2: an open visit is rejected; an unknown visit or patient is 404', async () => {
+  it('AC-BIL-002-2: an open visit is rejected; an unknown visit or patient is 404 (TC-BIL-007)', async () => {
     const open = await Call(harness, 'clerk', 'post', '/invoices', { visitId: OPEN_VISIT_ID });
     expect(open.status).toBe(422);
     expect(open.body.error.rule).toBe('BR-BIL-02');
@@ -72,7 +72,7 @@ describe('US-BIL-002 create invoice from visit', () => {
     expect(response.status).toBe(503);
   });
 
-  it('AC-BIL-002-4: an issued invoice cannot be edited or re-issued; only voided', async () => {
+  it('AC-BIL-002-4: an issued invoice cannot be edited or re-issued; only voided (TC-BIL-027)', async () => {
     const id = await CreateIssued(harness, 5000);
     const edit = await Call(harness, 'clerk', 'patch', `/invoices/${id}`, { discountCents: 100, discountReason: 'x' });
     expect(edit.status).toBe(409);

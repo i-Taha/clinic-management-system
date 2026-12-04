@@ -30,7 +30,7 @@ describe('DivideHalfUp (rounding rule, BR-BIL-03)', () => {
 });
 
 describe('CalculateTax', () => {
-  it('is 0 when the rate is 0 (TC-BIL-012 boundary)', () => {
+  it('is 0 when the rate is 0 (TC-BIL-012 boundary, TC-BIL-028)', () => {
     expect(CalculateTax(123_456, 0)).toBe(0);
   });
 
@@ -38,7 +38,7 @@ describe('CalculateTax', () => {
     expect(CalculateTax(10_000, 825)).toBe(825);
   });
 
-  it('matches the data.json rounding case: 7.5 percent of 999 (74.925) is 75', () => {
+  it('matches the data.json rounding case: 7.5 percent of 999 (74.925) is 75 (TC-BIL-013)', () => {
     expect(CalculateTax(999, 750)).toBe(75);
   });
 

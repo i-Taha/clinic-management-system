@@ -13,7 +13,7 @@ import {
   visitSummary,
 } from '../types/query-contract';
 import type { Actor, ColumnKind, Widget, WidgetItem } from '../types/report-types';
-import { DOCTOR_ROLE } from './report-access';
+import { DOCTOR_ROLE, SHOWCASE_ROLE } from './report-access';
 import { UnavailableNote, type ReportDeps } from './report-support';
 
 export interface WidgetContext {
@@ -202,7 +202,10 @@ export const WIDGET_BUILDERS: Record<string, Builder> = {
   auditAlerts,
 };
 
-/** Doctor-scoped widgets must only ever be built for the doctor role. */
+/**
+ * Doctor-scoped widgets must only ever be built for the doctor role (and the demo-only showcase role, which also
+ * lists them): their values depend on the user, so they are cached per user.
+ */
 export function IsDoctorScoped(roleId: string): boolean {
-  return roleId === DOCTOR_ROLE;
+  return roleId === DOCTOR_ROLE || roleId === SHOWCASE_ROLE;
 }

@@ -84,7 +84,7 @@ describe('US-PAT-001 register patient', () => {
     expect(response.status).toBe(400);
   });
 
-  it('G-02: PHI columns are encrypted at rest (raw DB values are not plaintext)', async () => {
+  it('G-02: PHI columns are encrypted at rest (raw DB values are not plaintext) (TC-SET-014)', async () => {
     const { id } = await Register(kit);
     const raw = kit.db.prepare('SELECT * FROM patients WHERE id = ?').get(id) as Record<string, unknown>;
     const encrypted = [
@@ -168,7 +168,7 @@ describe('US-PAT-004 duplicate detection', () => {
     expect(response.body.data[0].reasons).toEqual(['phone']);
   });
 
-  it('TC-PAT-014/015: no warning when nothing matches or the DOB differs', async () => {
+  it('TC-PAT-014/015: no warning when nothing matches or the DOB differs (TC-PAT-031)', async () => {
     await Register(kit);
     const different = await As(kit, 'receptionist')
       .post('/patients')

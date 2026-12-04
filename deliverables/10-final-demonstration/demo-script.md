@@ -3,6 +3,8 @@
 Before you start, go through `demo-checklist.md`.
 
 ## Part 1: the application (about 10 minutes)
+**Shortcut for clients and investors:** sign in once as `demo` (password in the credentials file). This showcase account can open every module and use every function, so you can tour the whole system without switching users. It shows a banner saying it is for demonstration only. The steps below use the role accounts to show who can do what; to show a refund approval (it needs a second person) approve it as `admin`.
+
 1. **Start:** double-click `START-CLINIC-DEMO.bat`. The browser and the credentials file open. Say: one process, nothing else to install, patient fields are encrypted, it only listens on this PC.
 2. **Administrator** (`admin`): open Users and the role list; open Settings (modules, backup); open the Audit log and run the integrity check. Say: the administrator has no clinical access.
 3. **Receptionist** (`reception1`): register a patient with an invalid date of birth to show validation, then with valid data; book an appointment; show the queue and check-in.

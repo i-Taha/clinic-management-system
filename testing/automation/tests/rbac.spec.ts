@@ -58,7 +58,7 @@ test.describe('Dashboards per role @rbac @dashboard @US-RPT-001', () => {
     }
   }
 
-  test('a role without the dashboard permission lands on its first menu entry and has no Dashboard link @regression', async ({
+  test('TC-RPT-001 a role without the dashboard permission lands on its first menu entry and has no Dashboard link @regression', async ({
     signInAs,
     page,
     data: testData,

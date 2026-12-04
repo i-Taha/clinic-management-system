@@ -109,7 +109,7 @@ describe('US-AUD-001 audit writer (hash chain)', () => {
     expect(AllRows(harness)).toHaveLength(1);
   });
 
-  it('fails closed: a write error propagates to the caller (BR-AUD-07)', () => {
+  it('fails closed: a write error propagates to the caller (BR-AUD-07) (TC-AUD-015)', () => {
     const harness = CreateHarness();
     expect(() =>
       harness.module.provides?.audit?.Record({ action: 'x', outcome: 'bogus' as unknown as 'success' }),

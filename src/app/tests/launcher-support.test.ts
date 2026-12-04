@@ -24,7 +24,7 @@ afterEach(() => {
 });
 
 describe('single-instance lock', () => {
-  it('acquires, blocks a second live holder, and takes over a stale lock', () => {
+  it('acquires, blocks a second live holder, and takes over a stale lock (TC-TS-023)', () => {
     const dir = Temp();
     expect(AcquireInstanceLock(dir, process.pid).acquired).toBe(true);
     // pretend another live process (parent) holds the lock
@@ -55,7 +55,7 @@ describe('runtime info and stop flag', () => {
     expect(ReadRuntimeInfo(dir)).toBeNull();
   });
 
-  it('stop.flag triggers a graceful shutdown callback once and is deleted', async () => {
+  it('stop.flag triggers a graceful shutdown callback once and is deleted (TC-TS-008)', async () => {
     const dir = Temp();
     let stops = 0;
     const cancel = WatchStopFlag(dir, () => void (stops += 1), 20);
@@ -68,7 +68,7 @@ describe('runtime info and stop flag', () => {
 });
 
 describe('seed runner hook and synthetic data', () => {
-  it('runs steps in order and the generator is deterministic and fictional', async () => {
+  it('runs steps in order and the generator is deterministic and fictional (TC-TS-009, TC-TS-010)', async () => {
     const order: string[] = [];
     const db = OpenDatabase(':memory:');
     const keyBytes = Buffer.alloc(32, 5);

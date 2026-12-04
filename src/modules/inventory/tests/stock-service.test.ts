@@ -36,7 +36,7 @@ describe('StockService.ReceiveStock (US-INV-002, US-INV-003)', () => {
     expect(harness.audit.map((event) => event.action)).toEqual(['inventory.stock.in']);
   });
 
-  it('rejects an expiry date in the past (TC-INV-005) and today (boundary, AC-INV-002-3)', () => {
+  it('rejects an expiry date in the past (TC-INV-005) and today (boundary, AC-INV-002-3) (TC-INV-006)', () => {
     for (const days of [-1, 0]) {
       expect(() => services.stock.ReceiveStock(PHARMACIST_ACTOR, itemId, receive({ expiryDate: DateOffset(days) }))).toThrowError(
         expect.objectContaining({ status: 400, fieldErrors: { expiryDate: [expect.stringContaining('expired')] } }),

@@ -1,6 +1,7 @@
 import type { SessionContext } from '../../../shared/contracts';
 import type { Db } from '../../../shared/db';
 import { AppError, ErrorCode } from '../../../shared/http';
+import { IsShowcaseRole } from '../data/permission-matrix';
 import type { PasswordHistoryRepository } from '../repository/password-history-repository';
 import type { RoleRepository } from '../repository/role-repository';
 import type { StaffProfileInput, StaffProfileRepository } from '../repository/staff-profile-repository';
@@ -213,9 +214,11 @@ export class UserService {
     input: UpdateUserInput,
     existing: UserRecord | null,
   ): StaffProfileInput {
-    const wasDoctor = existing?.isDoctor === 1 && roleId === 'doctor';
+    // The demo-only showcase role may carry a doctor profile (so a presenter can run clinical flows).
+    const mayBeDoctor = roleId === 'doctor' || IsShowcaseRole(roleId);
+    const wasDoctor = existing?.isDoctor === 1 && mayBeDoctor;
     const isDoctor = input.isDoctor ?? (existing ? wasDoctor : roleId === 'doctor');
-    if (isDoctor && roleId !== 'doctor') {
+    if (isDoctor && !mayBeDoctor) {
       throw AppError.Validation('Validation failed', {
         isDoctor: ['Only users with the Doctor role can be doctors'],
       });

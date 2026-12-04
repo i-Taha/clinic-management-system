@@ -12,6 +12,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-INV-001 | US-INV-001 / FR-INV-001 | Add an inventory item | Pos | P1 | inventory.items[0] | Pharmacist adds item | Item listed | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-INV-002 | US-INV-001 / FR-INV-001 | Duplicate SKU rejected | Neg | P1 | inventory.items[0] | Add twice | messages.inventory.duplicateSku | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-INV-003 | US-INV-001 / FR-INV-001 | Reorder level 0 accepted, negative rejected | Bnd | P2 | boundaries.reorderLevel | Submit | As described | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-INV-019 | US-INV-001 / FR-INV-001 | Deactivated item cannot be prescribed and history is kept | Pos | P2 | inventory.items[0] ; drugs[0] | Deactivate the item; try to prescribe it; open its history | Cannot be prescribed; history kept | UI+API | Not run |
 
 ### US-INV-002 - Batches and expiry
 
@@ -39,6 +40,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-INV-013 | US-INV-004 / FR-INV-004 | Dispense without prescription rejected | Neg | P1 | - | Try | messages.inventory.noPrescription | API | Not run |
 | TC-INV-014 | US-INV-004 / FR-INV-004 | Dispense exact remaining quantity leaves 0 | Bnd | P1 | inventory.batches[0] | Dispense all | Quantity 0; not negative | API | Not run |
 | TC-INV-015 | US-INV-004 / FR-INV-004 | Two parallel dispenses cannot oversell | Sec | P2 | inventory.batches[0] | Parallel requests | Total dispensed never exceeds stock | API | Not run |
+| TC-INV-020 | US-INV-004 / FR-INV-004 | Controlled-flagged item cannot be dispensed | Neg | P1 | controlled-flagged inventory item (key to be added) | Try to dispense the item | Dispensing blocked | API | Not run |
 
 ### US-INV-005 - Low-stock and near-expiry alerts
 

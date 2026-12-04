@@ -98,13 +98,13 @@ describe('Authorize: deny by default (G-13)', () => {
 describe('CSRF protection', () => {
   const app = BuildApp(CreateSession(['patients.update', 'patients.create']));
 
-  it('rejects state-changing requests without the token', async () => {
+  it('rejects state-changing requests without the token (TC-SEC-003)', async () => {
     const res = await request(app).post('/change').set('Cookie', cookie).send({});
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('CSRF_INVALID');
   });
 
-  it('rejects a wrong token and a foreign Origin', async () => {
+  it('rejects a wrong token and a foreign Origin (TC-SEC-003)', async () => {
     expect(
       (await request(app).post('/change').set('Cookie', cookie).set('X-CSRF-Token', 'wrong').send({})).status,
     ).toBe(403);
@@ -147,7 +147,7 @@ describe('Validate + error handler', () => {
     expect(res.body.data).toEqual({ name: 'Ann' });
   });
 
-  it('hides stack traces and internals for unexpected errors (G-06)', async () => {
+  it('hides stack traces and internals for unexpected errors (G-06) (TC-SEC-010)', async () => {
     const res = await request(app).get('/boom').set('Cookie', cookie);
     expect(res.status).toBe(500);
     expect(res.body.error.code).toBe('INTERNAL_ERROR');
@@ -173,7 +173,7 @@ describe('Validate + error handler', () => {
 });
 
 describe('FindUnauthorizedRoutes (TC-SEC-RBAC-COVERAGE)', () => {
-  it('lists routes without Authorize/RequireSession except declared public ones', () => {
+  it('lists routes without Authorize/RequireSession except declared public ones (TC-AUT-032)', () => {
     const { Authorize } = CreateAccessControl(() => ({ Record: () => undefined }));
     const router = express.Router();
     router.get('/ok', Authorize('a.b'), (_req, res) => res.end());

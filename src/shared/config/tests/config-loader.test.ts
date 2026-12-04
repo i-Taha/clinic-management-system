@@ -27,7 +27,7 @@ describe('LoadConfig', () => {
     ).toThrow(ConfigError);
   });
 
-  it('refuses a non-loopback host (G-16)', () => {
+  it('refuses a non-loopback host (G-16) (TC-SEC-007)', () => {
     expect(() =>
       LoadConfig({ appRoot, env: { NODE_ENV: 'production', HOST: '0.0.0.0' }, skipEnvFile: true }),
     ).toThrow(ConfigError);

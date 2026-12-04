@@ -1,0 +1,797 @@
+diff --git a/.env.example b/.env.example
+index d71eee8..29751a9 100644
+--- a/.env.example
++++ b/.env.example
+@@ -27,6 +27,8 @@ PBKDF2_ITERATIONS=600000
+ # Demo default is false. MUST be true for any non-demo use (G-17).
+ FORCE_PASSWORD_CHANGE_ON_FIRST_LOGIN=false
+ RATE_LIMIT_ENABLED=true
++# DEMO ONLY. true lets the `showcase` role (user `demo`, EVERY permission) sign in and be assigned. MUST stay false for any real use.
++DEMO_SHOWCASE_ENABLED=false
+ # Overload protection: beyond this many concurrent API requests, or when the event loop is delayed more than
+ # MAX_EVENT_LOOP_LAG_MS, new API calls get a fast 503 SERVER_BUSY with Retry-After. 0 turns a check off.
+ MAX_CONCURRENT_REQUESTS=64
+diff --git a/bugs/known-issues-and-risks.md b/bugs/known-issues-and-risks.md
+index 349e506..cb9aa8d 100644
+--- a/bugs/known-issues-and-risks.md
++++ b/bugs/known-issues-and-risks.md
+@@ -26,6 +26,7 @@ These are **not defects yet**: they are limitations or risks identified during p
+ | KI-20 | Convention | The PascalCase-function lint rule is strict for function declarations and methods, but function-typed variables and parameters may also be camelCase (Express routers, React setters and callbacks are third-party values that cannot be renamed). React hooks keep `useXxx`. | Some arrow functions assigned to consts could be camelCase without a lint error | Rule documented in `eslint.config.js` and `src/modules/README.md`; reviewer checks | Human to confirm this interpretation of the naming rule | Reviewer | Open |
+ | KI-21 | Test-design risk | The server allows only 3 concurrent sessions per user; the 4th login ends the oldest session. UI + API sessions of the same demo user in parallel tests can evict each other. | Intermittent "Your session has ended" in parallel E2E runs | Framework signs API sessions out after each preparation call; workers kept at 2 | Review the cap if parallel automation grows | Tester | Open |
+ | KI-22 | Usability risk | Invoice editor builds each save from the last loaded invoice; two quick "Add service" clicks can overwrite the first line (observed during E2E-1 development). | Lost invoice line if clicked within about 100 ms | Page object waits for each line | Developer to decide whether to disable the button while saving | Developer | Open |
++| KI-23 | Security risk (accepted, demo only) | Showcase role holds every permission (demo only, off by default). The `demo` user can do everything, including actions that are split across roles in the real matrix. | If `DEMO_SHOWCASE_ENABLED=true` on a machine with real data, one account can read and change all PHI and settings | Flag default false; role hidden and unassignable while off; banner on every screen; every action audited; separation-of-duty rules enforced in services; synthetic data only (G-01) | Owner to approve CHG-014; keep the flag false and deactivate `demo` for any real deployment | Security Expert / Owner | Open |
+ 
+ ## Performance findings
+ 
+diff --git a/database/seeds/steps/apt-seed.ts b/database/seeds/steps/apt-seed.ts
+index 6dd3f45..fbe5817 100644
+--- a/database/seeds/steps/apt-seed.ts
++++ b/database/seeds/steps/apt-seed.ts
+@@ -62,7 +62,7 @@ function WeekdayDate(from: Date, offset: number): string {
+ }
+ 
+ function FindDoctorIds(db: Db): string[] {
+-  return (db.prepare('SELECT id FROM staff_profiles WHERE is_doctor = 1 ORDER BY id').all() as Array<{ id: string }>).map(
++  return (db.prepare("SELECT sp.id AS id FROM staff_profiles sp JOIN users u ON u.id = sp.user_id WHERE sp.is_doctor = 1 AND u.role_id <> 'showcase' ORDER BY sp.id").all() as Array<{ id: string }>).map(
+     (row) => row.id,
+   );
+ }
+diff --git a/database/seeds/steps/vis-seed.ts b/database/seeds/steps/vis-seed.ts
+index 493ea34..15e130f 100644
+--- a/database/seeds/steps/vis-seed.ts
++++ b/database/seeds/steps/vis-seed.ts
+@@ -98,7 +98,7 @@ export const visSeedStep: SeedStep = {
+   Run(ctx) {
+     SeedIcd10(ctx);
+     const doctors = ctx.db
+-      .prepare('SELECT id AS staffId, user_id AS userId FROM staff_profiles WHERE is_doctor = 1 ORDER BY id')
++      .prepare("SELECT sp.id AS staffId, sp.user_id AS userId FROM staff_profiles sp JOIN users u ON u.id = sp.user_id WHERE sp.is_doctor = 1 AND u.role_id <> 'showcase' ORDER BY sp.id")
+       .all() as Doctor[];
+     const patients = ctx.db.prepare('SELECT id FROM patients ORDER BY id LIMIT ?').all(VIS_SEED_COUNT) as Array<{ id: string }>;
+     if (doctors.length === 0 || patients.length === 0) {
+diff --git a/docs/configuration.md b/docs/configuration.md
+index 6f3c987..6a005a6 100644
+--- a/docs/configuration.md
++++ b/docs/configuration.md
+@@ -15,6 +15,7 @@ Status: DRAFT (planning). Config is read from environment variables (`.env`, unt
+ | MAX_LOGIN_ATTEMPTS | 5 | Lockout threshold |
+ | LOCKOUT_MINUTES | 15 | Lockout duration |
+ | FORCE_PASSWORD_CHANGE_ON_FIRST_LOGIN | false | **true for any real use** |
++| DEMO_SHOWCASE_ENABLED | false | **DEMO ONLY.** `true` lets the `showcase` role (user `demo`, every permission) sign in, appear in role lists and be assigned. Keep `false` for any real use. See security-design 4.5 |
+ | BACKUP_DIR | ./data/backups | Default is changed to `Documents\ClinicBackups` by setup |
+ | RECORD_RETENTION_YEARS | 10 | Until the clinic's US state is known |
+ | AUDIT_RETENTION_YEARS | 10 | Minimum 6 |
+diff --git a/docs/credentials.md b/docs/credentials.md
+index 70e83b1..7696642 100644
+--- a/docs/credentials.md
++++ b/docs/credentials.md
+@@ -13,8 +13,10 @@
+ | Receptionist | `reception1` | `Reception@123456` | Patients, appointments, check-in |
+ | Billing Clerk | `billing1` | `Billing@123456` | Invoices, payments |
+ | Pharmacist | `pharmacist1` | `Pharmacy@123456` | Inventory, dispensing |
++| **Showcase (DEMO ONLY)** | `demo` | `Showcase@2026` | Demo presenter with **every permission** for client and investor demonstrations. Can sign in only when `DEMO_SHOWCASE_ENABLED=true` (default false). Shows a banner on every screen. Never use outside a local demo (security-design 4.5, KI-23). |
+ 
+ ## Notes
++- The `demo` account is the single deliberate exception to least privilege. To show separation of duty with it, sign in as a second user: a refund requested by `billing1` is approved by `demo` or `admin` (never by the requester); a note written and signed by `demo` stays immutable, and only its author signs, so `doctor1` cannot sign it.
+ - Default URL (planned): http://127.0.0.1:4173 (the launcher prints the real URL if the port is busy).
+ - Password policy (planned): minimum 12 characters; the demo passwords satisfy it.
+ - Account lockout after 5 failed attempts (configurable); the Admin can reset a locked user.
+diff --git a/planning/change-log.md b/planning/change-log.md
+index f307a0a..c84169c 100644
+--- a/planning/change-log.md
++++ b/planning/change-log.md
+@@ -112,3 +112,11 @@ Owner: Project Manager. Records every meaningful change to approved specificatio
+ - List: AC-VIS-004-1 (signing does not set status Signed or complete the appointment); BR-APT-07 no-show after start plus grace (not slot end); queue refresh 10 s (A33 says 30 s); near-expiry default 30 days (data-model lists 60); half-up rounding (component design says banker's); void by Admin and BillingClerk (BR-BIL-07 says Admin only); phone required at patient creation; duplicate rule includes phone; temperature 30 to 43 C placeholder vs DB 25 to 45; TC-PAT-024 and TC-PAT-026 not implemented; `backup.retainCount` not implemented; restore without audit verification; blocklist 5,662 vs 10,000; CSRF token derived from session token; restore swaps content in place; PBKDF2-HMAC-SHA256 instead of plain SHA-256 (KI-01).
+ - Approval: PENDING (each needs a human or BA decision; see `approval-log.md`).
+ - Implemented in: S1 to S6.
++
++### CHG-014 · Demo showcase role and user (exception to least privilege)
++- Date: 2026-12-04
++- Requested by: Owner (for client and investor demonstrations)
++- Change: new role `showcase` that holds every permission, seeded user `demo` (password in `docs/credentials.md`), behind the environment flag `DEMO_SHOWCASE_ENABLED` (default false). Flag off: sign-in refused with the generic response (audited), role hidden and not assignable. Flag on: works, with the banner "Showcase account: has every permission, for demonstration only". Reports and dashboards include the role; the user carries a placeholder doctor profile so clinical flows run. Separation-of-duty rules unchanged. Documented in security-design 4.5, credentials, configuration; KI-23.
++- Approval: PENDING (owner approval; the approved permission matrix of the six roles is unchanged).
++- Implemented in: demo showcase patch (auth, reports, config, seeds, docs, tests).
++
+diff --git a/specs/security-design.md b/specs/security-design.md
+index 9c89803..04a64b0 100644
+--- a/specs/security-design.md
++++ b/specs/security-design.md
+@@ -71,6 +71,18 @@ Doctor/Nurse may open a patient chart they would otherwise not be allowed to (e.
+ ### 4.3 PHI masking (US-PAT-008, G-03)
+ Without `patients.read_full`: phone → last 4 digits, email → `a***@d***.com`, address/DOB/emergency contact omitted (age band only), notes omitted. Applied in the DTO mapper so no endpoint can forget it.
+ 
++### 4.5 Demo showcase role (exception)
++**What:** a seventh role `showcase` (name "Showcase", description "Demo presenter: every permission, for demonstrations only") that holds **every** permission of the matrix, with the seeded user `demo` ("Demo Presenter"). It is an explicit, labelled exception to least privilege (G-13) requested by the owner so one presenter can show every module and function to clients and investors without switching accounts. It is tracked as CHG-014 (pending owner approval) and KI-23.
++
++**Safeguards**
++- Off by default: environment flag `DEMO_SHOWCASE_ENABLED` (default `false`). While false: sign-in as a showcase user returns the same generic 401 "Invalid username or password." as any bad login and is audited (`auth.login.failed`, summary "showcase role disabled", no password stored); an already open showcase session stops resolving; the role is hidden from `GET /roles` and the user admin screens; it cannot be assigned (create or update returns "Unknown role"); showcase users are left out of user lists and doctor lists; the F-16 default-password notice ignores the account.
++- The role lives outside the six real roles; the matrix of the six roles is unchanged. Every permission added to the matrix is granted to `showcase` automatically (seed mapping), so the role can never lag behind.
++- The `/auth/me` and login responses carry the banner "Showcase account: has every permission, for demonstration only", shown by the existing banner mechanism on every screen.
++- Everything the showcase user does is audited exactly as for other users (user id, username, role id `showcase`); no PHI in logs or audit summaries.
++- Separation-of-duty rules are enforced in the services, not by role, and still apply: a refund must be approved by a user other than the requester; a signed note is immutable (addenda only); only the author of a note signs it; Admin has no clinical content in the six real roles. To demonstrate them use two users (for example `demo` plus `billing1` or `admin` for refunds, `demo` plus `doctor1` for signing).
++- The role is for local demonstrations with synthetic data only. Never enable the flag where real patient data exists. A production or real-clinic deployment keeps the flag false and should deactivate the `demo` user.
++- The password policy was not weakened: `Showcase@2026` is 13 characters, is not on the blocklist and does not contain the username.
++
+ ## 5. Session management (ADR-007)
+ 256-bit random token in cookie `cms_session` (`HttpOnly; SameSite=Strict; Path=/`; `Secure` added automatically when HTTPS is enabled); DB stores only `SHA-256(token)`. Idle timeout 15 min (`security.sessionTimeoutMinutes`), absolute max 8 h; sliding refresh at most once per minute; UI warns 60 s before expiry. Logout, password change, deactivation, admin revoke ⇒ revoke. Reaper job removes expired rows. New session id on login (fixation). Concurrent sessions allowed (max 3/user, configurable). Session cookie is not readable by scripts.
+ 
+diff --git a/src/modules/auth/README.md b/src/modules/auth/README.md
+index f94d031..24c9d5f 100644
+--- a/src/modules/auth/README.md
++++ b/src/modules/auth/README.md
+@@ -28,6 +28,9 @@ false while the feature is off). Provides the `session` port (`SessionResolverPo
+   (security-design 4.1 + `auth.changeOwnPassword`). Demo users come from `docs/credentials.md` plus doctor2/doctor3.
+ - UI: `/users` (list, add, detail, emergency-access review) and `/account` (change password, emergency access request).
+ 
++- Demo showcase (CHG-014, security-design 4.5): role `showcase` (every permission) and user `demo`, usable only while
++  `DEMO_SHOWCASE_ENABLED=true`; otherwise generic login refusal, hidden role/user/doctor entries, not assignable.
++
+ ## Tests
+ `npx vitest run src/modules/auth` (83 tests: login/lockout/idle, RBAC data-driven over all routes, user management,
+ password policy, break-glass on/off, public contract, seed).
+diff --git a/src/modules/auth/data/demo-accounts.ts b/src/modules/auth/data/demo-accounts.ts
+index 0df58e9..87947fb 100644
+--- a/src/modules/auth/data/demo-accounts.ts
++++ b/src/modules/auth/data/demo-accounts.ts
+@@ -101,4 +101,16 @@ export const DEMO_USERS: readonly DemoUser[] = [
+     licenseNumber: null,
+     calendarColor: null,
+   },
++  // DEMO PRESENTER (role showcase = every permission). Can sign in only while DEMO_SHOWCASE_ENABLED=true.
++  // It carries a placeholder doctor profile so clinical flows (visits, notes, prescriptions) can be demonstrated.
++  {
++    username: 'demo',
++    displayName: 'Demo Presenter',
++    roleId: 'showcase',
++    password: 'Showcase@2026',
++    isDoctor: true,
++    specialty: 'General Practice',
++    licenseNumber: 'DEMO-LIC-0099',
++    calendarColor: '#7a3fbf',
++  },
+ ];
+diff --git a/src/modules/auth/data/permission-matrix.ts b/src/modules/auth/data/permission-matrix.ts
+index 84c90ed..ac8fc00 100644
+--- a/src/modules/auth/data/permission-matrix.ts
++++ b/src/modules/auth/data/permission-matrix.ts
+@@ -6,7 +6,7 @@ export const ROLE_IDS = ['admin', 'doctor', 'nurse', 'receptionist', 'billing_cl
+ export type RoleId = (typeof ROLE_IDS)[number];
+ 
+ export interface RoleDefinition {
+-  id: RoleId;
++  id: string;
+   name: string;
+   description: string;
+ }
+@@ -20,6 +20,23 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
+   { id: 'pharmacist', name: 'Pharmacist', description: 'Inventory and dispensing' },
+ ];
+ 
++/**
++ * DEMO-ONLY EXCEPTION to least privilege (security-design 4.5, CHG-014): the `showcase` role holds EVERY permission.
++ * It is kept outside ROLE_IDS / ROLE_DEFINITIONS (the six real roles) and only works while DEMO_SHOWCASE_ENABLED=true.
++ */
++export const SHOWCASE_ROLE_ID = 'showcase';
++export const SHOWCASE_ROLE: RoleDefinition = {
++  id: SHOWCASE_ROLE_ID,
++  name: 'Showcase',
++  description: 'Demo presenter: every permission, for demonstrations only',
++};
++export const SHOWCASE_BANNER = 'Showcase account: has every permission, for demonstration only';
++
++/** True for the demo-only role. */
++export function IsShowcaseRole(roleId: string): boolean {
++  return roleId === SHOWCASE_ROLE_ID;
++}
++
+ export interface PermissionDefinition {
+   id: string;
+   description: string;
+diff --git a/src/modules/auth/repository/role-repository.ts b/src/modules/auth/repository/role-repository.ts
+index d9ac6a5..27ad639 100644
+--- a/src/modules/auth/repository/role-repository.ts
++++ b/src/modules/auth/repository/role-repository.ts
+@@ -1,5 +1,5 @@
+ import type { Db } from '../../../shared/db';
+-import { PERMISSION_DEFINITIONS, ROLE_DEFINITIONS } from '../data/permission-matrix';
++import { IsShowcaseRole, PERMISSION_DEFINITIONS, ROLE_DEFINITIONS, SHOWCASE_ROLE } from '../data/permission-matrix';
+ 
+ export interface RoleWithPermissions {
+   id: string;
+@@ -9,7 +9,11 @@ export interface RoleWithPermissions {
+ }
+ 
+ export class RoleRepository {
+-  constructor(private readonly db: Db) {}
++  /** `showcaseEnabled` is DEMO_SHOWCASE_ENABLED: while false the showcase role is hidden and cannot be assigned. */
++  constructor(
++    private readonly db: Db,
++    private readonly showcaseEnabled = false,
++  ) {}
+ 
+   ListWithPermissions(): RoleWithPermissions[] {
+     const roles = this.db.prepare('SELECT id, name, description FROM roles ORDER BY name').all() as Array<{
+@@ -17,10 +21,13 @@ export class RoleRepository {
+       name: string;
+       description: string;
+     }>;
+-    return roles.map((role) => ({ ...role, permissions: this.PermissionsOf(role.id) }));
++    return roles
++      .filter((role) => this.showcaseEnabled || !IsShowcaseRole(role.id))
++      .map((role) => ({ ...role, permissions: this.PermissionsOf(role.id) }));
+   }
+ 
+   Exists(roleId: string): boolean {
++    if (IsShowcaseRole(roleId) && !this.showcaseEnabled) return false;
+     return this.db.prepare('SELECT 1 FROM roles WHERE id = ?').get(roleId) !== undefined;
+   }
+ 
+@@ -47,12 +54,14 @@ export function SyncRolesAndPermissions(db: Db): void {
+   );
+   const clearMappings = db.prepare('DELETE FROM role_permissions');
+   const run = db.transaction(() => {
+-    for (const role of ROLE_DEFINITIONS) insertRole.run(role.id, role.name, role.description);
++    for (const role of [...ROLE_DEFINITIONS, SHOWCASE_ROLE]) insertRole.run(role.id, role.name, role.description);
+     clearMappings.run();
+     for (const permission of PERMISSION_DEFINITIONS) {
+       const [moduleName, ...rest] = permission.id.split('.');
+       insertPermission.run(permission.id, moduleName, rest.join('.'), permission.description);
+       for (const roleId of permission.roles) insertMapping.run(roleId, permission.id);
++      // Demo-only exception (security-design 4.5): the showcase role holds every permission.
++      insertMapping.run(SHOWCASE_ROLE.id, permission.id);
+     }
+   });
+   run();
+diff --git a/src/modules/auth/repository/staff-profile-repository.ts b/src/modules/auth/repository/staff-profile-repository.ts
+index 0cc638f..a35a7b1 100644
+--- a/src/modules/auth/repository/staff-profile-repository.ts
++++ b/src/modules/auth/repository/staff-profile-repository.ts
+@@ -1,4 +1,5 @@
+ import type { Db } from '../../../shared/db';
++import { SHOWCASE_ROLE_ID } from '../data/permission-matrix';
+ import type { StaffProfileRecord } from '../types/auth-types';
+ 
+ export interface StaffProfileInput {
+@@ -14,7 +15,11 @@ const STAFF_SELECT = `
+   FROM staff_profiles sp JOIN users u ON u.id = sp.user_id`;
+ 
+ export class StaffProfileRepository {
+-  constructor(private readonly db: Db) {}
++  /** While `showcaseEnabled` is false the demo presenter is not offered as a doctor. */
++  constructor(
++    private readonly db: Db,
++    private readonly showcaseEnabled = false,
++  ) {}
+ 
+   Insert(id: string, userId: string, input: StaffProfileInput, now: string): void {
+     this.db
+@@ -54,8 +59,9 @@ export class StaffProfileRepository {
+ 
+   /** Active doctors only, ordered by name (scheduling dropdowns). */
+   ListDoctors(): StaffProfileRecord[] {
++    const hideShowcase = this.showcaseEnabled ? '' : ` AND u.role_id <> '${SHOWCASE_ROLE_ID}'`;
+     return this.db
+-      .prepare(`${STAFF_SELECT} WHERE sp.is_doctor = 1 AND u.is_active = 1 ORDER BY u.display_name`)
++      .prepare(`${STAFF_SELECT} WHERE sp.is_doctor = 1 AND u.is_active = 1${hideShowcase} ORDER BY u.display_name`)
+       .all() as StaffProfileRecord[];
+   }
+ }
+diff --git a/src/modules/auth/repository/user-repository.ts b/src/modules/auth/repository/user-repository.ts
+index 5919659..92e82d9 100644
+--- a/src/modules/auth/repository/user-repository.ts
++++ b/src/modules/auth/repository/user-repository.ts
+@@ -1,4 +1,5 @@
+ import type { Db } from '../../../shared/db';
++import { SHOWCASE_ROLE_ID } from '../data/permission-matrix';
+ import type { UserRecord } from '../types/auth-types';
+ 
+ const USER_SELECT = `
+@@ -33,7 +34,11 @@ export interface NewUserRow {
+ }
+ 
+ export class UserRepository {
+-  constructor(private readonly db: Db) {}
++  /** While `showcaseEnabled` is false the demo-only showcase users are left out of admin lists. */
++  constructor(
++    private readonly db: Db,
++    private readonly showcaseEnabled = false,
++  ) {}
+ 
+   FindById(id: string): UserRecord | undefined {
+     return this.db.prepare(`${USER_SELECT} WHERE u.id = ?`).get(id) as UserRecord | undefined;
+@@ -46,8 +51,9 @@ export class UserRepository {
+   Search(filter: UserSearch): { rows: UserRecord[]; total: number } {
+     const like = filter.q ? `%${filter.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
+     const params = [like, like, like, filter.roleId, filter.roleId, filter.active, filter.active];
++    const hideShowcase = this.showcaseEnabled ? '' : ` AND u.role_id <> '${SHOWCASE_ROLE_ID}'`;
+     const where = `WHERE (? IS NULL OR u.username LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')
+-      AND (? IS NULL OR u.role_id = ?) AND (? IS NULL OR u.is_active = ?)`;
++      AND (? IS NULL OR u.role_id = ?) AND (? IS NULL OR u.is_active = ?)${hideShowcase}`;
+     const rows = this.db
+       .prepare(`${USER_SELECT} ${where} ORDER BY u.username LIMIT ? OFFSET ?`)
+       .all(...params, filter.limit, filter.offset) as UserRecord[];
+diff --git a/src/modules/auth/service/auth-service.ts b/src/modules/auth/service/auth-service.ts
+index 33143f5..79a8a0f 100644
+--- a/src/modules/auth/service/auth-service.ts
++++ b/src/modules/auth/service/auth-service.ts
+@@ -1,5 +1,6 @@
+ import type { SessionContext } from '../../../shared/contracts';
+ import { AppError, ErrorCode } from '../../../shared/http';
++import { IsShowcaseRole, SHOWCASE_BANNER } from '../data/permission-matrix';
+ import type { UserRepository } from '../repository/user-repository';
+ import type { AuthDeps, RequestMeta, SessionUserDto, UserRecord } from '../types/auth-types';
+ import type { DemoAccountCheck } from './demo-account-check';
+@@ -41,6 +42,10 @@ export class AuthService {
+     if (!user) throw this.RecordUnknownUser(meta);
+     const nowMs = this.deps.clock.Now().getTime();
+     if (!user.isActive) throw this.RecordFailure(user, meta, 'account inactive');
++    // Demo-only role (security-design 4.5): refused with the generic response (and audited) unless the flag is on.
++    if (IsShowcaseRole(user.roleId) && !this.deps.config.demoShowcaseEnabled) {
++      throw this.RecordFailure(user, meta, 'showcase role disabled');
++    }
+     if (user.lockedUntil !== null && Date.parse(user.lockedUntil) > nowMs) {
+       this.deps.audit.Record({
+         ...this.Actor(user, meta),
+@@ -195,7 +200,11 @@ export class AuthService {
+       id,
+       role,
+       ...rest,
+-      securityNotice: rest.permissions.includes('users.manage') ? this.demoAccounts.GetNotice() : null,
++      securityNotice: IsShowcaseRole(rest.roleId)
++        ? SHOWCASE_BANNER
++        : rest.permissions.includes('users.manage')
++          ? this.demoAccounts.GetNotice()
++          : null,
+       permissions: [...rest.permissions],
+       idleTimeoutSeconds: this.deps.config.sessionTimeoutMinutes * 60,
+     };
+diff --git a/src/modules/auth/service/auth-services.ts b/src/modules/auth/service/auth-services.ts
+index 784d36a..c7304b5 100644
+--- a/src/modules/auth/service/auth-services.ts
++++ b/src/modules/auth/service/auth-services.ts
+@@ -49,10 +49,10 @@ export function BuildAuthDeps(ctx: ModuleContext): AuthDeps {
+ /** Wires repositories and services once per module instance (composition inside the module, no globals). */
+ export function BuildAuthServices(ctx: ModuleContext): AuthServices {
+   const deps = BuildAuthDeps(ctx);
+-  const userRepository = new UserRepository(ctx.db);
++  const userRepository = new UserRepository(ctx.db, ctx.config.demoShowcaseEnabled);
+   const sessionRepository = new SessionRepository(ctx.db);
+-  const roles = new RoleRepository(ctx.db);
+-  const staff = new StaffProfileRepository(ctx.db);
++  const roles = new RoleRepository(ctx.db, ctx.config.demoShowcaseEnabled);
++  const staff = new StaffProfileRepository(ctx.db, ctx.config.demoShowcaseEnabled);
+   const history = new PasswordHistoryRepository(ctx.db);
+   const permissions = new PermissionService(roles, ctx.clock);
+   const breakGlass = new BreakGlassService(deps, new BreakGlassRepository(ctx.db));
+diff --git a/src/modules/auth/service/demo-account-check.ts b/src/modules/auth/service/demo-account-check.ts
+index 951e2ab..e1cd5c1 100644
+--- a/src/modules/auth/service/demo-account-check.ts
++++ b/src/modules/auth/service/demo-account-check.ts
+@@ -1,4 +1,5 @@
+ import { DEMO_USERS } from '../data/demo-accounts';
++import { IsShowcaseRole } from '../data/permission-matrix';
+ import type { UserRepository } from '../repository/user-repository';
+ import type { AuthDeps } from '../types/auth-types';
+ 
+@@ -22,6 +23,7 @@ export class DemoAccountCheck {
+     for (const demo of DEMO_USERS) {
+       const user = this.users.FindByUsername(demo.username);
+       if (!user || user.isActive !== 1) continue;
++      if (IsShowcaseRole(user.roleId) && !this.deps.config.demoShowcaseEnabled) continue;
+       const result = await this.deps.hasher.Verify(demo.password, user.passwordHash);
+       if (result.valid) this.findings.set(user.username, user.passwordHash);
+     }
+diff --git a/src/modules/auth/service/session-service.ts b/src/modules/auth/service/session-service.ts
+index 00f5cfa..58c03fb 100644
+--- a/src/modules/auth/service/session-service.ts
++++ b/src/modules/auth/service/session-service.ts
+@@ -1,6 +1,7 @@
+ import { createHash, randomBytes } from 'node:crypto';
+ import type { SessionContext, SessionResolution, SessionResolverPort } from '../../../shared/contracts';
+ import { HashCsrfToken } from '../../../shared/http';
++import { IsShowcaseRole } from '../data/permission-matrix';
+ import type { SessionRepository } from '../repository/session-repository';
+ import type { UserRepository } from '../repository/user-repository';
+ import type { AuthDeps, RevokeReason } from '../types/auth-types';
+@@ -82,6 +83,10 @@ export class SessionService implements SessionResolverPort {
+       this.sessions.Revoke(row.id, 'deactivated', clock.NowIso());
+       return { kind: 'none' };
+     }
++    if (IsShowcaseRole(user.roleId) && !config.demoShowcaseEnabled) {
++      this.sessions.Revoke(row.id, 'admin_revoke', clock.NowIso());
++      return { kind: 'none' };
++    }
+     if (nowMs - Date.parse(row.lastActivityAt) >= REFRESH_INTERVAL_MS) {
+       this.sessions.Touch(row.id, clock.NowIso());
+     }
+diff --git a/src/modules/auth/service/user-service.ts b/src/modules/auth/service/user-service.ts
+index c2f2b1b..86c8082 100644
+--- a/src/modules/auth/service/user-service.ts
++++ b/src/modules/auth/service/user-service.ts
+@@ -1,6 +1,7 @@
+ import type { SessionContext } from '../../../shared/contracts';
+ import type { Db } from '../../../shared/db';
+ import { AppError, ErrorCode } from '../../../shared/http';
++import { IsShowcaseRole } from '../data/permission-matrix';
+ import type { PasswordHistoryRepository } from '../repository/password-history-repository';
+ import type { RoleRepository } from '../repository/role-repository';
+ import type { StaffProfileInput, StaffProfileRepository } from '../repository/staff-profile-repository';
+@@ -213,9 +214,11 @@ export class UserService {
+     input: UpdateUserInput,
+     existing: UserRecord | null,
+   ): StaffProfileInput {
+-    const wasDoctor = existing?.isDoctor === 1 && roleId === 'doctor';
++    // The demo-only showcase role may carry a doctor profile (so a presenter can run clinical flows).
++    const mayBeDoctor = roleId === 'doctor' || IsShowcaseRole(roleId);
++    const wasDoctor = existing?.isDoctor === 1 && mayBeDoctor;
+     const isDoctor = input.isDoctor ?? (existing ? wasDoctor : roleId === 'doctor');
+-    if (isDoctor && roleId !== 'doctor') {
++    if (isDoctor && !mayBeDoctor) {
+       throw AppError.Validation('Validation failed', {
+         isDoctor: ['Only users with the Doctor role can be doctors'],
+       });
+diff --git a/src/modules/auth/tests/auth-contract.test.ts b/src/modules/auth/tests/auth-contract.test.ts
+index f650c74..d575414 100644
+--- a/src/modules/auth/tests/auth-contract.test.ts
++++ b/src/modules/auth/tests/auth-contract.test.ts
+@@ -116,6 +116,7 @@ describe('AUT seed (demo users)', () => {
+     expect(rows.map((row) => row.username)).toEqual([
+       'admin',
+       'billing1',
++      'demo', // CHG-014: demo-only showcase presenter
+       'doctor1',
+       'doctor2',
+       'doctor3',
+@@ -123,7 +124,7 @@ describe('AUT seed (demo users)', () => {
+       'pharmacist1',
+       'reception1',
+     ]);
+-    expect(rows.filter((row) => row.isDoctor === 1)).toHaveLength(3);
++    expect(rows.filter((row) => row.isDoctor === 1)).toHaveLength(4); // 3 doctors + the showcase presenter
+   });
+ 
+   it('lets every documented demo account log in with its 12+ character demo password', async () => {
+diff --git a/src/modules/auth/tests/auth-rbac.test.ts b/src/modules/auth/tests/auth-rbac.test.ts
+index 11a1aba..5ffb026 100644
+--- a/src/modules/auth/tests/auth-rbac.test.ts
++++ b/src/modules/auth/tests/auth-rbac.test.ts
+@@ -49,7 +49,8 @@ describe('US-AUT-002 RBAC reference data (security-design 4.1)', () => {
+   it('seeds every role and every permission and maps them exactly as the matrix', async () => {
+     const kit = await CreateAuthKit();
+     const roles = kit.db.prepare('SELECT id FROM roles ORDER BY id').all() as Array<{ id: string }>;
+-    expect(roles.map((row) => row.id)).toEqual([...ROLE_IDS].sort());
++    // CHG-014: the demo-only `showcase` role is seeded in addition to the six real roles.
++    expect(roles.map((row) => row.id)).toEqual([...ROLE_IDS, 'showcase'].sort());
+     expect(ROLE_DEFINITIONS).toHaveLength(6);
+     const permissions = kit.db.prepare('SELECT id FROM permissions').all() as Array<{ id: string }>;
+     expect(permissions).toHaveLength(PERMISSION_DEFINITIONS.length);
+@@ -57,7 +58,7 @@ describe('US-AUT-002 RBAC reference data (security-design 4.1)', () => {
+       const granted = kit.db
+         .prepare('SELECT role_id AS roleId FROM role_permissions WHERE permission_id = ? ORDER BY role_id')
+         .all(permission.id) as Array<{ roleId: string }>;
+-      expect(granted.map((row) => row.roleId)).toEqual([...permission.roles].sort());
++      expect(granted.map((row) => row.roleId)).toEqual([...permission.roles, 'showcase'].sort());
+     }
+   });
+ 
+@@ -120,7 +121,7 @@ describe('US-AUT-002 RBAC reference data (security-design 4.1)', () => {
+       count('role_permissions'),
+       count('staff_profiles'),
+     ]).toEqual(before);
+-    expect(before[0]).toBe(8);
++    expect(before[0]).toBe(9); // CHG-014: 8 + the demo-only showcase presenter
+   });
+ });
+ 
+diff --git a/src/modules/auth/tests/auth-showcase.test.ts b/src/modules/auth/tests/auth-showcase.test.ts
+new file mode 100644
+index 0000000..ba3b023
+--- /dev/null
++++ b/src/modules/auth/tests/auth-showcase.test.ts
+@@ -0,0 +1,145 @@
++import { describe, expect, it } from 'vitest';
++import { FindUnauthorizedRoutes } from '../../../shared/http';
++import { GetLogger } from '../../../shared/logger';
++import { DEMO_USERS } from '../data/demo-accounts';
++import { PERMISSION_DEFINITIONS, SHOWCASE_BANNER } from '../data/permission-matrix';
++import { PasswordHistoryRepository } from '../repository/password-history-repository';
++import { LoadCommonPasswords } from '../service/common-passwords';
++import { PasswordPolicyService } from '../service/password-policy-service';
++import { Authed, CreateAuthKit, Http, LoginAs } from './helpers/auth-test-kit';
++
++const SHOWCASE_USER = { username: 'demo', password: 'Showcase@2026' };
++
++async function RawLogin(kit: Awaited<ReturnType<typeof CreateAuthKit>>, password = SHOWCASE_USER.password) {
++  return Http(kit).post('/api/v1/auth/login').send({ username: SHOWCASE_USER.username, password });
++}
++
++describe('CHG-014 demo showcase role: reference data', () => {
++  it('maps EVERY permission to the showcase role and leaves the six real roles unchanged', async () => {
++    const kit = await CreateAuthKit();
++    const held = (
++      kit.db.prepare("SELECT permission_id AS id FROM role_permissions WHERE role_id = 'showcase'").all() as Array<{
++        id: string;
++      }>
++    ).map((row) => row.id);
++    expect(held.sort()).toEqual(PERMISSION_DEFINITIONS.map((item) => item.id).sort());
++    const role = kit.db.prepare("SELECT name, description FROM roles WHERE id = 'showcase'").get();
++    expect(role).toEqual({ name: 'Showcase', description: 'Demo presenter: every permission, for demonstrations only' });
++    const adminHasClinical = kit.db
++      .prepare("SELECT 1 FROM role_permissions WHERE role_id = 'admin' AND permission_id = 'notes.write'")
++      .get();
++    expect(adminHasClinical).toBeUndefined();
++  });
++
++  it('seeds the demo user idempotently with a doctor profile', async () => {
++    const kit = await CreateAuthKit();
++    const rows = kit.db.prepare("SELECT role_id AS roleId, display_name AS name FROM users WHERE username = 'demo'").all();
++    expect(rows).toEqual([{ roleId: 'showcase', name: 'Demo Presenter' }]);
++    expect(DEMO_USERS.filter((user) => user.username === 'demo')).toHaveLength(1);
++  });
++
++  it('the documented password passes the real password policy (no policy weakening)', async () => {
++    const kit = await CreateAuthKit();
++    const policy = new PasswordPolicyService({
++      minLength: kit.config.passwordMinLength,
++      blocklist: LoadCommonPasswords(kit.config.appRoot, GetLogger('TEST')),
++      hasher: kit.hasher,
++      history: new PasswordHistoryRepository(kit.db),
++    });
++    expect(kit.config.passwordMinLength).toBe(12);
++    expect(await policy.Check(SHOWCASE_USER.password, { username: 'demo', userId: null })).toEqual([]);
++  });
++});
++
++describe('CHG-014 DEMO_SHOWCASE_ENABLED = false (default)', () => {
++  it('defaults to false', async () => {
++    const kit = await CreateAuthKit();
++    expect(kit.config.demoShowcaseEnabled).toBe(false);
++  });
++
++  it('refuses login with the generic response and audits it, same as a wrong password', async () => {
++    const kit = await CreateAuthKit();
++    const refused = await RawLogin(kit);
++    const wrong = await Http(kit).post('/api/v1/auth/login').send({ username: 'admin', password: 'nope-nope-nope' });
++    expect(refused.status).toBe(401);
++    expect(refused.body.error.message).toBe(wrong.body.error.message);
++    expect(refused.body.error.code).toBe(wrong.body.error.code);
++    const entry = kit.audit.find((item) => item.event.action === 'auth.login.failed' && item.event.username === 'demo');
++    expect(entry?.event.summary).toBe('showcase role disabled');
++    expect(JSON.stringify(entry?.event)).not.toContain(SHOWCASE_USER.password);
++  });
++
++  it('hides the role from GET /roles and rejects assigning it (create and update)', async () => {
++    const kit = await CreateAuthKit();
++    const admin = await LoginAs(kit, 'admin');
++    const roles = await Authed(kit, admin).get('/roles');
++    expect((roles.body.data as Array<{ id: string }>).map((role) => role.id)).not.toContain('showcase');
++    const create = await Authed(kit, admin).post('/users').send({
++      username: 'wannabe1',
++      displayName: 'Want Be',
++      roleId: 'showcase',
++      initialPassword: 'TempPass@2026x',
++    });
++    expect(create.status).toBe(400);
++    expect(create.body.error.fieldErrors.roleId).toEqual(['Unknown role']);
++    const reception = kit.db.prepare("SELECT id FROM users WHERE username = 'reception1'").get() as { id: string };
++    const update = await Authed(kit, admin).patch(`/users/${reception.id}`).send({ roleId: 'showcase' });
++    expect(update.status).toBe(400);
++  });
++
++  it('does not list the presenter as a doctor', async () => {
++    const kit = await CreateAuthKit();
++    const doctors = await Authed(kit, await LoginAs(kit, 'admin')).get('/doctors');
++    expect((doctors.body.data as Array<{ name: string }>).map((doctor) => doctor.name)).not.toContain('Demo Presenter');
++  });
++
++  it('an open showcase session stops resolving when the flag is switched off', async () => {
++    const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
++    const session = await LoginAs(kit, 'demo', SHOWCASE_USER.password);
++    expect((await Authed(kit, session).get('/auth/me')).status).toBe(200);
++    (kit.config as { demoShowcaseEnabled: boolean }).demoShowcaseEnabled = false;
++    expect((await Authed(kit, session).get('/auth/me')).status).toBe(401);
++  });
++});
++
++describe('CHG-014 DEMO_SHOWCASE_ENABLED = true', () => {
++  it('allows login, returns the banner and every permission', async () => {
++    const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
++    const login = await RawLogin(kit);
++    expect(login.status).toBe(200);
++    const user = login.body.data.user as { roleId: string; permissions: string[]; securityNotice: string };
++    expect(user.roleId).toBe('showcase');
++    expect(user.securityNotice).toBe(SHOWCASE_BANNER);
++    expect([...user.permissions].sort()).toEqual(PERMISSION_DEFINITIONS.map((item) => item.id).sort());
++    const session = await LoginAs(kit, 'demo', SHOWCASE_USER.password);
++    const me = await Authed(kit, session).get('/auth/me');
++    expect(me.body.data.securityNotice).toBe(SHOWCASE_BANNER);
++    expect(kit.Actions()).toContain('auth.login.success');
++  });
++
++  it('shows the role in GET /roles, lists the presenter as a doctor and keeps other roles without the banner', async () => {
++    const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
++    const admin = await LoginAs(kit, 'admin');
++    const roles = await Authed(kit, admin).get('/roles');
++    const showcase = (roles.body.data as Array<{ id: string; permissions: string[] }>).find((role) => role.id === 'showcase');
++    expect(showcase?.permissions).toHaveLength(PERMISSION_DEFINITIONS.length);
++    const doctors = await Authed(kit, admin).get('/doctors');
++    expect((doctors.body.data as Array<{ name: string }>).map((doctor) => doctor.name)).toContain('Demo Presenter');
++    const doctorLogin = await Http(kit).post('/api/v1/auth/login').send({ username: 'doctor1', password: 'Doctor@123456' });
++    expect(doctorLogin.body.data.user.securityNotice).toBeNull();
++  });
++
++  it('keeps the doctor profile when an admin edits the presenter', async () => {
++    const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
++    const admin = await LoginAs(kit, 'admin');
++    const demo = kit.db.prepare("SELECT id FROM users WHERE username = 'demo'").get() as { id: string };
++    const response = await Authed(kit, admin).patch(`/users/${demo.id}`).send({ displayName: 'Demo Presenter' });
++    expect(response.status).toBe(200);
++    expect(response.body.data.staff.isDoctor).toBe(true);
++  });
++
++  it('every route still declares a permission (FindUnauthorizedRoutes is clean)', async () => {
++    const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
++    expect(FindUnauthorizedRoutes(kit.module.router, ['POST /auth/login'])).toEqual([]);
++  });
++});
+diff --git a/src/modules/reports/service/dashboard-widgets.ts b/src/modules/reports/service/dashboard-widgets.ts
+index 533fc88..b275e58 100644
+--- a/src/modules/reports/service/dashboard-widgets.ts
++++ b/src/modules/reports/service/dashboard-widgets.ts
+@@ -13,7 +13,7 @@ import {
+   visitSummary,
+ } from '../types/query-contract';
+ import type { Actor, ColumnKind, Widget, WidgetItem } from '../types/report-types';
+-import { DOCTOR_ROLE } from './report-access';
++import { DOCTOR_ROLE, SHOWCASE_ROLE } from './report-access';
+ import { UnavailableNote, type ReportDeps } from './report-support';
+ 
+ export interface WidgetContext {
+@@ -202,7 +202,10 @@ export const WIDGET_BUILDERS: Record<string, Builder> = {
+   auditAlerts,
+ };
+ 
+-/** Doctor-scoped widgets must only ever be built for the doctor role. */
++/**
++ * Doctor-scoped widgets must only ever be built for the doctor role (and the demo-only showcase role, which also
++ * lists them): their values depend on the user, so they are cached per user.
++ */
+ export function IsDoctorScoped(roleId: string): boolean {
+-  return roleId === DOCTOR_ROLE;
++  return roleId === DOCTOR_ROLE || roleId === SHOWCASE_ROLE;
+ }
+diff --git a/src/modules/reports/service/report-access.ts b/src/modules/reports/service/report-access.ts
+index ee3dcd6..e5e4695 100644
+--- a/src/modules/reports/service/report-access.ts
++++ b/src/modules/reports/service/report-access.ts
+@@ -29,8 +29,11 @@ export const REPORT_DESCRIPTIONS: Record<ReportName, string> = {
+   stock: 'Current stock per item, low-stock items and batches near expiry.',
+ };
+ 
++/** Demo-only role with every permission (security-design 4.5): sees every report and every dashboard widget. */
++export const SHOWCASE_ROLE = 'showcase';
++
+ export function CanOpenReport(roleId: string, name: ReportName): boolean {
+-  return REPORT_ROLES[name].includes(roleId);
++  return roleId === SHOWCASE_ROLE || REPORT_ROLES[name].includes(roleId);
+ }
+ 
+ /** Dashboard widgets per role (US-RPT-001, data.json rbac.dashboardByRole). Nurses do not hold reports.view. */
+@@ -40,6 +43,14 @@ export const ROLE_WIDGETS: ReadonlyMap<string, readonly string[]> = new Map([
+   ['receptionist', ['todayAppointments', 'waitingQueue', 'newPatientsToday']],
+   ['billing_clerk', ['outstandingInvoices', 'revenueToday', 'paymentsByMethod']],
+   ['pharmacist', ['pendingDispense', 'lowStock', 'nearExpiry']],
++  [
++    SHOWCASE_ROLE,
++    [
++      'todayAppointments', 'waitingQueue', 'newPatientsToday', 'patientsTotal', 'myQueue', 'myAppointments',
++      'myOpenVisits', 'myPrescriptionsToday', 'revenueToday', 'outstandingInvoices', 'paymentsByMethod',
++      'lowStock', 'nearExpiry', 'pendingDispense', 'auditAlerts',
++    ],
++  ],
+ ]);
+ 
+ export function WidgetsForRole(roleId: string): readonly string[] {
+diff --git a/src/modules/reports/tests/showcase-role.test.ts b/src/modules/reports/tests/showcase-role.test.ts
+new file mode 100644
+index 0000000..e6c8ec9
+--- /dev/null
++++ b/src/modules/reports/tests/showcase-role.test.ts
+@@ -0,0 +1,48 @@
++import request from 'supertest';
++import { beforeEach, describe, expect, it } from 'vitest';
++import { CanOpenReport, ROLE_WIDGETS, WidgetsForRole } from '../service/report-access';
++import { IsDoctorScoped, WIDGET_BUILDERS } from '../service/dashboard-widgets';
++import type { DashboardView, ReportResult } from '../types/report-types';
++import { CreateHarness, RegisterAllQueries, RegisterBillingQueries, ROLE_PERMISSIONS, type Harness } from './test-harness';
++
++const REPORTS = ['appointments', 'patients', 'revenue', 'outstanding', 'stock'] as const;
++let harness: Harness;
++
++beforeEach(() => {
++  // CHG-014: the demo-only showcase role holds every permission (the harness maps role to permissions).
++  ROLE_PERMISSIONS.showcase = ['reports.view', 'reports.export'];
++  harness = CreateHarness();
++  RegisterAllQueries(harness);
++  RegisterBillingQueries(harness);
++});
++
++describe('CHG-014 showcase role in reports and dashboards', () => {
++  it('lists every report and may open each one', async () => {
++    const list = await request(harness.app).get('/api/v1/reports').set('x-test-role', 'showcase');
++    expect(list.status).toBe(200);
++    expect((list.body.data as Array<{ name: string }>).map((item) => item.name).sort()).toEqual([...REPORTS].sort());
++    for (const name of REPORTS) {
++      expect(CanOpenReport('showcase', name)).toBe(true);
++      const response = await request(harness.app).get(`/api/v1/reports/${name}`).set('x-test-role', 'showcase');
++      expect(response.status, name).toBe(200);
++      expect((response.body.data as ReportResult).available).toBe(true);
++    }
++  });
++
++  it('shows every dashboard widget the system can build', async () => {
++    expect(new Set(WidgetsForRole('showcase'))).toEqual(new Set(Object.keys(WIDGET_BUILDERS)));
++    const response = await request(harness.app).get('/api/v1/dashboard').set('x-test-role', 'showcase');
++    expect(response.status).toBe(200);
++    const view = response.body.data as DashboardView;
++    expect(view.roleId).toBe('showcase');
++    expect(view.widgets.map((widget) => widget.id).sort()).toEqual(Object.keys(WIDGET_BUILDERS).sort());
++  });
++
++  it('caches the dashboard per user (user-dependent widgets) and leaves the other roles unchanged', () => {
++    expect(IsDoctorScoped('showcase')).toBe(true);
++    expect(IsDoctorScoped('doctor')).toBe(true);
++    expect(IsDoctorScoped('admin')).toBe(false);
++    expect(ROLE_WIDGETS.get('admin')).toEqual(['todayAppointments', 'patientsTotal', 'revenueToday', 'lowStock', 'auditAlerts']);
++    expect(CanOpenReport('nurse', 'revenue')).toBe(false);
++  });
++});
+diff --git a/src/shared/config/config-loader.ts b/src/shared/config/config-loader.ts
+index a8c037c..f4f1129 100644
+--- a/src/shared/config/config-loader.ts
++++ b/src/shared/config/config-loader.ts
+@@ -67,6 +67,7 @@ export function LoadConfig(options: LoadConfigOptions): AppConfig {
+     passwordMinLength: ToInt(merged.PASSWORD_MIN_LENGTH, 12),
+     pbkdf2Iterations: ToInt(merged.PBKDF2_ITERATIONS, defaultIterations),
+     forcePasswordChangeOnFirstLogin: ToBool(merged.FORCE_PASSWORD_CHANGE_ON_FIRST_LOGIN, false),
++    demoShowcaseEnabled: ToBool(merged.DEMO_SHOWCASE_ENABLED, false),
+     openBrowser: ToBool(merged.OPEN_BROWSER, nodeEnv !== 'test'),
+     rateLimitEnabled: ToBool(merged.RATE_LIMIT_ENABLED, nodeEnv !== 'test'),
+     maxConcurrentRequests: ToInt(merged.MAX_CONCURRENT_REQUESTS, 64),
+diff --git a/src/shared/config/config-schema.ts b/src/shared/config/config-schema.ts
+index 91870ca..7df46df 100644
+--- a/src/shared/config/config-schema.ts
++++ b/src/shared/config/config-schema.ts
+@@ -28,6 +28,8 @@ export const appConfigSchema = z
+     passwordMinLength: z.number().int().min(8).max(128),
+     pbkdf2Iterations: z.number().int().min(1000),
+     forcePasswordChangeOnFirstLogin: z.boolean(),
++    /** DEMO ONLY: lets the `showcase` role (every permission) sign in. Default false (security-design 4.5). */
++    demoShowcaseEnabled: z.boolean(),
+     openBrowser: z.boolean(),
+     rateLimitEnabled: z.boolean(),
+     /** Overload protection (PERF-05): concurrent API requests before 503 SERVER_BUSY; 0 turns the limit off. */
+diff --git a/src/shared/config/tests/demo-showcase-flag.test.ts b/src/shared/config/tests/demo-showcase-flag.test.ts
+new file mode 100644
+index 0000000..2543a72
+--- /dev/null
++++ b/src/shared/config/tests/demo-showcase-flag.test.ts
+@@ -0,0 +1,18 @@
++import { describe, expect, it } from 'vitest';
++import { LoadConfig } from '../config-loader';
++
++function Load(env: Record<string, string>) {
++  return LoadConfig({ appRoot: process.cwd(), env: { NODE_ENV: 'test', ...env }, skipEnvFile: true });
++}
++
++describe('DEMO_SHOWCASE_ENABLED (CHG-014)', () => {
++  it('is off by default and for unrecognised values', () => {
++    expect(Load({}).demoShowcaseEnabled).toBe(false);
++    expect(Load({ DEMO_SHOWCASE_ENABLED: 'maybe' }).demoShowcaseEnabled).toBe(false);
++  });
++
++  it('turns on only for an explicit true value', () => {
++    expect(Load({ DEMO_SHOWCASE_ENABLED: 'true' }).demoShowcaseEnabled).toBe(true);
++    expect(Load({ DEMO_SHOWCASE_ENABLED: '1' }).demoShowcaseEnabled).toBe(true);
++  });
++});

@@ -159,7 +159,7 @@ describe('US-SET-001 boundaries', () => {
     ['security.forcePasswordChangeOnFirstLogin', 'yes', false],
     ['security.forcePasswordChangeOnFirstLogin', true, true],
   ];
-  it.each(cases)('%s = %j -> accepted: %s', async (key, value, accepted) => {
+  it.each(cases)('%s = %j -> accepted: %s (TC-SET-002)', async (key, value, accepted) => {
     const res = await harness
       .Agent()
       .put('/settings')

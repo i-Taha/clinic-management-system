@@ -20,7 +20,7 @@ describe('FieldCipher (AES-256-GCM, ADR-003)', () => {
     expect(a.split('.')).toHaveLength(5);
   });
 
-  it('detects tampering with ciphertext', () => {
+  it('detects tampering with ciphertext (TC-SET-016)', () => {
     const parts = cipher.Encrypt('secret value', 'ctx').split('.');
     const original = parts[4] ?? '';
     parts[4] = (original[0] === 'A' ? 'B' : 'A') + original.slice(1);

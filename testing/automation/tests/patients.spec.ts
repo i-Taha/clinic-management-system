@@ -54,7 +54,7 @@ test.describe('Patient registration @patients @US-PAT-001 @FR-PAT-001', () => {
     await detail.ExpectDemographic('Phone', form.phone);
   });
 
-  test('registration without the privacy acknowledgment shows the reminder banner @regression @US-PAT-007', async ({
+  test('TC-PAT-036 registration without the privacy acknowledgment shows the reminder banner @regression @US-PAT-007', async ({
     asReceptionist,
     page,
   }) => {
@@ -144,7 +144,7 @@ test.describe('Duplicate patient warning @patients @US-PAT-004 @FR-PAT-004', () 
     await register.ExpectRegistered();
   });
 
-  test('the same phone number is also flagged and the user can go back and edit @regression', async ({
+  test('TC-PAT-013 the same phone number is also flagged and the user can go back and edit @regression', async ({
     asReceptionist,
     clinicApi,
     page,
@@ -264,7 +264,7 @@ test.describe('Allergies @patients @US-PAT-005 @FR-PAT-005', () => {
     await expect(page.getByRole('main').getByRole('listitem').filter({ hasText: allergy.substance })).toHaveCount(1);
   });
 
-  test('the substance is required @regression @negative', async ({ asNurse, clinicApi, page }) => {
+  test('TC-PAT-033 the substance is required @regression @negative', async ({ asNurse, clinicApi, page }) => {
     void asNurse;
     const patient = await clinicApi.CreatePatient(1);
     const detail = new PatientDetailPage(page);
@@ -293,7 +293,7 @@ test.describe('Allergies @patients @US-PAT-005 @FR-PAT-005', () => {
     await expect(page.getByText('No known allergies (recorded)').first()).toBeVisible();
   });
 
-  test('the receptionist has no allergy tab (minimum necessary) @regression @rbac', async ({ asReceptionist, clinicApi, page }) => {
+  test('TC-PAT-025 the receptionist has no allergy tab (minimum necessary) @regression @rbac', async ({ asReceptionist, clinicApi, page }) => {
     void asReceptionist;
     const patient = await clinicApi.CreatePatient(3);
     const detail = new PatientDetailPage(page);

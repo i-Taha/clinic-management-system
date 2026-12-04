@@ -1398,5 +1398,81 @@
     "warningSeconds": 60,
     "signedOutNotice": "You were signed out after a period of inactivity.",
     "warningTitle": "Still there?"
+  },
+  "securityChecks": {
+    "errorLeakPatterns": [
+      "node_modules",
+      "\\sat \\S+ \\(",
+      "SQLITE_",
+      "syntax error",
+      "SELECT .* FROM",
+      "stack"
+    ],
+    "requiredHeaders": {
+      "x-content-type-options": "nosniff",
+      "content-security-policy": "default-src",
+      "referrer-policy": "no-referrer"
+    },
+    "forbiddenHeaders": [
+      "x-powered-by"
+    ],
+    "malformedPatientId": "not-a-valid-id",
+    "unknownId": "00000000-0000-4000-8000-000000000000",
+    "sessionCookieName": "cms_session",
+    "fixedSessionValue": "attacker-chosen-session-value",
+    "sqlSearchMinMatches": 0,
+    "xssFlag": "__xss",
+    "lanProbeTimeoutMs": 3000,
+    "logsFolder": "logs"
+  },
+  "uxChecks": {
+    "zoom200Viewport": {
+      "width": 640,
+      "height": 400
+    },
+    "focusSteps": 14,
+    "registerFocusOrder": [
+      "First name *",
+      "Last name *",
+      "Date of birth *",
+      "Phone *"
+    ],
+    "contrastPages": [
+      "Home",
+      "Dashboard",
+      "Patients",
+      "Billing"
+    ],
+    "transitionMinMs": 150,
+    "transitionMaxMs": 250,
+    "reducedMotionMaxMs": 10
+  },
+  "gapChecks": {
+    "queueRefreshMaxMs": 30000,
+    "auditPageSize": 200,
+    "retentionLabel": "Years After Last Encounter",
+    "retentionNewYears": 12,
+    "controlledItemName": "Controlled Probe Item",
+    "deactivatedItemName": "Deactivated Probe Item",
+    "draftMark": "DRAFT"
+  },
+  "isolationFlow": {
+    "moduleName": "Inventory",
+    "disabledStatus": 503,
+    "disabledErrorCode": "MODULE_DISABLED",
+    "stillWorkingEndpoints": [
+      "/patients",
+      "/appointments",
+      "/invoices",
+      "/reports",
+      "/prescriptions"
+    ],
+    "stillWorkingRole": "admin",
+    "probeRole": "pharmacist",
+    "probeEndpoint": "/inventory/items",
+    "stillWorkingPages": [
+      "Patients",
+      "Billing"
+    ]
   }
 }

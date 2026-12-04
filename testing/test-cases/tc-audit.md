@@ -14,6 +14,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUD-003 | US-AUD-001 / FR-AUD-001 | Edit stores before/after summary without raw PHI | Pos | P1 | patients.valid[0] | Edit phone number; read audit event | Event lists changed field names; values masked or hashed per spec | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUD-004 | US-AUD-001 / FR-AUD-001 | Audit entries cannot be edited or deleted | Neg | P1 | - | Attempt PUT/DELETE on audit API; attempt UPDATE/DELETE on table | No such endpoints (404/405); DB trigger blocks changes | API | Not run |
 | TC-AUD-005 | US-AUD-001 / FR-AUD-001 | No passwords or tokens appear in audit data | Sec | P1 | users.* | Search audit rows for known demo password strings | No matches | API | Not run |
+| TC-AUD-015 | US-AUD-001 / FR-AUD-001 | Failed audit write rejects the PHI action | Neg | P1 | patients.valid[0] ; test hook forcing the audit write to fail | Force the audit write to fail; open a patient record | Action rejected; no PHI returned; no unaudited PHI access occurs | API | Not run |
 
 ### US-AUD-002 - Audit viewer with filters
 
@@ -22,6 +23,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-AUD-006 | US-AUD-002 / FR-AUD-002 | Admin filters by user, action and date | Pos | P1 | users.admin | Apply each filter | Only matching rows; count shown | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUD-007 | US-AUD-002 / FR-AUD-002 | Non-admin cannot open audit viewer | Neg | P1 | users.nurse | Open route and call API | Denied (403 / access-denied page) | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-AUD-008 | US-AUD-002 / FR-AUD-002 | Empty result shows empty state | Bnd | P2 | - | Filter to a range with no events | Empty-state message; no error | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-AUD-016 | US-AUD-002 / FR-AUD-002 | Opening the audit viewer is itself audited | Pos | P2 | users.admin | Open the audit viewer; read the newest audit entries | An entry for the Admin viewing the audit log exists | UI+API | Not run |
 
 ### US-AUD-003 - Audit integrity verification (hash chain)
 

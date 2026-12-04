@@ -1,4 +1,5 @@
 import { DEMO_USERS } from '../data/demo-accounts';
+import { IsShowcaseRole } from '../data/permission-matrix';
 import type { UserRepository } from '../repository/user-repository';
 import type { AuthDeps } from '../types/auth-types';
 
@@ -22,6 +23,7 @@ export class DemoAccountCheck {
     for (const demo of DEMO_USERS) {
       const user = this.users.FindByUsername(demo.username);
       if (!user || user.isActive !== 1) continue;
+      if (IsShowcaseRole(user.roleId) && !this.deps.config.demoShowcaseEnabled) continue;
       const result = await this.deps.hasher.Verify(demo.password, user.passwordHash);
       if (result.valid) this.findings.set(user.username, user.passwordHash);
     }

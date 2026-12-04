@@ -78,4 +78,25 @@ export class PatientRegisterPage extends BasePage {
   async GoBackAndEdit(): Promise<void> {
     await this.Button('Go back and edit').click();
   }
+  /** Labels of fields that are NOT marked aria-invalid or do not point (aria-describedby) at a visible, non-empty message. */
+  async FieldsWithoutLinkedError(labels: string[]): Promise<string[]> {
+    const broken: string[] = [];
+    for (const label of labels) {
+      const field = this.Field(label);
+      const invalid = await field.getAttribute('aria-invalid');
+      const ids = ((await field.getAttribute('aria-describedby')) ?? '').split(/\s+/).filter(Boolean);
+      let linked = false;
+      for (const id of ids) {
+        const text = await this.page.locator(`[id="${id}"]`).first().textContent();
+        if ((text ?? '').trim() !== '') linked = true;
+      }
+      if (invalid !== 'true' || !linked) broken.push(label);
+    }
+    return broken;
+  }
+
+  /** The error summary / field messages sit in a live region (role alert or aria-live) so screen readers announce them. */
+  async ExpectErrorsAnnounced(): Promise<void> {
+    await expect(this.page.locator('[role="alert"], [aria-live="assertive"], [aria-live="polite"]').filter({ hasText: /\S/ }).first()).toBeVisible();
+  }
 }

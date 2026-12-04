@@ -226,7 +226,7 @@ describe('US-AUT-003 edit, deactivate, reactivate, reset', () => {
     expect(list.body.data).toHaveLength(2);
   });
 
-  it('protects the last active Admin from deactivation and role change (AC-AUT-003-3, BR-AUT-09)', async () => {
+  it('protects the last active Admin from deactivation and role change (AC-AUT-003-3, BR-AUT-09) (TC-AUT-033)', async () => {
     const { kit, admin } = await AdminKit();
     const deactivate = await Authed(kit, admin).post(`/users/${admin.userId}/deactivate`).send({});
     expect(deactivate.status).toBe(422);

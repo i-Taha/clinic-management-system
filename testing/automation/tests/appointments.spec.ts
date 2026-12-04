@@ -27,7 +27,7 @@ test.describe('Appointment booking @appointments @US-APT-002 @FR-APT-002', () =>
     await calendar.ExpectAppointment(`${patient.lastName}, ${patient.firstName}`, 'Scheduled');
   });
 
-  test('the booking dialog requires a patient and a slot @regression @negative', async ({ data, page, signInAs }) => {
+  test('TC-APT-005 the booking dialog requires a patient and a slot @regression @negative', async ({ data, page, signInAs }) => {
     await signInAs('receptionist');
     const calendar = new AppointmentsPage(page);
     await calendar.Open();
@@ -82,7 +82,7 @@ test.describe('Appointment booking @appointments @US-APT-002 @FR-APT-002', () =>
     await calendar.CloseDialog();
   });
 
-  test('the week view lists the booked appointment @regression', async ({ clinicApi, data, page, signInAs }) => {
+  test('TC-APT-005 the week view lists the booked appointment @regression', async ({ clinicApi, data, page, signInAs }) => {
     const patient = await clinicApi.CreatePatient(4);
     const booking = await clinicApi.BookAppointment(patient.id);
     await signInAs('receptionist');
@@ -135,7 +135,7 @@ test.describe('Reschedule and cancel @appointments @US-APT-003 @FR-APT-003', () 
     await calendar.ExpectRowActions(name, [], ['Cancel', 'Reschedule', 'Check in']);
   });
 
-  test('the doctor sees the calendar read-only (no booking, no row actions) @regression @rbac', async ({
+  test('TC-APT-005 the doctor sees the calendar read-only (no booking, no row actions) @regression @rbac', async ({
     clinicApi,
     data,
     page,
@@ -194,7 +194,7 @@ test.describe('Check-in and daily queue @appointments @US-APT-005 @FR-APT-005', 
     await queue.ExpectQueueNumberFor(patient.lastName);
   });
 
-  test('a nurse can register walk-ins but the doctor cannot manage the queue @regression @rbac', async ({ page, signInAs }) => {
+  test('TC-APT-017 a nurse can register walk-ins but the doctor cannot manage the queue @regression @rbac', async ({ page, signInAs }) => {
     const nurse = await signInAs('nurse');
     const queue = new QueuePage(page);
     await queue.Open();
@@ -205,7 +205,7 @@ test.describe('Check-in and daily queue @appointments @US-APT-005 @FR-APT-005', 
     await queue.ExpectRegisterWalkInVisible(false);
   });
 
-  test('a walk-in registered twice for the same patient is refused (no double booking) @regression @negative', async ({
+  test('TC-APT-014 a walk-in registered twice for the same patient is refused (no double booking) @regression @negative', async ({
     clinicApi,
     data,
     page,

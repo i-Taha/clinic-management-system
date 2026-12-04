@@ -23,7 +23,7 @@ describe('LoadKeys', () => {
     expect(second.phiKey.equals(first.phiKey)).toBe(true);
   });
 
-  it('fails closed when the key is missing and creation is not allowed (encrypted data exists)', () => {
+  it('fails closed when the key is missing and creation is not allowed (encrypted data exists) (TC-SET-015)', () => {
     expect(() => LoadKeys(join(TempDir(), 'nokeys'), { createIfMissing: false })).toThrow(KeyMissingError);
   });
 });

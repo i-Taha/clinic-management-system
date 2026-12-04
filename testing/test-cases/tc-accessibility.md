@@ -7,10 +7,11 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 
 | ID | Story / Req | Title | Type | Pri | Preconditions and data reference (data.json keys) | Steps | Expected result | Automation | Last result |
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
-| TC-ACC-001 | G-xx / NFR | axe scan on Login | A11y | P1 | pages.list | Run axe | No serious or critical violations | UI | Passed (E2E-1 UI, 2026-11-15) |
-| TC-ACC-002 | G-xx / NFR | axe scan on Dashboard, Patient list/form, Appointment, Visit, Billing, Inventory | A11y | P1 | pages.list | Run axe on each | No serious or critical violations | UI | Passed (E2E-1 UI, 2026-11-15) |
-| TC-ACC-003 | G-xx / NFR | Full keyboard navigation of login and patient registration | A11y | P1 | - | Tab/Shift+Tab/Enter only | Logical order; visible focus; no traps | UI | Not run |
-| TC-ACC-004 | G-xx / NFR | Form errors are announced (aria-live) and linked to fields | A11y | P1 | patients.invalid[*] | Submit invalid | Screen-reader accessible messages | UI | Not run |
-| TC-ACC-005 | G-xx / NFR | Color contrast meets WCAG 2.1 AA | A11y | P2 | - | axe color-contrast | Pass | UI | Not run |
-| TC-ACC-006 | G-xx / NFR | prefers-reduced-motion honored | A11y | P2 | - | Emulate | No motion | UI | Not run |
-| TC-ACC-007 | G-xx / NFR | Zoom to 200% without loss of function | A11y | P2 | - | Zoom | Usable | UI | Not run |
+| TC-ACC-001 | G-24, NFR-017 | axe scan on Login | A11y | P1 | pages.list | Run axe | No serious or critical violations | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-ACC-002 | G-24, NFR-017 | axe scan on Dashboard, Patient list/form, Appointment, Visit, Billing, Inventory | A11y | P1 | pages.list | Run axe on each | No serious or critical violations | UI | Passed (E2E-1 UI, 2026-11-15) |
+| TC-ACC-003 | G-24, NFR-017 | Full keyboard navigation of login and patient registration | A11y | P1 | - | Tab/Shift+Tab/Enter only | Logical order; visible focus; no traps | UI | Not run |
+| TC-ACC-004 | G-24, NFR-017 | Form errors are announced (aria-live) and linked to fields | A11y | P1 | patients.invalid[*] | Submit invalid | Screen-reader accessible messages | UI | Not run |
+| TC-ACC-005 | G-24, NFR-018 | Color contrast meets WCAG 2.1 AA | A11y | P2 | - | axe color-contrast | Pass | UI | Not run |
+| TC-ACC-006 | G-24, NFR-019 | prefers-reduced-motion honored | A11y | P2 | - | Emulate | No motion | UI | Not run |
+| TC-ACC-007 | G-24, NFR-017 | Zoom to 200% without loss of function | A11y | P2 | - | Zoom | Usable | UI | Not run |
+| TC-ACC-000 | G-24, NFR-017 | Scanner sanity: the axe helper reports a deliberately inaccessible element (guards against a scanner that silently finds nothing) | A11y | P2 | - | Inject an image without alt text on the login page; run the axe helper | image-alt is reported | UI | Not run |

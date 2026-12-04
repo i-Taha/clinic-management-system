@@ -1,4 +1,5 @@
 import type { Db } from '../../../shared/db';
+import { SHOWCASE_ROLE_ID } from '../data/permission-matrix';
 import type { UserRecord } from '../types/auth-types';
 
 const USER_SELECT = `
@@ -33,7 +34,11 @@ export interface NewUserRow {
 }
 
 export class UserRepository {
-  constructor(private readonly db: Db) {}
+  /** While `showcaseEnabled` is false the demo-only showcase users are left out of admin lists. */
+  constructor(
+    private readonly db: Db,
+    private readonly showcaseEnabled = false,
+  ) {}
 
   FindById(id: string): UserRecord | undefined {
     return this.db.prepare(`${USER_SELECT} WHERE u.id = ?`).get(id) as UserRecord | undefined;
@@ -46,8 +51,9 @@ export class UserRepository {
   Search(filter: UserSearch): { rows: UserRecord[]; total: number } {
     const like = filter.q ? `%${filter.q.replace(/[\\%_]/g, (c) => `\\${c}`)}%` : null;
     const params = [like, like, like, filter.roleId, filter.roleId, filter.active, filter.active];
+    const hideShowcase = this.showcaseEnabled ? '' : ` AND u.role_id <> '${SHOWCASE_ROLE_ID}'`;
     const where = `WHERE (? IS NULL OR u.username LIKE ? ESCAPE '\\' OR u.display_name LIKE ? ESCAPE '\\')
-      AND (? IS NULL OR u.role_id = ?) AND (? IS NULL OR u.is_active = ?)`;
+      AND (? IS NULL OR u.role_id = ?) AND (? IS NULL OR u.is_active = ?)${hideShowcase}`;
     const rows = this.db
       .prepare(`${USER_SELECT} ${where} ORDER BY u.username LIMIT ? OFFSET ?`)
       .all(...params, filter.limit, filter.offset) as UserRecord[];

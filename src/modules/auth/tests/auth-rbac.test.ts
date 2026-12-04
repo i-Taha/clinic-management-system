@@ -49,7 +49,8 @@ describe('US-AUT-002 RBAC reference data (security-design 4.1)', () => {
   it('seeds every role and every permission and maps them exactly as the matrix', async () => {
     const kit = await CreateAuthKit();
     const roles = kit.db.prepare('SELECT id FROM roles ORDER BY id').all() as Array<{ id: string }>;
-    expect(roles.map((row) => row.id)).toEqual([...ROLE_IDS].sort());
+    // CHG-014: the demo-only `showcase` role is seeded in addition to the six real roles.
+    expect(roles.map((row) => row.id)).toEqual([...ROLE_IDS, 'showcase'].sort());
     expect(ROLE_DEFINITIONS).toHaveLength(6);
     const permissions = kit.db.prepare('SELECT id FROM permissions').all() as Array<{ id: string }>;
     expect(permissions).toHaveLength(PERMISSION_DEFINITIONS.length);
@@ -57,7 +58,7 @@ describe('US-AUT-002 RBAC reference data (security-design 4.1)', () => {
       const granted = kit.db
         .prepare('SELECT role_id AS roleId FROM role_permissions WHERE permission_id = ? ORDER BY role_id')
         .all(permission.id) as Array<{ roleId: string }>;
-      expect(granted.map((row) => row.roleId)).toEqual([...permission.roles].sort());
+      expect(granted.map((row) => row.roleId)).toEqual([...permission.roles, 'showcase'].sort());
     }
   });
 
@@ -120,7 +121,7 @@ describe('US-AUT-002 RBAC reference data (security-design 4.1)', () => {
       count('role_permissions'),
       count('staff_profiles'),
     ]).toEqual(before);
-    expect(before[0]).toBe(8);
+    expect(before[0]).toBe(9); // CHG-014: 8 + the demo-only showcase presenter
   });
 });
 
@@ -185,7 +186,7 @@ describe('US-AUT-002 server-side enforcement on every route (G-13)', () => {
     expect((await Authed(kit, admin).get('/users')).status).toBe(200);
   });
 
-  it('denies by default when a role has no mapping at all', async () => {
+  it('denies by default when a role has no mapping at all (TC-AUT-032)', async () => {
     const kit = await CreateAuthKit();
     kit.db
       .prepare("INSERT INTO roles (id, name, description) VALUES ('ghost', 'Ghost', 'no permissions')")

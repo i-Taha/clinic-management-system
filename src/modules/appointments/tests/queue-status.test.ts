@@ -64,7 +64,7 @@ describe('US-APT-005 check-in and queue (TC-APT-016..019)', () => {
     expect((await As(kit, 'nurse').get(`/queue?date=${TOMORROW}&doctorId=${otherDoctor}`)).body.data).toHaveLength(1);
   });
 
-  it('rejects check-in of a cancelled appointment (AC-APT-005-4) and of an already checked-in one', async () => {
+  it('rejects check-in of a cancelled appointment (AC-APT-005-4) and of an already checked-in one (TC-APT-019)', async () => {
     const patient = kit.AddPatient();
     const id = BookDirect(kit, patient.id, doctor, TODAY, '09:00');
     await As(kit, 'receptionist').post(`/appointments/${id}/cancel`).send({ reason: 'Called' });
@@ -156,7 +156,7 @@ describe('walk-ins (TC-APT-017)', () => {
 });
 
 describe('US-APT-006 no-show and status flow (TC-APT-020..022)', () => {
-  it('rejects a no-show before the start time and accepts it once the start has passed (BR-APT-07)', async () => {
+  it('rejects a no-show before the start time and accepts it once the start has passed (BR-APT-07) (TC-APT-022)', async () => {
     const patient = kit.AddPatient();
     const id = BookDirect(kit, patient.id, doctor, TODAY, '09:00');
     const early = await As(kit, 'receptionist').post(`/appointments/${id}/no-show`).send({});

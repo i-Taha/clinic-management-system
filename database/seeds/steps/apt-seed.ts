@@ -62,7 +62,7 @@ function WeekdayDate(from: Date, offset: number): string {
 }
 
 function FindDoctorIds(db: Db): string[] {
-  return (db.prepare('SELECT id FROM staff_profiles WHERE is_doctor = 1 ORDER BY id').all() as Array<{ id: string }>).map(
+  return (db.prepare("SELECT sp.id AS id FROM staff_profiles sp JOIN users u ON u.id = sp.user_id WHERE sp.is_doctor = 1 AND u.role_id <> 'showcase' ORDER BY sp.id").all() as Array<{ id: string }>).map(
     (row) => row.id,
   );
 }

@@ -53,6 +53,13 @@ export class LoginPage extends BasePage {
     await expect(this.signInButton).toBeFocused();
   }
 
+  /** Keyboard users start on the first field when they focus the form again (first Tab target of the form). */
+  async ExpectUsernameFocusedAfterReload(): Promise<void> {
+    await this.page.reload();
+    await this.usernameField.focus();
+    await expect(this.usernameField).toBeFocused();
+  }
+
   async FillCredentials(username: string, password: string): Promise<void> {
     await this.usernameField.fill(username);
     await this.passwordField.fill(password);

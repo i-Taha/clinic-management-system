@@ -59,7 +59,7 @@ describe('US-APT-002 book appointment (TC-APT-005..008)', () => {
     expect(kit.Actions()).toContain('appointment.read');
   });
 
-  it('rejects a slot in the past with BR-APT-04 (AC-APT-002-2)', async () => {
+  it('rejects a slot in the past with BR-APT-04 (AC-APT-002-2) (TC-APT-006)', async () => {
     const patient = kit.AddPatient();
     kit.clock.Advance(2 * 3_600_000);
     const response = await Book(patient.id, doctor, At(TODAY, '09:00'));
@@ -77,7 +77,7 @@ describe('US-APT-002 book appointment (TC-APT-005..008)', () => {
     expect(next.status).toBe(201);
   });
 
-  it('rejects a deactivated patient with BR-APT-08 and an unknown patient with 404 (AC-APT-002-3)', async () => {
+  it('rejects a deactivated patient with BR-APT-08 and an unknown patient with 404 (AC-APT-002-3) (TC-PAT-021) (TC-APT-023)', async () => {
     const inactive = kit.AddPatient({ active: false });
     const response = await Book(inactive.id, doctor, At(TOMORROW, '09:00'));
     expect(response.status).toBe(422);
@@ -92,7 +92,7 @@ describe('US-APT-002 book appointment (TC-APT-005..008)', () => {
     expect(response.status).toBe(404);
   });
 
-  it('rejects slots outside availability: before opening, after closing, weekend, misaligned (AC-APT-002-4)', async () => {
+  it('rejects slots outside availability: before opening, after closing, weekend, misaligned (AC-APT-002-4) (TC-APT-007)', async () => {
     const patient = kit.AddPatient();
     for (const [date, time] of [
       [TOMORROW, '08:45'],
@@ -155,7 +155,7 @@ describe('US-APT-002 book appointment (TC-APT-005..008)', () => {
     }
   });
 
-  it('rolls back the appointment when the audit write fails (audit is inside the transaction)', async () => {
+  it('rolls back the appointment when the audit write fails (audit is inside the transaction) (TC-AUD-015)', async () => {
     const patient = kit.AddPatient();
     const original = kit.ctx.ports.audit.Record;
     kit.ctx.ports.audit.Record = () => {
@@ -182,7 +182,7 @@ describe('US-APT-004 conflict prevention (TC-APT-013..015)', () => {
     expect(count.n).toBe(1);
   });
 
-  it('two simultaneous requests for one slot: exactly one 201 and one 409, no duplicate row', async () => {
+  it('two simultaneous requests for one slot: exactly one 201 and one 409, no duplicate row (TC-APT-015)', async () => {
     const first = kit.AddPatient();
     const second = kit.AddPatient();
     const [left, right] = await Promise.all([
@@ -218,7 +218,7 @@ describe('US-APT-004 conflict prevention (TC-APT-013..015)', () => {
     expect((await Book(second.id, doctor, At(TOMORROW, '10:00'))).status).toBe(201);
   });
 
-  it('same patient with another doctor at the same or an overlapping time is rejected (AC-APT-004-2)', async () => {
+  it('same patient with another doctor at the same or an overlapping time is rejected (AC-APT-004-2) (TC-APT-014)', async () => {
     const patient = kit.AddPatient();
     expect((await Book(patient.id, doctor, At(TOMORROW, '10:00'))).status).toBe(201);
     const same = await Book(patient.id, otherDoctor, At(TOMORROW, '10:00'));
@@ -234,7 +234,7 @@ describe('US-APT-004 conflict prevention (TC-APT-013..015)', () => {
     expect(overlapping.status).toBe(409);
   });
 
-  it('boundary: adjacent back-to-back slots for the same patient and doctor are both accepted (AC-APT-004-3)', async () => {
+  it('boundary: adjacent back-to-back slots for the same patient and doctor are both accepted (AC-APT-004-3) (TC-APT-025)', async () => {
     const patient = kit.AddPatient();
     expect((await Book(patient.id, doctor, At(TOMORROW, '10:00'))).status).toBe(201);
     expect((await Book(patient.id, doctor, At(TOMORROW, '10:15'))).status).toBe(201);
@@ -352,7 +352,7 @@ describe('US-APT-003 reschedule and cancel (TC-APT-009..012)', () => {
     expect(tooLong.status).toBe(400);
   });
 
-  it('a Completed appointment cannot be cancelled; a Cancelled one cannot be cancelled again (AC-APT-003-3)', async () => {
+  it('a Completed appointment cannot be cancelled; a Cancelled one cannot be cancelled again (AC-APT-003-3) (TC-APT-024)', async () => {
     const patient = kit.AddPatient();
     const id = BookDirect(kit, patient.id, doctor, TOMORROW, '09:00');
     kit.db.prepare("UPDATE appointments SET status = 'completed' WHERE id = ?").run(id);

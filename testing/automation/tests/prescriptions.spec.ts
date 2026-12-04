@@ -24,7 +24,7 @@ test.describe('Prescriptions @prescriptions @US-RX-001 @FR-RX-001', () => {
     await rx.ExpectNoWarning();
   });
 
-  test('saving as a draft keeps the prescription editable and unissued @regression', async ({ clinicApi, page, signInAs }) => {
+  test('TC-RX-001 saving as a draft keeps the prescription editable and unissued @regression', async ({ clinicApi, page, signInAs }) => {
     const { visitId } = await clinicApi.OpenVisit(1);
     await signInAs('doctor');
     const rx = new PrescriptionPage(page);
@@ -103,7 +103,7 @@ test.describe('Prescriptions @prescriptions @US-RX-001 @FR-RX-001', () => {
     await rx.ExpectPrintLinkVisible(false);
   });
 
-  test('an issued prescription can be cancelled with a reason and stays in the record @regression', async ({
+  test('TC-RX-001 an issued prescription can be cancelled with a reason and stays in the record @regression', async ({
     clinicApi,
     page,
     signInAs,
@@ -169,7 +169,7 @@ test.describe('Lab orders and results @labs @US-RX-004 @FR-RX-004', () => {
     await labs.ExpectResult(lab.name, String(result.value), 'high');
   });
 
-  test('a result needs a value; a corrected result keeps the earlier value in history @regression', async ({
+  test('TC-RX-018 a result needs a value; a corrected result keeps the earlier value in history @regression', async ({
     clinicApi,
     page,
     signInAs,

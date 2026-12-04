@@ -97,4 +97,8 @@ export class SettingsPage extends BasePage {
   async CancelDialog(): Promise<void> {
     await this.dialog.getByRole('button', { name: 'Cancel' }).click();
   }
+
+  async ReadNumberSetting(label: string): Promise<string> {
+    return this.Field(label).inputValue();
+  }
 }

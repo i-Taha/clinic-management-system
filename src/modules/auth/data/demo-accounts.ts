@@ -101,4 +101,16 @@ export const DEMO_USERS: readonly DemoUser[] = [
     licenseNumber: null,
     calendarColor: null,
   },
+  // DEMO PRESENTER (role showcase = every permission). Can sign in only while DEMO_SHOWCASE_ENABLED=true.
+  // It carries a placeholder doctor profile so clinical flows (visits, notes, prescriptions) can be demonstrated.
+  {
+    username: 'demo',
+    displayName: 'Demo Presenter',
+    roleId: 'showcase',
+    password: 'Showcase@2026',
+    isDoctor: true,
+    specialty: 'General Practice',
+    licenseNumber: 'DEMO-LIC-0099',
+    calendarColor: '#7a3fbf',
+  },
 ];

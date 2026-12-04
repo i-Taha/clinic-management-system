@@ -1,4 +1,5 @@
 import type { Db } from '../../../shared/db';
+import { SHOWCASE_ROLE_ID } from '../data/permission-matrix';
 import type { StaffProfileRecord } from '../types/auth-types';
 
 export interface StaffProfileInput {
@@ -14,7 +15,11 @@ const STAFF_SELECT = `
   FROM staff_profiles sp JOIN users u ON u.id = sp.user_id`;
 
 export class StaffProfileRepository {
-  constructor(private readonly db: Db) {}
+  /** While `showcaseEnabled` is false the demo presenter is not offered as a doctor. */
+  constructor(
+    private readonly db: Db,
+    private readonly showcaseEnabled = false,
+  ) {}
 
   Insert(id: string, userId: string, input: StaffProfileInput, now: string): void {
     this.db
@@ -54,8 +59,9 @@ export class StaffProfileRepository {
 
   /** Active doctors only, ordered by name (scheduling dropdowns). */
   ListDoctors(): StaffProfileRecord[] {
+    const hideShowcase = this.showcaseEnabled ? '' : ` AND u.role_id <> '${SHOWCASE_ROLE_ID}'`;
     return this.db
-      .prepare(`${STAFF_SELECT} WHERE sp.is_doctor = 1 AND u.is_active = 1 ORDER BY u.display_name`)
+      .prepare(`${STAFF_SELECT} WHERE sp.is_doctor = 1 AND u.is_active = 1${hideShowcase} ORDER BY u.display_name`)
       .all() as StaffProfileRecord[];
   }
 }

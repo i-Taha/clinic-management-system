@@ -49,10 +49,10 @@ export function BuildAuthDeps(ctx: ModuleContext): AuthDeps {
 /** Wires repositories and services once per module instance (composition inside the module, no globals). */
 export function BuildAuthServices(ctx: ModuleContext): AuthServices {
   const deps = BuildAuthDeps(ctx);
-  const userRepository = new UserRepository(ctx.db);
+  const userRepository = new UserRepository(ctx.db, ctx.config.demoShowcaseEnabled);
   const sessionRepository = new SessionRepository(ctx.db);
-  const roles = new RoleRepository(ctx.db);
-  const staff = new StaffProfileRepository(ctx.db);
+  const roles = new RoleRepository(ctx.db, ctx.config.demoShowcaseEnabled);
+  const staff = new StaffProfileRepository(ctx.db, ctx.config.demoShowcaseEnabled);
   const history = new PasswordHistoryRepository(ctx.db);
   const permissions = new PermissionService(roles, ctx.clock);
   const breakGlass = new BreakGlassService(deps, new BreakGlassRepository(ctx.db));

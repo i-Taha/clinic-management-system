@@ -56,7 +56,7 @@ test.describe('Invoices @billing @US-BIL-002 @FR-BIL-002', () => {
     await billing.ExpectDuplicateInvoiceError(/already|exists/i);
   });
 
-  test('a draft invoice can be voided with a reason @regression', async ({ clinicApi, page, signInAs }) => {
+  test('TC-BIL-027 a draft invoice can be voided with a reason @regression', async ({ clinicApi, page, signInAs }) => {
     const invoice = await clinicApi.DraftInvoice(2);
     await signInAs('billingClerk');
     const billing = new BillingPage(page);
@@ -117,7 +117,7 @@ test.describe('Payments @billing @US-BIL-003 @FR-BIL-003', () => {
     await editor.ExpectPayment('$65.00', true);
   });
 
-  test('a declined simulated card leaves the invoice unpaid @regression @negative', async ({ clinicApi, page, signInAs }) => {
+  test('TC-BIL-029 a declined simulated card leaves the invoice unpaid @regression @negative', async ({ clinicApi, page, signInAs }) => {
     const invoice = await clinicApi.IssuedInvoice(2);
     await signInAs('billingClerk');
     const billing = new BillingPage(page);
@@ -180,7 +180,7 @@ test.describe('Refunds with four-eyes approval @billing @US-BIL-004 @FR-BIL-004'
     await expect(billing.refunds.RowContaining(invoice.invoiceNumber).first()).toContainText('approved');
   });
 
-  test('the admin can reject a refund request @regression', async ({ clinicApi, page, signInAs }) => {
+  test('TC-BIL-021 the admin can reject a refund request @regression', async ({ clinicApi, page, signInAs }) => {
     const { invoice, paymentId } = await clinicApi.PaidInvoice(6500);
     await clinicApi.RequestRefund(paymentId, 1500, flow.refund.reason);
     await signInAs('admin');

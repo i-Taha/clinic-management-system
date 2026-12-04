@@ -61,7 +61,7 @@ describe('RBAC (G-13, G-32)', () => {
     expect((await Send(route)).status).toBe(401);
   });
 
-  it.each(LABELLED)('%s: 403 for every role lacking the permission, and the denial is audited', async (_label, route) => {
+  it.each(LABELLED)('%s: 403 for every role lacking the permission, and the denial is audited (TC-AUT-031)', async (_label, route) => {
     for (const role of Object.keys(ROLE_PERMISSIONS)) {
       if (ROLE_PERMISSIONS[role]?.includes(route.permission)) continue;
       harness.audit.length = 0;
@@ -70,13 +70,13 @@ describe('RBAC (G-13, G-32)', () => {
     }
   });
 
-  it('receptionist, billing clerk and pharmacist cannot read visit history (TC-VIS-018, AC-VIS-006-2)', async () => {
+  it('receptionist, billing clerk and pharmacist cannot read visit history (TC-VIS-018, AC-VIS-006-2) (TC-VIS-023)', async () => {
     for (const role of ['receptionist', 'billing', 'pharmacist']) {
       expect((await Send({ method: 'get', path: '/patients/patient-1/visits', permission: 'visits.read' }, role)).status).toBe(403);
     }
   });
 
-  it('a role holding the permission is not blocked by RBAC', async () => {
+  it('a role holding the permission is not blocked by RBAC (TC-AUT-030)', async () => {
     for (const route of ROUTES) {
       const holder = Object.keys(ROLE_PERMISSIONS).find((role) => ROLE_PERMISSIONS[role]?.includes(route.permission)) as string;
       expect((await Send(route, holder)).status, route.path).not.toBe(403);

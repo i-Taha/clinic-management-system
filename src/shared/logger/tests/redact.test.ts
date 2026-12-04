@@ -20,7 +20,7 @@ describe('log redaction (G-06)', () => {
     expect((result.first_name_enc as string) === REDACTED).toBe(true);
   });
 
-  it('does not leak canaries through the logger output', () => {
+  it('does not leak canaries through the logger output (TC-SEC-008)', () => {
     const lines: string[] = [];
     CaptureLogs(lines);
     ConfigureLogging({ level: 'debug', toConsole: false });

@@ -4,7 +4,7 @@ import manifestJson from '../module.manifest.json';
 import { CreateHarness } from './helpers/audit-test-kit';
 
 describe('AUD public interface (index.ts)', () => {
-  it('exports manifest, CreateModule and the reusable verify helpers only', () => {
+  it('exports manifest, CreateModule and the reusable verify helpers only (TC-ISO-004)', () => {
     expect(Object.keys(publicApi).sort()).toEqual(['CreateModule', 'HeadHash', 'VerifyChain', 'manifest']);
   });
 

@@ -98,7 +98,7 @@ export const visSeedStep: SeedStep = {
   Run(ctx) {
     SeedIcd10(ctx);
     const doctors = ctx.db
-      .prepare('SELECT id AS staffId, user_id AS userId FROM staff_profiles WHERE is_doctor = 1 ORDER BY id')
+      .prepare("SELECT sp.id AS staffId, sp.user_id AS userId FROM staff_profiles sp JOIN users u ON u.id = sp.user_id WHERE sp.is_doctor = 1 AND u.role_id <> 'showcase' ORDER BY sp.id")
       .all() as Doctor[];
     const patients = ctx.db.prepare('SELECT id FROM patients ORDER BY id LIMIT ?').all(VIS_SEED_COUNT) as Array<{ id: string }>;
     if (doctors.length === 0 || patients.length === 0) {

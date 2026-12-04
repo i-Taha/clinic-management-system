@@ -67,6 +67,7 @@ export function LoadConfig(options: LoadConfigOptions): AppConfig {
     passwordMinLength: ToInt(merged.PASSWORD_MIN_LENGTH, 12),
     pbkdf2Iterations: ToInt(merged.PBKDF2_ITERATIONS, defaultIterations),
     forcePasswordChangeOnFirstLogin: ToBool(merged.FORCE_PASSWORD_CHANGE_ON_FIRST_LOGIN, false),
+    demoShowcaseEnabled: ToBool(merged.DEMO_SHOWCASE_ENABLED, false),
     openBrowser: ToBool(merged.OPEN_BROWSER, nodeEnv !== 'test'),
     rateLimitEnabled: ToBool(merged.RATE_LIMIT_ENABLED, nodeEnv !== 'test'),
     maxConcurrentRequests: ToInt(merged.MAX_CONCURRENT_REQUESTS, 64),

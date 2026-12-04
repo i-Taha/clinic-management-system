@@ -29,6 +29,8 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-VIS-008 | US-VIS-003 / FR-VIS-003 | Doctor saves draft clinical notes | Pos | P1 | visits.notes.valid | Write notes; save | Draft stored; shows Draft status | UI | Passed (E2E-1 UI, 2026-11-15) |
 | TC-VIS-009 | US-VIS-003 / FR-VIS-003 | Pharmacist cannot read or write notes | Neg | P1 | users.pharmacist | Call notes endpoints | 403 | API | Not run |
 | TC-VIS-010 | US-VIS-003 / FR-VIS-003 | Maximum note length enforced | Bnd | P2 | boundaries.noteLength | Submit max and max+1 | max+1 rejected | API | Not run |
+| TC-VIS-019 | US-VIS-003 / FR-VIS-003 | Nurse cannot write clinical notes (403) while vitals entry works | Sec | P1 | users.nurse ; visits.vitals.valid ; visits.notes.valid | As Nurse call the note-save endpoint; then save vitals | Note save returns 403; vitals saved | API | Not run |
+| TC-VIS-020 | US-VIS-003 / FR-VIS-003 | Signing with an empty chief complaint reports the missing field | Neg | P1 | visits.notes.valid with chief complaint empty ; visitFlow.incompleteNoteMessage | Save a draft without chief complaint; Doctor attempts to sign | Sign action reports the missing chief complaint; note not signed | UI+API | Not run |
 
 ### US-VIS-004 - Sign and lock note
 
@@ -37,6 +39,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-VIS-011 | US-VIS-004 / FR-VIS-004 | Doctor signs and locks a note | Pos | P1 | visits.notes.valid | Sign note | Status Signed with time and author; fields read-only | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-VIS-012 | US-VIS-004 / FR-VIS-004 | Edit after sign blocked in UI and API (G-08) | Neg | P1 | visits.notes.valid | Try edit via UI and PUT | Blocked; 409 or 403; text unchanged | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-VIS-013 | US-VIS-004 / FR-VIS-004 | Nurse cannot sign | Neg | P1 | users.nurse | Call sign endpoint | 403 | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-VIS-021 | US-VIS-004 / FR-VIS-004 | A different Doctor cannot sign the note | Neg | P1 | users.doctor ; second doctor account (key to be added: users has one doctor) | Doctor A drafts a note; Doctor B tries to sign | Rejected; the note stays unsigned | API | Not run |
 
 ### US-VIS-005 - Addendum to signed note
 
@@ -45,6 +48,7 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 | TC-VIS-014 | US-VIS-005 / FR-VIS-005 | Addendum appended with author and time | Pos | P1 | visits.notes.addendum | Add addendum to signed note | Addendum listed after original; original unchanged | UI+API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-VIS-015 | US-VIS-005 / FR-VIS-005 | Addendum on unsigned note rejected | Neg | P1 | - | Add addendum to draft | messages.notes.notSigned | API | Passed (E2E-1 UI, 2026-11-15) |
 | TC-VIS-016 | US-VIS-005 / FR-VIS-005 | Addendum cannot be edited or deleted | Neg | P2 | - | Attempt change | Blocked | API | Not run |
+| TC-VIS-022 | US-VIS-005 / FR-VIS-005 | Empty addendum rejected | Neg | P2 | visits.notes.addendum with empty text | Add an empty addendum to a signed note | Rejected; no addendum stored | UI+API | Not run |
 
 ### US-VIS-006 - Patient visit history view
 
@@ -52,3 +56,4 @@ Rules: all data comes from `testing/automation/testdata/data.json` (keys shown);
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-VIS-017 | US-VIS-006 / FR-VIS-006 | Doctor sees chronological visit history | Pos | P2 | patients.valid[0] | Open history | Visits newest first; access audited | UI | Not run |
 | TC-VIS-018 | US-VIS-006 / FR-VIS-006 | Receptionist denied clinical history | Neg | P1 | users.receptionist | Call history endpoint | 403 | API | Passed (E2E-1 UI, 2026-11-15) |
+| TC-VIS-023 | US-VIS-006 / FR-VIS-006 | Billing Clerk requesting visit history gets 403 | Sec | P2 | users.billingClerk | Call the visit-history endpoint | 403 | API | Not run |

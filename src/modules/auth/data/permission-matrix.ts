@@ -6,7 +6,7 @@ export const ROLE_IDS = ['admin', 'doctor', 'nurse', 'receptionist', 'billing_cl
 export type RoleId = (typeof ROLE_IDS)[number];
 
 export interface RoleDefinition {
-  id: RoleId;
+  id: string;
   name: string;
   description: string;
 }
@@ -19,6 +19,23 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
   { id: 'billing_clerk', name: 'BillingClerk', description: 'Invoices, payments, refund requests' },
   { id: 'pharmacist', name: 'Pharmacist', description: 'Inventory and dispensing' },
 ];
+
+/**
+ * DEMO-ONLY EXCEPTION to least privilege (security-design 4.5, CHG-014): the `showcase` role holds EVERY permission.
+ * It is kept outside ROLE_IDS / ROLE_DEFINITIONS (the six real roles) and only works while DEMO_SHOWCASE_ENABLED=true.
+ */
+export const SHOWCASE_ROLE_ID = 'showcase';
+export const SHOWCASE_ROLE: RoleDefinition = {
+  id: SHOWCASE_ROLE_ID,
+  name: 'Showcase',
+  description: 'Demo presenter: every permission, for demonstrations only',
+};
+export const SHOWCASE_BANNER = 'Showcase account: has every permission, for demonstration only';
+
+/** True for the demo-only role. */
+export function IsShowcaseRole(roleId: string): boolean {
+  return roleId === SHOWCASE_ROLE_ID;
+}
 
 export interface PermissionDefinition {
   id: string;

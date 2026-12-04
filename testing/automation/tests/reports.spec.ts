@@ -20,7 +20,7 @@ test.describe('Reports per role @reports @US-RPT-002 @FR-RPT-002', () => {
     });
   }
 
-  test('the admin runs the revenue report and an invalid date range is refused @smoke @regression', async ({ page, signInAs }) => {
+  test('TC-RPT-013 the admin runs the revenue report and an invalid date range is refused @smoke @regression', async ({ page, signInAs }) => {
     await signInAs('admin');
     const reports = new ReportsPage(page);
     await reports.OpenByName(flow.exportReportName);

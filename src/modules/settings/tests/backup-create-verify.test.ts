@@ -100,7 +100,7 @@ describe('US-SET-003 encrypted backup (AC-SET-003-1)', () => {
 });
 
 describe('US-SET-003 security: no plaintext in the backup (AC-SET-003-3)', () => {
-  it('a synthetic patient name and the SQLite header are not readable in the backup file', async () => {
+  it('a synthetic patient name and the SQLite header are not readable in the backup file (TC-SET-008)', async () => {
     const created = await CreateBackupViaApi(harness);
     const path = BackupPath(harness, created.fileName);
     const bytes = readFileSync(path);
@@ -120,7 +120,7 @@ describe('US-SET-003 security: no plaintext in the backup (AC-SET-003-3)', () =>
 });
 
 describe('US-SET-003 unavailable folder (AC-SET-003-2)', () => {
-  it('returns a clear error, leaves no file and records a failed registry row and a failure audit', async () => {
+  it('returns a clear error, leaves no file and records a failed registry row and a failure audit (TC-SET-007)', async () => {
     const blocker = join(harness.dir, 'blocker');
     writeFileSync(blocker, 'i am a file, not a folder');
     await harness

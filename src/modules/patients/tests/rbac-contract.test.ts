@@ -81,7 +81,7 @@ describe('RBAC (G-13)', () => {
     },
   );
 
-  it('TC-PAT-012/023: pharmacist cannot edit; only admin may deactivate; billing cannot read clinical data (TC-PAT-027)', async () => {
+  it('TC-PAT-012/023: pharmacist cannot edit; only admin may deactivate; billing cannot read clinical data (TC-PAT-027) (TC-PAT-035)', async () => {
     const { id } = await Register(kit);
     expect((await As(kit, 'pharmacist').patch(`/patients/${id}`).send({ city: 'X' })).status).toBe(403);
     expect(

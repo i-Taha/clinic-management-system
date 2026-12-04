@@ -58,3 +58,14 @@ A failing test caused by the application is logged in `bugs/bug-log.md` and mark
 bug id in the title/reason, so the suite stays green and the defect stays visible (never deleted or silenced).
 
 Detailed rules: `testing/ui-test-strategy.md`. Test cases: `testing/test-cases/`.
+
+
+## E2E-2 additions
+* `tests/security.spec.ts` (TC-SEC-001..012 via `src/api/raw-http.ts`, which exposes raw headers/cookies for security checks), `tests/ux-accessibility.spec.ts`
+  (keyboard, live-region errors, contrast, reduced motion, 200% zoom, responsive shell, transition durations), `tests/module-gaps.spec.ts`,
+  `tests/data-driven/data-provider.spec.ts` (DataProvider, hard-coded data scan, base URL scan), and `TC-ISO-001` in the disruptive `settings-modules.spec.ts`.
+* Vitest: `src/app/tests/tooling-checks.test.ts` (lint naming rules, dependency rules on fixtures, CI/pre-commit/script wiring); other cases were
+  tagged by adding the TC id to the title of the Vitest test that really covers them.
+* Coverage map: `node testing/automation/tools/build-coverage-map.mjs` writes `testing/automation-coverage-map.md` (every TC to its automation, counts,
+  before/after). Cases that cannot be automated safely are listed with a reason in `tools/non-automated.json`.
+* Run only the disruptive project: `npx playwright test --config testing/automation/playwright.config.ts --project=disruptive --no-deps`.

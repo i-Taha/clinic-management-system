@@ -1,0 +1,15 @@
+﻿
+ RUN  v5.1.0 C:/dev_projects/Applied Software Testing/clinic-management-system
+
+{"ts":"2026-12-04T12:59:47.441Z","level":"error","module":"audit-test","message":"audit chain integrity check failed","firstBadSeq":3}
+{"ts":"2026-12-04T12:59:55.194Z","level":"error","module":"http","message":"unhandled error","requestId":"unknown","route":"POST /api/v1/visits","error":"Error: audit unavailable"}
+{"ts":"2026-12-04T13:00:10.549Z","level":"error","module":"http","message":"unhandled error","requestId":"unknown","route":"GET /api/v1/reports/patients/export","error":"Error: audit unavailable"}
+
+ Test Files  102 passed (102)
+      Tests  1242 passed | 1 expected fail (1243)
+   Start at  17:59:17
+   Duration  67.50s (tests 59%, import 38%, transform 2%, worker 1%)
+
+    Isolate  102 workers spawned · ~838ms startup each (spawn + environment, per file)
+             at least ~11.37s faster with isolate: false — reuses workers across files instead of one per file
+

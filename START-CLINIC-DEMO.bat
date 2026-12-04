@@ -47,9 +47,17 @@ if not exist "data\db\clinic.db" (
   if errorlevel 1 goto :fail
 )
 
+rem ---- 1b. add the showcase demo account once (idempotent seed) ----
+if not exist "data\showcase-seeded.flag" (
+  echo  [setup] Adding the showcase demo account...
+  call npm run seed
+  if errorlevel 1 goto :fail
+  echo done> "data\showcase-seeded.flag"
+)
+
 rem ---- 2. already running? reuse it ----
 set "URL="
-for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "try{$r=Get-Content 'data\runtime.json' -Raw|ConvertFrom-Json; Get-Process -Id $r.pid -ErrorAction Stop|Out-Null; Invoke-RestMethod ($r.url+'/api/health') -TimeoutSec 3|Out-Null; $r.url}catch{}"`) do set "URL=%%U"
+for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "try{$r=Get-Content 'data\runtime.json' -Raw -ErrorAction Stop|ConvertFrom-Json; Get-Process -Id $r.pid -ErrorAction Stop|Out-Null; Invoke-RestMethod ($r.url+'/api/health') -TimeoutSec 3|Out-Null; $r.url}catch{}"`) do set "URL=%%U"
 if defined URL (
   echo  [ok] The clinic is already running at %URL%
   set "ALREADY=1"
@@ -59,10 +67,11 @@ if defined URL (
 rem ---- 3. start the clinic (hidden in a minimised window) ----
 echo  [start] Starting the clinic application...
 if exist "data\runtime.json" del "data\runtime.json" >nul 2>nul
+set "DEMO_SHOWCASE_ENABLED=true"
 start "Clinic Management System server - leave open" /min node dist\server\launcher.cjs --no-open
 
 echo  [start] Waiting until it is ready ^(up to 60 seconds^)...
-for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "$u=$null; for($i=0;$i -lt 60 -and -not $u;$i++){ Start-Sleep 1; try{ $r=Get-Content 'data\runtime.json' -Raw|ConvertFrom-Json; Invoke-RestMethod ($r.url+'/api/health') -TimeoutSec 2|Out-Null; $u=$r.url }catch{} }; $u"`) do set "URL=%%U"
+for /f "usebackq delims=" %%U in (`powershell -NoProfile -Command "$u=$null; for($i=0;$i -lt 60 -and -not $u;$i++){ Start-Sleep 1; try{ $r=Get-Content 'data\runtime.json' -Raw -ErrorAction Stop|ConvertFrom-Json; Invoke-RestMethod ($r.url+'/api/health') -TimeoutSec 2|Out-Null; $u=$r.url }catch{} }; $u"`) do set "URL=%%U"
 if not defined URL (
   echo  [ERROR] The clinic did not start in 60 seconds. Look in the folder data\logs for details.
   goto :fail
@@ -94,7 +103,7 @@ pause >nul
 
 rem ---- 4. stop the clinic ----
 echo  Stopping the clinic...
-powershell -NoProfile -Command "try{ $r=Get-Content 'data\runtime.json' -Raw|ConvertFrom-Json; Stop-Process -Id $r.pid -Force -ErrorAction Stop }catch{}"
+powershell -NoProfile -Command "try{ $r=Get-Content 'data\runtime.json' -Raw -ErrorAction Stop|ConvertFrom-Json; Stop-Process -Id $r.pid -Force -ErrorAction Stop }catch{}"
 if exist "data\runtime.json" del "data\runtime.json" >nul 2>nul
 echo  Stopped. You can close this window.
 timeout /t 3 >nul

@@ -71,6 +71,18 @@ Doctor/Nurse may open a patient chart they would otherwise not be allowed to (e.
 ### 4.3 PHI masking (US-PAT-008, G-03)
 Without `patients.read_full`: phone → last 4 digits, email → `a***@d***.com`, address/DOB/emergency contact omitted (age band only), notes omitted. Applied in the DTO mapper so no endpoint can forget it.
 
+### 4.5 Demo showcase role (exception)
+**What:** a seventh role `showcase` (name "Showcase", description "Demo presenter: every permission, for demonstrations only") that holds **every** permission of the matrix, with the seeded user `demo` ("Demo Presenter"). It is an explicit, labelled exception to least privilege (G-13) requested by the owner so one presenter can show every module and function to clients and investors without switching accounts. It is tracked as CHG-014 (pending owner approval) and KI-23.
+
+**Safeguards**
+- Off by default: environment flag `DEMO_SHOWCASE_ENABLED` (default `false`). While false: sign-in as a showcase user returns the same generic 401 "Invalid username or password." as any bad login and is audited (`auth.login.failed`, summary "showcase role disabled", no password stored); an already open showcase session stops resolving; the role is hidden from `GET /roles` and the user admin screens; it cannot be assigned (create or update returns "Unknown role"); showcase users are left out of user lists and doctor lists; the F-16 default-password notice ignores the account.
+- The role lives outside the six real roles; the matrix of the six roles is unchanged. Every permission added to the matrix is granted to `showcase` automatically (seed mapping), so the role can never lag behind.
+- The `/auth/me` and login responses carry the banner "Showcase account: has every permission, for demonstration only", shown by the existing banner mechanism on every screen.
+- Everything the showcase user does is audited exactly as for other users (user id, username, role id `showcase`); no PHI in logs or audit summaries.
+- Separation-of-duty rules are enforced in the services, not by role, and still apply: a refund must be approved by a user other than the requester; a signed note is immutable (addenda only); only the author of a note signs it; Admin has no clinical content in the six real roles. To demonstrate them use two users (for example `demo` plus `billing1` or `admin` for refunds, `demo` plus `doctor1` for signing).
+- The role is for local demonstrations with synthetic data only. Never enable the flag where real patient data exists. A production or real-clinic deployment keeps the flag false and should deactivate the `demo` user.
+- The password policy was not weakened: `Showcase@2026` is 13 characters, is not on the blocklist and does not contain the username.
+
 ## 5. Session management (ADR-007)
 256-bit random token in cookie `cms_session` (`HttpOnly; SameSite=Strict; Path=/`; `Secure` added automatically when HTTPS is enabled); DB stores only `SHA-256(token)`. Idle timeout 15 min (`security.sessionTimeoutMinutes`), absolute max 8 h; sliding refresh at most once per minute; UI warns 60 s before expiry. Logout, password change, deactivation, admin revoke ⇒ revoke. Reaper job removes expired rows. New session id on login (fixation). Concurrent sessions allowed (max 3/user, configurable). Session cookie is not readable by scripts.
 

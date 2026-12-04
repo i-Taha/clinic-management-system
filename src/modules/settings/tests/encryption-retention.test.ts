@@ -158,7 +158,7 @@ describe('US-SET-006 retention review (AC-SET-006-3)', () => {
     expect(res.body.data.truncated).toBe(true);
   });
 
-  it('no automatic purge exists: nothing in the module deletes patient rows (AC-SET-006-3)', async () => {
+  it('no automatic purge exists: nothing in the module deletes patient rows (AC-SET-006-3) (TC-SET-019)', async () => {
     InsertEncryptedPatient(harness, 'ancient', 'Anyname');
     await harness.Agent().get('/retention/review');
     await harness.Agent().put('/settings').send({ 'retention.yearsAfterLastEncounter': 6 });

@@ -113,7 +113,7 @@ test.describe('Diagnosis, notes and completion @visits @US-VIS-002 @US-VIS-003 @
     await workspace.ExpectDiagnosis((icd[0] as { code: string }).code);
   });
 
-  test('a visit cannot be completed without a diagnosis @regression @negative', async ({ clinicApi, page, signInAs }) => {
+  test('TC-VIS-005 a visit cannot be completed without a diagnosis @regression @negative', async ({ clinicApi, page, signInAs }) => {
     const patient = await clinicApi.CreatePatient(1);
     const visitId = await clinicApi.StartVisit(patient.id);
     await signInAs('doctor');
@@ -160,7 +160,7 @@ test.describe('Diagnosis, notes and completion @visits @US-VIS-002 @US-VIS-003 @
     expect(result.errorCode).toBe('NOTE_LOCKED');
   });
 
-  test('signing is blocked while the chief complaint is missing @regression @negative', async ({ clinicApi, page, signInAs }) => {
+  test('TC-VIS-020 signing is blocked while the chief complaint is missing @regression @negative', async ({ clinicApi, page, signInAs }) => {
     const patient = await clinicApi.CreatePatient(2);
     const visitId = await clinicApi.StartVisit(patient.id);
     const note = data.Get<{ assessment: string }>('visits.notes.valid');
@@ -175,7 +175,7 @@ test.describe('Diagnosis, notes and completion @visits @US-VIS-002 @US-VIS-003 @
     await workspace.ExpectNoteStatus('Draft');
   });
 
-  test('BUG-006 the sign-note error names the missing chief complaint (actionable message) @regression @negative', async ({
+  test('TC-VIS-020 BUG-006 the sign-note error names the missing chief complaint (actionable message) @regression @negative', async ({
     clinicApi,
     page,
     signInAs,
@@ -192,7 +192,7 @@ test.describe('Diagnosis, notes and completion @visits @US-VIS-002 @US-VIS-003 @
     await workspace.ExpectCompleteError(data.Get<string>('visitFlow.incompleteNoteDetail'));
   });
 
-  test('completing a visit locks vitals, exam and diagnoses @smoke @regression', async ({ clinicApi, page, signInAs }) => {
+  test('TC-VIS-012 completing a visit locks vitals, exam and diagnoses @smoke @regression', async ({ clinicApi, page, signInAs }) => {
     const { visitId } = await clinicApi.OpenVisit(3);
     await signInAs('doctor');
     const workspace = new VisitWorkspacePage(page);
