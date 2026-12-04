@@ -1,7 +1,7 @@
 # Clinic Management System (CMS)
 
 Lightweight, modular, locally-run clinic management application built with Spec-Driven Development (SDD) and Agile Scrum.
-**Status:** planning package drafted; implementation in progress (see `planning/project-state.md`).
+**Status:** built, tested and deployable locally (educational project); formal acceptance gates pending. See `deliverables/README.md` and `planning/project-state.md`.
 
 > Synthetic data only. Demo credentials are LOCAL DEMO ONLY (`docs/credentials.md`). Software alone does not make a clinic HIPAA compliant (see `specs/constitution.md`, Article 16).
 
@@ -30,3 +30,7 @@ Modules: Authentication & Users, Patients, Appointments, Clinical Visits, Prescr
 
 ## Conventions
 camelCase variables · PascalCase functions · kebab-case files · one responsibility per file · money in integer cents · all UI test data from `testing/automation/testdata/data.json`.
+
+## One-click demo and project deliverables
+- **Start the application:** double-click `START-CLINIC-DEMO.bat`. It sets up on first use, starts the clinic, opens it in your browser and opens `CLINIC-LOGIN-CREDENTIALS.txt` (all usernames and passwords). Press any key in its window to stop.
+- **Deliverables:** the ten project deliverables (specifications, AI test design, traceability, automation framework, AI agents, orchestration, test execution, defect management, quality dashboard, final demonstration) are in `deliverables/`; start with `deliverables/README.md`.

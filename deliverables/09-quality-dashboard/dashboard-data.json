@@ -1,0 +1,438 @@
+{
+  "generatedOn": "2026-12-04",
+  "generatedNote": "Generated from recorded files on 2026-12-04. No test was run to produce this dashboard.",
+  "coverage": {
+    "requirementsFR": {
+      "value": 65,
+      "source": "CLINIC\\specs\ba\requirements.md (65 distinct FR ids, counted by script)",
+      "note": "the old traceability matrix covers 58 FR ids for the 58 functional stories; technical stories TS-001..007 carry the other 7"
+    },
+    "stories": {
+      "value": 65,
+      "functional": 58,
+      "technical": 7,
+      "withAtLeastOneTestCase": 65,
+      "source": "CLINIC\\testing\\traceability-matrix.md (parsed by script)"
+    },
+    "acceptanceCriteria": {
+      "value": 210,
+      "source": "CLINIC\\specs\ba\u0007cceptance-criteria.md (210 distinct AC ids, counted by script)",
+      "matrixRangesCount": 133,
+      "note": "the old traceability matrix lists 133 criteria for the 58 functional stories (from AC ranges that are stale); the specification file lists 210 including the technical stories"
+    },
+    "testCases": {
+      "value": 249,
+      "storyLinked": 214,
+      "crossCutting": 35,
+      "source": "CLINIC\\testing\\test-cases\\*.md (parsed by script)"
+    },
+    "testCasesAutomationTarget": {
+      "value": 247,
+      "manualOnly": 1,
+      "manualPlusScript": 1,
+      "source": "CLINIC\\testing\\test-cases\\*.md (parsed by script)",
+      "note": "column Automation of the case files; 247 have an automated target"
+    },
+    "testCasesLastResult": {
+      "passed": 114,
+      "passedInPart": 1,
+      "skipped": 1,
+      "defect": 1,
+      "notRun": 132,
+      "source": "CLINIC\\testing\\test-cases\\*.md (parsed by script)",
+      "note": "last-result cells written before FIX-1, partly stale"
+    },
+    "storiesByTraceStatus": {
+      "Planned": 14,
+      "Failed": 4,
+      "In progress": 37,
+      "Passed": 10,
+      "source": "CLINIC\\testing\\traceability-matrix.md (parsed by script)",
+      "note": "pre-FIX-1 statuses, partly stale (4 Failed refer to fixed bugs)"
+    },
+    "automatedTests": {
+      "vitest": 1209,
+      "playwrightE2E": 211,
+      "source": "see suites"
+    }
+  },
+  "suites": [
+    {
+      "id": "vitest",
+      "name": "Unit and API (Vitest)",
+      "total": 1209,
+      "passed": 1209,
+      "failed": 0,
+      "skipped": 0,
+      "files": 98,
+      "date": "2026-11-15",
+      "duration": "not measured",
+      "source": "CLINIC\\planning\\module-reports\\FIX-2.md",
+      "history": [
+        {
+          "run": "INTEGRATION-1",
+          "files": 94,
+          "tests": 1184
+        },
+        {
+          "run": "FIX-1",
+          "files": 97,
+          "tests": 1198
+        },
+        {
+          "run": "FIX-2",
+          "files": 98,
+          "tests": 1209
+        }
+      ]
+    },
+    {
+      "id": "e2e",
+      "name": "E2E UI (Playwright TypeScript, POM)",
+      "total": 211,
+      "passed": 210,
+      "failed": 0,
+      "skipped": 1,
+      "date": "2026-11-15",
+      "duration": "5.9 min (FIX-2 run)",
+      "source": "CLINIC\\planning\\module-reports\\FIX-2.md; CLINIC\\planning\\module-reports\\FIX-1.md",
+      "history": [
+        {
+          "run": "E2E-1 final run A",
+          "passed": 199,
+          "skipped": 12
+        },
+        {
+          "run": "FIX-1",
+          "passed": 210,
+          "skipped": 1
+        },
+        {
+          "run": "FIX-2",
+          "passed": 210,
+          "skipped": 1
+        }
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "module": "AUT",
+      "stories": 6,
+      "acs": 16,
+      "testCases": 28,
+      "catalogueCases": 28,
+      "casesPassedRecorded": 19,
+      "casesPassedInPart": 1,
+      "casesNotRun": 7,
+      "e2ePassed": 64,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 8
+    },
+    {
+      "module": "PAT",
+      "stories": 8,
+      "acs": 19,
+      "testCases": 27,
+      "catalogueCases": 27,
+      "casesPassedRecorded": 16,
+      "casesPassedInPart": 0,
+      "casesNotRun": 11,
+      "e2ePassed": 20,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 9
+    },
+    {
+      "module": "APT",
+      "stories": 6,
+      "acs": 13,
+      "testCases": 22,
+      "catalogueCases": 22,
+      "casesPassedRecorded": 7,
+      "casesPassedInPart": 0,
+      "casesNotRun": 14,
+      "e2ePassed": 12,
+      "e2eSkipped": 1,
+      "e2eFailed": 0,
+      "vitestFiles": 9
+    },
+    {
+      "module": "VIS",
+      "stories": 6,
+      "acs": 14,
+      "testCases": 18,
+      "catalogueCases": 18,
+      "casesPassedRecorded": 11,
+      "casesPassedInPart": 0,
+      "casesNotRun": 7,
+      "e2ePassed": 22,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 10
+    },
+    {
+      "module": "RX",
+      "stories": 5,
+      "acs": 11,
+      "testCases": 15,
+      "catalogueCases": 15,
+      "casesPassedRecorded": 10,
+      "casesPassedInPart": 0,
+      "casesNotRun": 5,
+      "e2ePassed": 10,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 11
+    },
+    {
+      "module": "BIL",
+      "stories": 7,
+      "acs": 15,
+      "testCases": 25,
+      "catalogueCases": 25,
+      "casesPassedRecorded": 16,
+      "casesPassedInPart": 0,
+      "casesNotRun": 9,
+      "e2ePassed": 14,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 11
+    },
+    {
+      "module": "INV",
+      "stories": 5,
+      "acs": 13,
+      "testCases": 18,
+      "catalogueCases": 18,
+      "casesPassedRecorded": 13,
+      "casesPassedInPart": 0,
+      "casesNotRun": 5,
+      "e2ePassed": 12,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 9
+    },
+    {
+      "module": "RPT",
+      "stories": 5,
+      "acs": 9,
+      "testCases": 11,
+      "catalogueCases": 11,
+      "casesPassedRecorded": 5,
+      "casesPassedInPart": 0,
+      "casesNotRun": 6,
+      "e2ePassed": 10,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 4
+    },
+    {
+      "module": "AUD",
+      "stories": 4,
+      "acs": 10,
+      "testCases": 14,
+      "catalogueCases": 14,
+      "casesPassedRecorded": 8,
+      "casesPassedInPart": 0,
+      "casesNotRun": 6,
+      "e2ePassed": 7,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 5
+    },
+    {
+      "module": "SET",
+      "stories": 6,
+      "acs": 13,
+      "testCases": 18,
+      "catalogueCases": 18,
+      "casesPassedRecorded": 7,
+      "casesPassedInPart": 0,
+      "casesNotRun": 11,
+      "e2ePassed": 9,
+      "e2eSkipped": 0,
+      "e2eFailed": 0,
+      "vitestFiles": 7
+    }
+  ],
+  "moduleOther": {
+    "e2e": {
+      "acc": 15,
+      "shellSmokeAndLogin": 15
+    },
+    "vitestFiles": {
+      "app": 6,
+      "shared": 9
+    },
+    "source": "CLINIC\\testing\\test-execution-report.md plus CLINIC\\planning\\module-reports\\FIX-1.md (E2E per module derived); script count of *.test.ts(x) files under CLINIC\\src"
+  },
+  "failuresAndSkipped": {
+    "failedInLastRuns": 0,
+    "skipped": [
+      {
+        "test": "TC-APT-016 (check-in of a scheduled appointment)",
+        "count": 1,
+        "reason": "conditional: needs a free slot later today; runs happened on a Sunday",
+        "source": "CLINIC\\planning\\module-reports\\FIX-1.md"
+      }
+    ],
+    "previouslySkippedNowPassing": {
+      "count": 11,
+      "ids": "BUG-004 x1, BUG-005 x9, BUG-006 x1 (test.fixme removed in FIX-1)",
+      "source": "CLINIC\\planning\\module-reports\\FIX-1.md"
+    }
+  },
+  "defects": {
+    "bugLog": {
+      "total": 6,
+      "bySeverity": {
+        "Low": 4,
+        "Medium": 2
+      },
+      "byStatus": {
+        "Closed": 3,
+        "Fixed, verification pending": 3
+      },
+      "source": "CLINIC\\bugs\\bug-log.md (parsed by script)"
+    },
+    "independentReview": {
+      "total": 19,
+      "bySeverity": {
+        "Medium": 6,
+        "Low": 10,
+        "Info": 3
+      },
+      "byStatus": {
+        "Fixed": 7,
+        "Open": 12
+      },
+      "source": "CLINIC\\planning\\reviews\\independent-review-1.md and FIX-2.md (parsed by script)"
+    },
+    "perfFindings": {
+      "total": 7,
+      "byStatus": {
+        "Fixed": 2,
+        "Partly fixed": 2,
+        "Open": 2,
+        "Accepted": 1
+      },
+      "source": "CLINIC\\bugs\\known-issues-and-risks.md (parsed by script)"
+    },
+    "knownIssues": {
+      "total": 22,
+      "byStatus": {
+        "Open": 16,
+        "Accepted": 5,
+        "Mitigated": 1
+      },
+      "source": "CLINIC\\bugs\\known-issues-and-risks.md (parsed by script)"
+    },
+    "productFindings": {
+      "total": 34,
+      "bySeverity": {
+        "Critical": 0,
+        "High": 0,
+        "Medium": 9,
+        "Low": 15,
+        "Info": 3,
+        "Unrated": 7
+      },
+      "byStatus": {
+        "Closed or fixed": 16,
+        "Partly fixed": 2,
+        "Open": 15,
+        "Accepted": 1
+      },
+      "source": "bug log + review F + PERF + FIX-2 extras (2), derived in defect-analysis.md"
+    },
+    "bySource": [
+      {
+        "source": "Developer checks (Sprint 0)",
+        "count": 3
+      },
+      {
+        "source": "E2E tests (E2E-1)",
+        "count": 3
+      },
+      {
+        "source": "Load tests (PERF)",
+        "count": 7
+      },
+      {
+        "source": "Independent review (F)",
+        "count": 19
+      },
+      {
+        "source": "Remediation (FIX-2)",
+        "count": 2
+      }
+    ]
+  },
+  "performance": {
+    "budgets": [
+      {
+        "id": 1,
+        "budget": "Cold start under 5 s",
+        "result": "5 starts 0.64 to 9.94 s (one outlier); 32 others 0.55 to 4.69 s",
+        "status": "partial"
+      },
+      {
+        "id": 2,
+        "budget": "Idle memory under 250 MB",
+        "result": "87 to 89 MB",
+        "status": "pass"
+      },
+      {
+        "id": 3,
+        "budget": "Memory under load under 500 MB (25 users)",
+        "result": "peaks 366 to 483 MB; 200 users 562 MB",
+        "status": "pass"
+      },
+      {
+        "id": 4,
+        "budget": "Error rate under 1 %",
+        "result": "0 % except PF-07 10.6 %; fails beyond about 85 users",
+        "status": "partial"
+      },
+      {
+        "id": 5,
+        "budget": "p95 under 300 ms typical",
+        "result": "booking, invoice pass; login 464 ms (PBKDF2 by design)",
+        "status": "partial"
+      },
+      {
+        "id": 6,
+        "budget": "p95 under 500 ms search, dashboard, report (25 users)",
+        "result": "reports 305 to 421 ms pass; patient search 891 ms and PF-07 about 8 s fail",
+        "status": "partial"
+      },
+      {
+        "id": 7,
+        "budget": "Mixed day, 25 users (PF-06)",
+        "result": "p95 1,295 ms (JMeter), 2.6 s (NBomber)",
+        "status": "fail"
+      },
+      {
+        "id": 8,
+        "budget": "Soak 30 min",
+        "result": "not run (10-minute soaks only)",
+        "status": "not run"
+      }
+    ],
+    "counts": {
+      "pass": 2,
+      "partial": 4,
+      "fail": 1,
+      "notRun": 1
+    },
+    "note": "Load budgets were not re-measured after the FIX-1 performance fixes (single-user timings only). Dataset: 10,030 patients, about 20 % of the target volume.",
+    "source": "CLINIC\\planning\\module-reports\\PERF-1.md"
+  },
+  "inconsistencies": [
+    "test-execution-report.md (TER-001), traceability-matrix.md and test-case cells still show 199 passed / 12 skipped and BUG-004..006 open; FIX-1 and FIX-2 record 210 passed / 1 skipped and the bugs fixed.",
+    "BUG-004..006 are Fixed but not yet Verified in the lifecycle.",
+    "KI-18 says 10 lint warnings; the current baseline is 83."
+  ]
+}

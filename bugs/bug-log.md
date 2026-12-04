@@ -45,7 +45,7 @@ Copy this block for each defect.
 | BUG-006 | Signing a note without a chief complaint shows only "The visit is incomplete"; the actionable field message is dropped | VIS UI / US-VIS-004 | Low | P3 | Fixed (2026-11-15) | Developer | S6 | uncommitted |
 
 ## Entries
-(none yet)
+See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-004 to BUG-006 were fixed on 2026-11-15 and their tests now pass in the full end-to-end run (210 passed, 1 skipped, FIX-2); a separate human verification step has not been recorded.
 
 ## Sprint 0 defect details
 

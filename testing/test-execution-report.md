@@ -114,3 +114,19 @@ BUG-004 (Low), BUG-005 (Medium), BUG-006 (Low): all New; see `bugs/bug-log.md`. 
 
 ### 5. Security, accessibility and performance results
 Accessibility: see summary. Security: only RBAC/401/403 UI+API checks from this suite; no security-scan results here. Performance: not measured here (see testing/performance).
+
+
+---
+
+## TER-002: current results (added 2026-12-04, from FIX-1 and FIX-2)
+TER-001 above is the first full run (2026-11-15) and is kept for history. Later runs changed the picture:
+
+| Suite | Result | Source |
+|---|---|---|
+| Vitest unit and API tests | 98 files, 1,209 tests, all passed | `planning/module-reports/FIX-2.md` |
+| Playwright end-to-end | 211 tests: 210 passed, 0 failed, 1 skipped (TC-APT-016, conditional on a free slot later the same day) | `FIX-1.md`, `FIX-2.md` |
+| BUG-004, BUG-005, BUG-006 | fixed; their 11 `test.fixme` tests now pass | `bugs/bug-log.md` |
+| Lint | 0 errors, 83 warnings | `FIX-2.md` |
+| Performance | not all budgets met at 25 users (patient search, login, busy mixed workload); not re-measured after the fixes | `PERF-1.md`, `FIX-1.md` |
+
+The "Last result" cells in `testing/test-cases/*.md` and the statuses in `testing/traceability-matrix.md` were not regenerated and are partly stale; the deliverables (`deliverables/03-traceability/` and `deliverables/07-test-execution/`) carry the corrected picture.

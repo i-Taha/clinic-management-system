@@ -50,6 +50,8 @@ export default tseslint.config(
       'node_modules/**',
       'data/**',
       'coverage/**',
+      // Deliverables: documents plus one standalone Node script that builds the quality dashboard (not application code).
+      'deliverables/**',
       // TS-007: lint testing/automation (naming rules apply); every other testing/ folder stays ignored.
       'testing/*',
       '!testing/automation',
