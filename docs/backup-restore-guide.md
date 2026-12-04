@@ -10,7 +10,7 @@ The encryption key lives outside the repository (local key file, protected for t
 
 ## Make a backup
 - In the app: Settings → Backup → **Create backup** (Admin only). The file name includes date and time. The action is audited.
-- Or: `scripts\backup-clinic.bat`.
+- Or: `scripts\backup-clinic.bat` (clinic running; asks for the Administrator login and a passphrase, calls `POST /api/v1/backups`, stores nothing).
 - Recommended: daily, plus before upgrades; copy to a second drive.
 
 ## Verify a backup

@@ -1,6 +1,8 @@
 # Local Deployment Guide
 
-Status: **PLAN** (planning phase). The scripts below are **PLANNED and will be created during implementation (Sprint 0/5/7)**; do not expect them to exist yet. This guide is finalized and verified in Sprint 7 (TC-DEP-004). Do not claim success unless the application really starts and the health check passes.
+Status: **CURRENT** (corrected 2026-12-04, BUG-008). Every script and npm command named here exists; the static check is `src/app/tests/tooling-checks.test.ts` (TC-DEP-004). Do not claim success unless the application really starts and the health check passes.
+
+Shortest way for a demo: double-click `START-CLINIC-DEMO.bat` in the project folder. It prepares everything on the first run and starts the clinic. The sections below are the step-by-step route.
 
 Everything runs on one Windows 10/11 computer. No cloud, no separate database server, no multiple terminals.
 
@@ -23,23 +25,23 @@ cd clinic-management-system
 ```
 (Or copy the project folder here.) Always run later commands from the project folder.
 
-## 3. First-time setup (once) - PLANNED script `scripts\setup-clinic.bat`
+## 3. First-time setup (once) - script `scripts\setup-clinic.bat`
 ```powershell
 scripts\setup-clinic.bat
 ```
 It will: check Node/npm, run `npm ci`, build the user interface, create `.env` from `.env.example` if missing, create the encryption key (stored in `data\keys\`), run database migrations, and load **synthetic** demo data. Expected last line: `Setup complete.`
 
-Manual equivalent (if you prefer commands, names planned):
+Manual equivalent (if you prefer commands):
 ```powershell
 npm ci
 npm run build
 copy .env.example .env
-npm run db:migrate
-npm run db:seed
+npm run migrate
+npm run seed
 ```
 
-## 4. Start the application - PLANNED script `scripts\start-clinic.bat`
-Double-click `scripts\start-clinic.bat` **or** in PowerShell:
+## 4. Start the application - script `scripts\start-clinic.bat`
+Double-click `scripts\start-clinic.bat` (or `START-CLINIC-DEMO.bat`, which also prepares a first run) **or** in PowerShell:
 ```powershell
 scripts\start-clinic.bat
 ```
@@ -59,24 +61,32 @@ Use the demo accounts in `docs/credentials.md` (for example `admin` / `Admin@123
 8. Backup and restore round trip.
 Record actual results in `testing/test-execution-report.md`.
 
-## 7. Run the automated tests - PLANNED script `scripts\run-tests.bat`
+## 7. Run the automated tests - script `scripts\run-tests.bat`
 ```powershell
 scripts\run-tests.bat
 ```
 Manual: unit and API: `npm test`; UI: `cd testing\automation; npx playwright test; npx playwright show-report`.
 
-## 8. Run load tests - PLANNED script `scripts\run-load-tests.bat`
-Install Java, JMeter, .NET SDK first (see `docs/software-requirements.txt` sections 7-10 and `testing/performance-test-strategy.md`).
+## 8. Run load tests - script `scripts\run-load-tests.bat`
+Install Java, JMeter, .NET SDK first (see `docs/software-requirements.txt` sections 7-10 and `testing/performance-test-strategy.md`). The wrapper checks that Java and JMeter are present and prints a clear message if not; all arguments go to `testing\performance\run-load-tests.ps1` (see `testing/performance/README.md`):
+```powershell
+scripts\run-load-tests.bat -Action Prepare
+scripts\run-load-tests.bat -Action JMeterSmoke
+```
+Manual equivalent:
 ```powershell
 jmeter -n -t testing\performance\jmeter\clinic-load.jmx -q testing\performance\jmeter\user.properties -l testing\performance\reports\jmeter\load.jtl -e -o testing\performance\reports\jmeter\load-html
 cd testing\performance\nbomber\ClinicLoadTests
 dotnet run -c Release
 ```
 
-## 9. Backup - PLANNED script `scripts\backup-clinic.bat`
-Also available in the application: Settings -> Backup. Backups are encrypted and saved in the configured folder (default `Documents\ClinicBackups`). See `docs/backup-restore-guide.md`.
+## 9. Backup - script `scripts\backup-clinic.bat`
+The clinic must be running. The script asks for an Administrator user name and password and a backup passphrase (12 characters or more), calls the Admin API (`POST /api/v1/backups`) and prints the file created. Nothing is stored. If the clinic is not running or the login fails it prints the manual steps. Also available in the application: Settings -> Backup. Backups are encrypted and saved in the configured folder (default `Documents\ClinicBackups`). See `docs/backup-restore-guide.md`.
+```powershell
+scripts\backup-clinic.bat
+```
 
-## 10. Stop - PLANNED script `scripts\stop-clinic.bat`
+## 10. Stop - script `scripts\stop-clinic.bat`
 ```powershell
 scripts\stop-clinic.bat
 ```

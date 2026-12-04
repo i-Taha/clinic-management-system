@@ -9,22 +9,22 @@ Test cases in the catalogue (testing/test-cases/tc-*.md): **303**
 | Primary automation (first match: Playwright, then Vitest, then script) | Cases |
 |---|---|
 | Playwright (test title carries the TC id) | 160 |
-| Vitest (test title carries the TC id) | 133 |
+| Vitest (test title carries the TC id) | 134 |
 | Script / hook / config check (script-checks.json) | 0 |
-| Not automatable here, documented reason (non-automated.json) | 10 |
+| Not automatable here, documented reason (non-automated.json) | 9 |
 | No automation and no documented reason | 0 |
-| **Automated (Playwright + Vitest + script)** | **293** |
+| **Automated (Playwright + Vitest + script)** | **294** |
 
 ### Before and after
 
 | State | Playwright by id | Vitest by title | Script / static | Documented as not automatable | No automation, no reason | Total |
 |---|---|---|---|---|---|---|
 | Before E2E-2 (E2E-1 state, same 303-case catalogue) | 117 | 44 | 0 | 0 | 142 | 303 |
-| After E2E-2 (this run) | 160 | 133 | 0 | 10 | 0 | 303 |
+| After E2E-2 (this run) | 160 | 134 | 0 | 9 | 0 | 303 |
 
 Notes: the baseline comes from deliverables/03-traceability/coverage-summary.md (117 Playwright by id; 45 more only mentioned in a Vitest file) and 37 Playwright tests without a TC id. A case is counted once, under its first match (Playwright, then Vitest). Many cases are covered by more than one level; see the Map.
 
-Playwright suite now: 178 tests declared (1 fixme, 0 conditional skip); 0 without a TC id in the title; 21 with several TC ids. Distinct TC ids with a Playwright test: 160.
+Playwright suite now: 178 tests declared (0 fixme, 0 conditional skip); 0 without a TC id in the title; 21 with several TC ids. Distinct TC ids with a Playwright test: 160.
 
 ## Map
 
@@ -59,7 +59,7 @@ Playwright suite now: 178 tests declared (1 fixme, 0 conditional skip); 0 withou
 | TC-APT-019 | P2 | Neg | Cancelled appointment cannot be checked in | **Vitest**: src/modules/appointments/tests/queue-status.test.ts "rejects check-in of a cancelled appointment (AC-APT-005-4) and of an already checked-in one (TC-APT-019)" |
 | TC-APT-020 | P2 | Pos | Valid status transitions succeed | **Vitest**: src/modules/appointments/tests/queue-status.test.ts "US-APT-006 no-show and status flow (TC-APT-020..022)" ; src/modules/appointments/tests/status-machine.test.ts "AppointmentStatusMachine (BR-APT-06, TC-APT-020/021)" |
 | TC-APT-021 | P2 | Neg | Invalid transition rejected (Completed -> Scheduled) | **Vitest**: src/modules/appointments/tests/status-machine.test.ts "never moves backwards: Completed -> Scheduled is a 422 BR-APT-06 (TC-APT-021)" |
-| TC-APT-022 | P2 | Pos | No-show can be marked only after slot end | **Vitest**: src/modules/appointments/tests/queue-status.test.ts "rejects a no-show before the start time and accepts it once the start has passed (BR-APT-07) (TC-APT-022)" |
+| TC-APT-022 | P2 | Pos | No-show can be marked only once the start time plus the configured grace has passed (BR-APT-07; AC-APT-006-3, AC-APT-006-4) | **Vitest**: src/modules/appointments/tests/queue-status.test.ts "rejects a no-show before the start time and accepts it once the start has passed (BR-APT-07) (TC-APT-022)" |
 | TC-APT-023 | P1 | Neg | Booking for a deactivated patient rejected | **Vitest**: src/modules/appointments/tests/booking.test.ts "rejects a deactivated patient with BR-APT-08 and an unknown patient with 404 (AC-APT-002-3) (TC-PAT-021) (TC-APT-023)" |
 | TC-APT-024 | P1 | Neg | Cancelling a Completed appointment rejected | **Vitest**: src/modules/appointments/tests/booking.test.ts "a Completed appointment cannot be cancelled; a Cancelled one cannot be cancelled again (AC-APT-003-3) (TC-APT-024)" |
 | TC-APT-025 | P2 | Bnd | Adjacent back-to-back slots are both accepted | **Vitest**: src/modules/appointments/tests/booking.test.ts "boundary: adjacent back-to-back slots for the same patient and doctor are both accepted (AC-APT-004-3) (TC-APT-025)" |
@@ -148,8 +148,8 @@ Playwright suite now: 178 tests declared (1 fixme, 0 conditional skip); 0 withou
 | TC-BIL-031 | P2 | Pos | Draft invoice prints with a DRAFT mark | **Playwright**: tests/module-gaps.spec.ts "TC-BIL-031 a draft invoice prints with a DRAFT mark" |
 | TC-DEP-001 | P1 | Pos | setup-clinic.bat on a fresh checkout | **Vitest**: src/app/tests/tooling-checks.test.ts "TC-DEP-001 setup-clinic.bat checks Node, installs, builds, migrates and seeds" |
 | TC-DEP-002 | P1 | Pos | start-clinic.bat opens the browser on login | **Vitest**: src/app/tests/tooling-checks.test.ts "TC-DEP-002 start-clinic.bat starts the launcher (which opens the browser) and fails clearly when not built" |
-| TC-DEP-003 | P2 | Pos | backup-clinic.bat creates encrypted backup | **Manual**: scriptsackup-clinic.bat does not exist (docs/local-deployment-guide.md marks it PLANNED); logged in BUG-008. The backup behaviour itself is covered by TC-SET-006 (Playwright) and the settings Vitest backup tests. |
-| TC-DEP-004 | P2 | Pos | Local deployment guide commands work as written | **Vitest**: src/app/tests/tooling-checks.test.ts "TC-DEP-004 BUG-008 every npm script named in the deployment guide exists" ; src/app/tests/tooling-checks.test.ts "TC-DEP-004 the script files named in the guide exist, except run-load-tests.bat and the PLANNED backup-clinic.bat (BUG-008)" |
+| TC-DEP-003 | P2 | Pos | backup-clinic.bat creates encrypted backup | **Vitest**: src/app/tests/tooling-checks.test.ts "TC-DEP-003 backup-clinic.bat asks for the admin login and passphrase and calls the documented backup API without storing them" |
+| TC-DEP-004 | P2 | Pos | Local deployment guide commands work as written | **Vitest**: src/app/tests/tooling-checks.test.ts "TC-DEP-004 BUG-008 every npm script named in the deployment guide exists" ; src/app/tests/tooling-checks.test.ts "TC-DEP-004 BUG-008 every script file named in the guide exists and the guide no longer says PLANNED" ; src/app/tests/tooling-checks.test.ts "TC-DEP-004 run-load-tests.bat checks Java and JMeter and forwards its arguments to the PowerShell runner" |
 | TC-INV-001 | P1 | Pos | Add an inventory item | **Playwright**: tests/inventory.spec.ts "TC-INV-001 TC-INV-002 the pharmacist creates an item; a duplicate SKU is refused" ; tests/inventory.spec.ts "TC-INV-001 admin and doctor can read the catalogue but cannot manage stock"<br>**Vitest**: src/modules/inventory/tests/item-service.test.ts "creates an item, lists it and writes an audit row in the same transaction (TC-INV-001)" |
 | TC-INV-002 | P1 | Neg | Duplicate SKU rejected | **Playwright**: tests/inventory.spec.ts "TC-INV-001 TC-INV-002 the pharmacist creates an item; a duplicate SKU is refused"<br>**Vitest**: src/modules/inventory/tests/item-service.test.ts "rejects a duplicate SKU with 409 DUPLICATE_SKU (TC-INV-002)" |
 | TC-INV-003 | P2 | Bnd | Reorder level 0 accepted, negative rejected | **Playwright**: tests/inventory.spec.ts "TC-INV-003 the item form validates SKU, name, unit and reorder level"<br>**Vitest**: src/modules/inventory/tests/item-service.test.ts "accepts reorder level 0 and rejects negative or fractional levels (TC-INV-003)" |

@@ -110,3 +110,27 @@ export function ToChangedBody(values: FormValues, original: FormValues): Record<
 export function FieldError(errors: Record<string, string[]> | undefined, field: string): string | undefined {
   return errors?.[field]?.[0];
 }
+
+const PHONE_REQUIRED_MESSAGE = 'Phone is required';
+const SEX_REQUIRED_MESSAGE = 'Sex is required (F, M, X or U)';
+
+/**
+ * Required-field messages the form can know without the server (BUG-007). The registration flow runs the
+ * duplicate check first, and that call validates only names and date of birth, so an empty Phone or Sex was
+ * never reported. The messages match the server's wording; server messages win when both exist.
+ */
+export function MissingRequiredErrors(values: FormValues): Record<string, string[]> {
+  const errors: Record<string, string[]> = {};
+  if (values.phone.trim() === '') errors.phone = [PHONE_REQUIRED_MESSAGE];
+  if (values.sex === '') errors.sex = [SEX_REQUIRED_MESSAGE];
+  return errors;
+}
+
+/** Combines client-side required-field messages with the server's field errors (server first). */
+export function MergeFieldErrors(
+  server: Record<string, string[]> | undefined,
+  client: Record<string, string[]>,
+): Record<string, string[]> | undefined {
+  const merged = { ...client, ...server };
+  return Object.keys(merged).length > 0 ? merged : undefined;
+}

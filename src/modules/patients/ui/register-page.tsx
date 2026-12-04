@@ -4,7 +4,13 @@ import { api, ApiError, Banner, Button, SelectField, TextField, ToastContext } f
 import type { DuplicateMatch, PatientDto, PrivacyNoticeInfo } from './patient-api';
 import { LoadPrivacyNotice } from './patient-api';
 import { PatientForm } from './patient-form';
-import { EMPTY_VALUES, ToBody, type FormValues } from './patient-form-values';
+import {
+  EMPTY_VALUES,
+  MergeFieldErrors,
+  MissingRequiredErrors,
+  ToBody,
+  type FormValues,
+} from './patient-form-values';
 import { PatientPaths } from './paths';
 
 const METHOD_OPTIONS = [
@@ -114,7 +120,8 @@ export function RegisterPage() {
       }
       await create(confirmed);
     } catch (caught) {
-      if (caught instanceof ApiError && caught.fieldErrors) setErrors(caught.fieldErrors);
+      if (caught instanceof ApiError && caught.fieldErrors)
+        setErrors(MergeFieldErrors(caught.fieldErrors, MissingRequiredErrors(values)));
       if (caught instanceof ApiError && caught.code === 'DUPLICATE_PATIENT')
         setBanner('A possible duplicate exists. Check again.');
       else setBanner(caught instanceof ApiError ? caught.message : 'Could not register the patient.');

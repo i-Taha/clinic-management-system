@@ -1,5 +1,5 @@
 // Tooling and deployment checks (lint naming rules, dependency rules, CI and hook wiring, start/setup scripts, deployment guide).
-// Test cases: TC-TS-001/002/003/005/011/012/019/020/022/024, TC-ISO-005, TC-SEC-013, TC-DEP-001/002/004.
+// Test cases: TC-TS-001/002/003/005/011/012/019/020/022/024, TC-ISO-005, TC-SEC-013, TC-DEP-001/002/003/004.
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -181,18 +181,42 @@ describe('deployment scripts and guide (static content checks)', () => {
 
   const guide = Read('docs/local-deployment-guide.md');
 
-  // BUG-008: the guide names `npm run db:migrate` / `npm run db:seed`; the real scripts are `migrate` / `seed`.
-  // it.fails keeps the defect visible: when the guide is corrected this test starts failing and must be switched to it().
-  it.fails('TC-DEP-004 BUG-008 every npm script named in the deployment guide exists', () => {
+  // BUG-008 (fixed 2026-12-04): the guide named `db:migrate` / `db:seed` and two scripts that did not exist.
+  it('TC-DEP-004 BUG-008 every npm script named in the deployment guide exists', () => {
     const scripts = (JSON.parse(Read('package.json')) as { scripts: Record<string, string> }).scripts;
     const named = [...guide.matchAll(/^npm run ([\w:-]+)/gm)].map((match) => match[1] ?? '');
     expect(named.length).toBeGreaterThan(0);
     expect(named.filter((name) => !(name in scripts))).toEqual([]);
   });
 
-  it('TC-DEP-004 the script files named in the guide exist, except run-load-tests.bat and the PLANNED backup-clinic.bat (BUG-008)', () => {
+  it('TC-DEP-004 BUG-008 every script file named in the guide exists and the guide no longer says PLANNED', () => {
     const batFiles = [...guide.matchAll(/scripts\\([\w-]+\.bat)/g)].map((match) => match[1] ?? '');
     expect(batFiles.length).toBeGreaterThan(0);
-    expect([...new Set(batFiles.filter((file) => !existsSync(join(root, 'scripts', file))))]).toEqual(['run-load-tests.bat', 'backup-clinic.bat']);
+    expect([...new Set(batFiles.filter((file) => !existsSync(join(root, 'scripts', file))))]).toEqual([]);
+    expect(existsSync(join(root, 'START-CLINIC-DEMO.bat'))).toBe(true);
+    expect(guide).not.toMatch(/PLANNED/);
+  });
+
+  it('TC-DEP-003 backup-clinic.bat asks for the admin login and passphrase and calls the documented backup API without storing them', () => {
+    const wrapper = Read('scripts/backup-clinic.bat');
+    const script = Read('scripts/backup-clinic.ps1');
+    expect(wrapper).toContain('backup-clinic.ps1');
+    expect(script).toContain('Read-Host');
+    expect(script).toContain('-AsSecureString');
+    expect(script).toContain('/api/v1/auth/login');
+    expect(script).toContain('/api/v1/backups');
+    expect(script).toContain('X-CSRF-Token');
+    expect(script).toMatch(/12 characters/);
+    expect(script).not.toMatch(/Set-Content|Out-File|Add-Content|>>?\s*\S+\.(txt|log|json)/);
+    expect(Read('docs/backup-restore-guide.md')).toContain('scripts\\backup-clinic.bat');
+  });
+
+  it('TC-DEP-004 run-load-tests.bat checks Java and JMeter and forwards its arguments to the PowerShell runner', () => {
+    const wrapper = Read('scripts/run-load-tests.bat');
+    expect(wrapper).toContain('where java');
+    expect(wrapper).toMatch(/JMeter was not found/);
+    expect(wrapper).toContain('testing\\performance\\run-load-tests.ps1');
+    expect(wrapper).toContain('%*');
+    expect(existsSync(join(root, 'testing', 'performance', 'run-load-tests.ps1'))).toBe(true);
   });
 });

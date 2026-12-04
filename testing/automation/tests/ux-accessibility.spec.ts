@@ -54,7 +54,6 @@ test.describe('Keyboard, announcements, contrast, motion and responsive layout @
   });
 
   test('TC-ACC-004 the empty required Phone field is announced and linked like the other required fields @regression @a11y', async ({ asReceptionist, page }) => {
-    test.fixme(true, 'BUG-007: the empty Phone field shows no inline error and is not marked aria-invalid');
     void asReceptionist;
     const register = new PatientRegisterPage(page);
     await register.Open();

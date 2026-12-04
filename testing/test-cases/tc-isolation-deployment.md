@@ -83,7 +83,7 @@ Technical stories use `TC-TS-NNN`; cross-cutting use `TC-ISO-`, `TC-DEP-`, `TC-P
 |----|-------------|-------|------|-----|------------------------------------------------|-------|-----------------|-----------|-------------|
 | TC-DEP-001 | NFR-010, NFR-024 | setup-clinic.bat on a fresh checkout | Pos | P1 | - | Run | Deps installed, built, migrated, seeded | Manual+Script | Not run |
 | TC-DEP-002 | NFR-001, NFR-010 | start-clinic.bat opens the browser on login | Pos | P1 | - | Run | Login shown; health OK | UI | Not run |
-| TC-DEP-003 | G-05, NFR-022 | backup-clinic.bat creates encrypted backup | Pos | P2 | - | Run | File and checksum present | Script | Not run |
+| TC-DEP-003 | G-05, NFR-022 | backup-clinic.bat creates encrypted backup | Pos | P2 | - | Run (prompts for admin login and passphrase, calls the backup API) | File and checksum present | Script | Not run |
 | TC-DEP-004 | NFR-024 | Local deployment guide commands work as written | Pos | P2 | docs/local-deployment-guide.md | Follow guide on clean user profile | All steps pass | Manual | Not run |
 
 ### Performance (TC-PRF)
