@@ -1,0 +1,1256 @@
+{
+  "generatedBy": "deliverables/03-traceability/tools/update-results.mjs",
+  "date": "2026-12-04",
+  "dry": false,
+  "sources": {
+    "playwright": "testing/automation/test-results/junit.xml",
+    "vitest": "planning/demo-showcase/vitest-results.json",
+    "manual": "testing/automation/tools/non-automated.json",
+    "perf": "planning/module-reports/PERF-2.md"
+  },
+  "playwright": {
+    "tests": 246,
+    "passed": 245,
+    "failed": 0,
+    "skipped": 1,
+    "junitHeader": {
+      "tests": 246,
+      "failures": 0,
+      "skipped": 1
+    }
+  },
+  "vitest": {
+    "files": 103,
+    "tests": 1253,
+    "passed": 1253,
+    "failed": 0,
+    "skipped": 0
+  },
+  "cases": 303,
+  "cellsChanged": 0,
+  "evidenceStatement": "Passed means a real passing test carries the case id (not that the test asserts everything in the case). Of the 286 Passed cases: 127 rest on unit tests only, 16 UI-targeted cases have no end-to-end test, 51 share their tests with other case ids. 8 more are Passed in part.",
+  "evidence": {
+    "passedLabel": 286,
+    "e2eAndUnit": 97,
+    "e2eOnly": 62,
+    "unitOnly": 127,
+    "uiTargetUnitOnly": [
+      "TC-APT-004",
+      "TC-APT-018",
+      "TC-AUT-034",
+      "TC-AUT-025",
+      "TC-AUT-028",
+      "TC-INV-018",
+      "TC-DEP-002",
+      "TC-PAT-031",
+      "TC-PAT-032",
+      "TC-PAT-023",
+      "TC-RX-007",
+      "TC-RX-008",
+      "TC-RPT-004",
+      "TC-RPT-006",
+      "TC-RPT-008",
+      "TC-VIS-017"
+    ],
+    "uiPlusApiTargetUnitOnly": 20,
+    "sharedTestsOnly": 51,
+    "singleTest": 160
+  },
+  "storyStatusCounts": {
+    "In progress": 9,
+    "Passed": 56
+  },
+  "storyStatus": {
+    "TS-001": "In progress",
+    "TS-002": "Passed",
+    "TS-003": "In progress",
+    "TS-004": "Passed",
+    "TS-005": "In progress",
+    "TS-006": "Passed",
+    "TS-007": "Passed",
+    "US-AUT-001": "Passed",
+    "US-AUT-002": "Passed",
+    "US-AUT-003": "Passed",
+    "US-AUT-004": "Passed",
+    "US-AUT-005": "Passed",
+    "US-AUT-006": "Passed",
+    "US-AUD-001": "Passed",
+    "US-AUD-002": "Passed",
+    "US-AUD-003": "Passed",
+    "US-AUD-004": "Passed",
+    "US-PAT-001": "Passed",
+    "US-PAT-002": "Passed",
+    "US-PAT-003": "Passed",
+    "US-PAT-004": "Passed",
+    "US-PAT-005": "Passed",
+    "US-PAT-006": "Passed",
+    "US-PAT-007": "Passed",
+    "US-PAT-008": "In progress",
+    "US-APT-001": "Passed",
+    "US-APT-002": "Passed",
+    "US-APT-003": "Passed",
+    "US-APT-004": "Passed",
+    "US-APT-005": "In progress",
+    "US-APT-006": "Passed",
+    "US-VIS-001": "Passed",
+    "US-VIS-002": "Passed",
+    "US-VIS-003": "Passed",
+    "US-VIS-004": "Passed",
+    "US-VIS-005": "Passed",
+    "US-VIS-006": "Passed",
+    "US-RX-001": "Passed",
+    "US-RX-002": "Passed",
+    "US-RX-003": "Passed",
+    "US-RX-004": "Passed",
+    "US-RX-005": "Passed",
+    "US-BIL-001": "Passed",
+    "US-BIL-002": "In progress",
+    "US-BIL-003": "In progress",
+    "US-BIL-004": "Passed",
+    "US-BIL-005": "Passed",
+    "US-BIL-006": "Passed",
+    "US-BIL-007": "Passed",
+    "US-INV-001": "Passed",
+    "US-INV-002": "Passed",
+    "US-INV-003": "Passed",
+    "US-INV-004": "Passed",
+    "US-INV-005": "Passed",
+    "US-RPT-001": "In progress",
+    "US-RPT-002": "Passed",
+    "US-RPT-003": "Passed",
+    "US-RPT-004": "Passed",
+    "US-RPT-005": "Passed",
+    "US-SET-001": "Passed",
+    "US-SET-002": "Passed",
+    "US-SET-003": "Passed",
+    "US-SET-004": "Passed",
+    "US-SET-005": "Passed",
+    "US-SET-006": "In progress"
+  },
+  "byResult": {
+    "Passed": 286,
+    "Passed in part": 8,
+    "Manual": 3,
+    "Covered by PERF-2": 4,
+    "Not run": 2
+  },
+  "byFile": {
+    "tc-accessibility.md": {
+      "Passed": 8
+    },
+    "tc-appointments.md": {
+      "Passed": 25,
+      "Passed in part": 1
+    },
+    "tc-audit.md": {
+      "Passed": 16
+    },
+    "tc-auth.md": {
+      "Passed": 35
+    },
+    "tc-billing.md": {
+      "Passed": 29,
+      "Passed in part": 2
+    },
+    "tc-inventory.md": {
+      "Passed": 20
+    },
+    "tc-isolation-deployment.md": {
+      "Passed": 29,
+      "Passed in part": 4,
+      "Manual": 2,
+      "Covered by PERF-2": 3,
+      "Not run": 2
+    },
+    "tc-patients.md": {
+      "Passed": 37,
+      "Manual": 1
+    },
+    "tc-prescriptions.md": {
+      "Passed": 18
+    },
+    "tc-reports.md": {
+      "Passed": 14,
+      "Covered by PERF-2": 1
+    },
+    "tc-security.md": {
+      "Passed": 14
+    },
+    "tc-settings.md": {
+      "Passed": 18,
+      "Passed in part": 1
+    },
+    "tc-visits.md": {
+      "Passed": 23
+    }
+  },
+  "casesWithSeveralTests": [
+    {
+      "id": "TC-ACC-001",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-ACC-002",
+      "e2e": 13,
+      "unit": 0,
+      "e2ePassed": 13,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-ACC-003",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-ACC-004",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-001",
+      "e2e": 1,
+      "unit": 20,
+      "e2ePassed": 1,
+      "unitPassed": 20,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-004",
+      "e2e": 0,
+      "unit": 8,
+      "e2ePassed": 0,
+      "unitPassed": 8,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-005",
+      "e2e": 4,
+      "unit": 13,
+      "e2ePassed": 4,
+      "unitPassed": 13,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-009",
+      "e2e": 1,
+      "unit": 11,
+      "e2ePassed": 1,
+      "unitPassed": 11,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-011",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-013",
+      "e2e": 2,
+      "unit": 7,
+      "e2ePassed": 2,
+      "unitPassed": 7,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-014",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-016",
+      "e2e": 1,
+      "unit": 7,
+      "e2ePassed": 0,
+      "unitPassed": 7,
+      "result": "Passed in part"
+    },
+    {
+      "id": "TC-APT-017",
+      "e2e": 2,
+      "unit": 5,
+      "e2ePassed": 2,
+      "unitPassed": 5,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-APT-020",
+      "e2e": 0,
+      "unit": 14,
+      "e2ePassed": 0,
+      "unitPassed": 14,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-001",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-004",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-015",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-006",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-008",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-009",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-012",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUD-014",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-001",
+      "e2e": 10,
+      "unit": 1,
+      "e2ePassed": 10,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-002",
+      "e2e": 3,
+      "unit": 1,
+      "e2ePassed": 3,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-003",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-004",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-005",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-006",
+      "e2e": 6,
+      "unit": 0,
+      "e2ePassed": 6,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-007",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-008",
+      "e2e": 29,
+      "unit": 0,
+      "e2ePassed": 29,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-009",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-031",
+      "e2e": 0,
+      "unit": 17,
+      "e2ePassed": 0,
+      "unitPassed": 17,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-032",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-010",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-011",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-012",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-014",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-015",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-016",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-017",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-018",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-019",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-AUT-024",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-BIL-009",
+      "e2e": 1,
+      "unit": 4,
+      "e2ePassed": 1,
+      "unitPassed": 4,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-BIL-027",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed in part"
+    },
+    {
+      "id": "TC-BIL-016",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-BIL-017",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-BIL-029",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-BIL-021",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-001",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-002",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-003",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-004",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-005",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-006",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-007",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-008",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-009",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-010",
+      "e2e": 2,
+      "unit": 2,
+      "e2ePassed": 2,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-011",
+      "e2e": 1,
+      "unit": 2,
+      "e2ePassed": 1,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-012",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-014",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-020",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-016",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-INV-017",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-TS-004",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-TS-005",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-TS-007",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-TS-013",
+      "e2e": 3,
+      "unit": 0,
+      "e2ePassed": 3,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-TS-016",
+      "e2e": 2,
+      "unit": 0,
+      "e2ePassed": 2,
+      "unitPassed": 0,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-DEP-004",
+      "e2e": 0,
+      "unit": 3,
+      "e2ePassed": 0,
+      "unitPassed": 3,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-001",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-002",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-003",
+      "e2e": 3,
+      "unit": 1,
+      "e2ePassed": 3,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-004",
+      "e2e": 4,
+      "unit": 1,
+      "e2ePassed": 4,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-006",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-007",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-008",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-010",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-013",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-015",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-016",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-017",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-019",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-020",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-025",
+      "e2e": 3,
+      "unit": 1,
+      "e2ePassed": 3,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-PAT-027",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-001",
+      "e2e": 3,
+      "unit": 1,
+      "e2ePassed": 3,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-002",
+      "e2e": 1,
+      "unit": 3,
+      "e2ePassed": 1,
+      "unitPassed": 3,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-003",
+      "e2e": 1,
+      "unit": 2,
+      "e2ePassed": 1,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-004",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-005",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-006",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-007",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-009",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-011",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-013",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RX-015",
+      "e2e": 0,
+      "unit": 9,
+      "e2ePassed": 0,
+      "unitPassed": 9,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RPT-001",
+      "e2e": 6,
+      "unit": 11,
+      "e2ePassed": 6,
+      "unitPassed": 11,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RPT-002",
+      "e2e": 6,
+      "unit": 4,
+      "e2ePassed": 6,
+      "unitPassed": 4,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RPT-006",
+      "e2e": 0,
+      "unit": 2,
+      "e2ePassed": 0,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RPT-007",
+      "e2e": 5,
+      "unit": 1,
+      "e2ePassed": 5,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RPT-009",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-RPT-010",
+      "e2e": 2,
+      "unit": 5,
+      "e2ePassed": 2,
+      "unitPassed": 5,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SEC-003",
+      "e2e": 1,
+      "unit": 2,
+      "e2ePassed": 1,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SEC-004",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SEC-007",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SEC-008",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SEC-010",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SEC-012",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SET-002",
+      "e2e": 0,
+      "unit": 25,
+      "e2ePassed": 0,
+      "unitPassed": 25,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SET-003",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SET-010",
+      "e2e": 0,
+      "unit": 3,
+      "e2ePassed": 0,
+      "unitPassed": 3,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SET-013",
+      "e2e": 0,
+      "unit": 4,
+      "e2ePassed": 0,
+      "unitPassed": 4,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-SET-014",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-001",
+      "e2e": 2,
+      "unit": 2,
+      "e2ePassed": 2,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-002",
+      "e2e": 10,
+      "unit": 5,
+      "e2ePassed": 10,
+      "unitPassed": 5,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-003",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-005",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-008",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-019",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-020",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-011",
+      "e2e": 1,
+      "unit": 2,
+      "e2ePassed": 1,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-012",
+      "e2e": 2,
+      "unit": 1,
+      "e2ePassed": 2,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-013",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-014",
+      "e2e": 1,
+      "unit": 2,
+      "e2ePassed": 1,
+      "unitPassed": 2,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-015",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    },
+    {
+      "id": "TC-VIS-018",
+      "e2e": 1,
+      "unit": 1,
+      "e2ePassed": 1,
+      "unitPassed": 1,
+      "result": "Passed"
+    }
+  ],
+  "downgradedFromPassed": [
+    {
+      "id": "TC-APT-016",
+      "old": "Passed in part (E2E 0/1, unit 7/7 2026-12-04; 1 skipped: E2E conditional on a free slot later the same day; skipped, see TC-APT-016 in the Playwright spec)",
+      "now": "Passed in part (E2E 0/1, unit 7/7 2026-12-04; 1 skipped: E2E conditional on a free slot later the same day; skipped, see TC-APT-016 in the Playwright spec)"
+    },
+    {
+      "id": "TC-BIL-027",
+      "old": "Passed in part (spec conflict, DEC-10 pending)",
+      "now": "Passed in part (spec conflict, DEC-10 pending)"
+    },
+    {
+      "id": "TC-BIL-028",
+      "old": "Passed in part (tax function tested, settings and invoice path not)",
+      "now": "Passed in part (tax function tested, settings and invoice path not)"
+    },
+    {
+      "id": "TC-TS-020",
+      "old": "Passed in part (wiring checked, tool not installed here)",
+      "now": "Passed in part (wiring checked, tool not installed here)"
+    },
+    {
+      "id": "TC-TS-023",
+      "old": "Passed in part (lock helper tested, launcher script not run)",
+      "now": "Passed in part (lock helper tested, launcher script not run)"
+    },
+    {
+      "id": "TC-TS-012",
+      "old": "Passed in part (wiring checked, tool not installed here)",
+      "now": "Passed in part (wiring checked, tool not installed here)"
+    },
+    {
+      "id": "TC-TS-024",
+      "old": "Passed in part (wiring checked, workflow not run on a runner)",
+      "now": "Passed in part (wiring checked, workflow not run on a runner)"
+    },
+    {
+      "id": "TC-SET-019",
+      "old": "Passed in part (no aged record or scheduled job in the test)",
+      "now": "Passed in part (no aged record or scheduled job in the test)"
+    }
+  ],
+  "tcIdsInTestsButNotInCatalogue": []
+}

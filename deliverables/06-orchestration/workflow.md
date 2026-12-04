@@ -12,7 +12,7 @@ flowchart TD
   G --> I[Load tests: JMeter + NBomber, run alone]
   H --> J[Bug log + known issues]
   I --> J
-  J --> K[Fix agents: FIX-1, FIX-2, re-verify]
+  J --> K[Fix agents: FIX-1, FIX-2, FIX-3, re-verify, PERF-2 re-measure]
   K --> L[Independent review and security sign-off]
   L --> M[Reports, retrospectives, dashboard]
   M --> N[One-click local deployment and demonstration]

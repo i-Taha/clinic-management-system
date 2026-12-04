@@ -43,11 +43,11 @@ Copy this block for each defect.
 | BUG-004 | Signing in from the /login route lands on "Page not found" | Shell UI / US-AUT-001 | Low | P3 | Verified (2026-12-04) | Developer | S6 | uncommitted |
 | BUG-005 | Module screens open for roles lacking the permission (/users, /appointments/schedules): the shell gates a module by ANY of its nav items | Shell UI / US-AUT-002 | Medium | P2 | Verified (2026-12-04) | Developer | S6 | uncommitted |
 | BUG-006 | Signing a note without a chief complaint shows only "The visit is incomplete"; the actionable field message is dropped | VIS UI / US-VIS-004 | Low | P3 | Verified (2026-12-04) | Developer | S6 | uncommitted |
-| BUG-007 | Required "Phone *" on the register-patient form gives no inline error and no aria-invalid when empty | PAT UI / US-PAT-001, TC-ACC-004 | Medium | P2 | Fixed (2026-12-04) | Developer | E2E-2 / FIX-3 | uncommitted |
-| BUG-008 | Local deployment guide names npm scripts and .bat files that do not exist | Docs and scripts / TC-DEP-003, TC-DEP-004 | Low | P3 | Fixed (2026-12-04) | Developer | E2E-2 / FIX-3 | uncommitted |
+| BUG-007 | Required "Phone *" on the register-patient form gives no inline error and no aria-invalid when empty | PAT UI / US-PAT-001, TC-ACC-004 | Medium | P2 | Fixed (2026-12-04) | Developer | E2E-2 / FIX-3 | e858e86 |
+| BUG-008 | Local deployment guide names npm scripts and .bat files that do not exist | Docs and scripts / TC-DEP-003, TC-DEP-004 | Low | P3 | Fixed (2026-12-04) | Developer | E2E-2 / FIX-3 | e858e86 |
 
 ## Entries
-See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-004 to BUG-006 were fixed on 2026-11-15 and their tests now pass in the full end-to-end run (210 passed, 1 skipped, FIX-2); BUG-004, BUG-005 and BUG-006 are now Verified (2026-12-04): their Playwright tests pass in the full end-to-end run of 2026-12-04 (246 tests: 244 passed, 0 failed, 2 skipped; planning/demo-showcase/verify-e2e2.txt). BUG-007 and BUG-008 were fixed on 2026-12-04 (FIX-3).
+See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-004 to BUG-006 were fixed on 2026-11-15 and their tests now pass in the full end-to-end run (210 passed, 1 skipped, FIX-2); BUG-004, BUG-005 and BUG-006 are now Verified (2026-12-04): their Playwright tests pass in the full end-to-end run of 2026-12-04 (an earlier run showed 244 passed, 2 skipped; the final run of 2026-12-04 is 246 tests: 245 passed, 0 failed, 1 skipped, planning/demo-showcase/verify-e2e3.txt). BUG-007 and BUG-008 were fixed on 2026-12-04 (FIX-3).
 
 ## Sprint 0 defect details
 
@@ -94,10 +94,10 @@ See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-
 - Actual result: The authenticated shell renders at /login; no route matches, so the main area shows "Page not found - That page does not exist." (URL stays /login). Signing in from / works.
 - Evidence: bugs/evidence/BUG-004-login-route-page-not-found.png
 - Linked test case / requirement: TC-AUT-001, FR-AUT-001; test `auth.spec.ts` "BUG-004 ..." (test.fixme)
-- Status / owner: Verified 2026-12-04 / Developer (see the evidence line of BUG-004: full end-to-end run of 2026-12-04, 246 tests, 244 passed, 0 failed, 2 skipped)
+- Status / owner: Verified 2026-12-04 / Developer (see the evidence line of BUG-004: full end-to-end run of 2026-12-04, 246 tests, 245 passed, 0 failed, 1 skipped in the final run, planning/demo-showcase/verify-e2e3.txt)
 - Fix: `modules/module-host.tsx` has a `/login` route that redirects to `/` (role home) once authenticated.
 - Evidence: Playwright `auth.spec.ts` "BUG-004 signing in from the explicit /login route lands on a working home page" (`test.fixme` removed) passes in `npm run test:ui` (see planning/module-reports/FIX-1.md).
-- Verified 2026-12-04: the Playwright tests of BUG-004, BUG-005 and BUG-006 pass in the full end-to-end run (246 tests: 244 passed, 0 failed, 2 skipped; planning/demo-showcase/verify-e2e2.txt).
+- Verified 2026-12-04: the Playwright tests of BUG-004, BUG-005 and BUG-006 pass in the full end-to-end run (an earlier run showed 244 passed, 2 skipped; the final run of 2026-12-04 is 246 tests: 245 passed, 0 failed, 1 skipped, planning/demo-showcase/verify-e2e3.txt).
 
 ### BUG-005 - Module screens open for roles that lack the permission
 - Module / Story: Shell UI (`modules/module-host.tsx` ModuleScreen) / US-AUT-002
@@ -108,7 +108,7 @@ See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-
 - Actual result: The admin screen is rendered ("Users" heading, "Add user" and "Emergency access review" links, filters) with an error alert "You do not have permission to perform this action" from the API; the route is allowed because the module has another nav item every role holds ("My account", auth.changeOwnPassword; for APT: appointments.read). The server still answers 403, so no data is exposed, but the UI gate (FR-AUT-002 "deny by default") is incomplete.
 - Evidence: bugs/evidence/BUG-005-doctor-users-page.png, bugs/evidence/BUG-005-receptionist-schedules-page.png
 - Linked test case / requirement: TC-AUT-008, TC-AUT-014, FR-AUT-002; tests `rbac.spec.ts` (/users, /users/new, /appointments/schedules rows) and `users.spec.ts` TC-AUT-014 (test.fixme)
-- Status / owner: Verified 2026-12-04 / Developer (see the evidence line of BUG-004: full end-to-end run of 2026-12-04, 246 tests, 244 passed, 0 failed, 2 skipped)
+- Status / owner: Verified 2026-12-04 / Developer (see the evidence line of BUG-004: full end-to-end run of 2026-12-04, 246 tests, 245 passed, 0 failed, 1 skipped in the final run, planning/demo-showcase/verify-e2e3.txt)
 - Fix: new `modules/route-access.ts` (`ResolveRoutePermission` / `CanOpenRoute`): `ModuleScreen` gates the current URL by the permission of the most specific nav item that contains it (deny by default when no item matches), not by any item of the module. Unit tests `src/app/tests/route-access.test.ts` (3 tests).
 - Evidence: the 9 `test.fixme` rows of `rbac.spec.ts` (TC-AUT-008, /users, /users/new, /appointments/schedules) and `users.spec.ts` TC-AUT-014 now run and pass (`npm run test:ui`, FIX-1.md); the `knownDefects` list in data.json was removed. The API still answers 403 (defence in depth unchanged).
 
@@ -121,7 +121,7 @@ See the register above (BUG-001 to BUG-006) and the detailed entries below. BUG-
 - Actual result: Only "The visit is incomplete" is shown; the API's fieldErrors.chiefComplaint text is dropped, so the doctor does not know what to fix.
 - Evidence: Playwright error context of the run (alert text "The visit is incomplete"); test `visits.spec.ts` "BUG-006 ..." (test.fixme); API body observed: fieldErrors.chiefComplaint.
 - Linked test case / requirement: TC-VIS-011, FR-VIS-004
-- Status / owner: Verified 2026-12-04 / Developer (see the evidence line of BUG-004: full end-to-end run of 2026-12-04, 246 tests, 244 passed, 0 failed, 2 skipped)
+- Status / owner: Verified 2026-12-04 / Developer (see the evidence line of BUG-004: full end-to-end run of 2026-12-04, 246 tests, 245 passed, 0 failed, 1 skipped in the final run, planning/demo-showcase/verify-e2e3.txt)
 - Fix: `visits/ui/form-errors.ts` `ToMessage` appends the server's field messages to the summary ("The visit is incomplete: Chief complaint is required before a note can be signed."). The texts are fixed server strings (field names/rules, never record values), so no PHI reaches the message.
 - Evidence: unit test `src/modules/visits/tests/form-errors.test.ts` (2 tests); Playwright `visits.spec.ts` "BUG-006 the sign-note error names the missing chief complaint" (`test.fixme` removed) passes.
 

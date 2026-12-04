@@ -91,6 +91,23 @@ describe('DispenseService (US-INV-004)', () => {
     expect(dispense(lineId, 4).totalQuantity).toBe(4);
   });
 
+  it('TC-INV-020 a controlled-flagged item (flag set directly in the database) cannot be dispensed (BR-INV-06)', () => {
+    const batch = InsertBatch(harness, itemId, 40, 10);
+    // The table CHECK (is_controlled = 0) normally makes such a row impossible; switch it off for this statement only
+    // so the service guard itself (defence in depth) is exercised.
+    expect(() => harness.db.prepare('UPDATE inventory_items SET is_controlled = 1 WHERE id = ?').run(itemId)).toThrow(/CHECK/);
+    harness.db.exec('PRAGMA ignore_check_constraints = ON');
+    harness.db.prepare('UPDATE inventory_items SET is_controlled = 1 WHERE id = ?').run(itemId);
+    harness.db.exec('PRAGMA ignore_check_constraints = OFF');
+    const lineId = Setup();
+    expect(() => dispense(lineId, 1)).toThrowError(
+      expect.objectContaining({ status: 422, message: expect.stringContaining('Controlled items cannot be dispensed') }),
+    );
+    expect(QuantityOf(harness, batch)).toBe(10);
+    expect(Count(harness, 'dispensations')).toBe(0);
+    expect(harness.callbackCalls).toEqual([]);
+  });
+
   it('rejects lines without a catalogue item or with an unknown item', () => {
     InsertBatch(harness, itemId, 40, 50);
     expect(() => dispense(Setup({ itemId: null }), 1)).toThrowError(expect.objectContaining({ status: 422 }));

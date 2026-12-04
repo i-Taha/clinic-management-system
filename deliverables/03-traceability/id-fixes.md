@@ -1,6 +1,6 @@
 # ID fixes and additions (tester agent)
 
-Status: made by the tester agent, **pending owner approval** (change log entry CHG-013). Nothing here changes product behaviour, code, test automation or any "Last result" cell. Generated from the actual edits; the consistency check is `node deliverables/03-traceability/tools/build-rtm.mjs`.
+Status: made by the tester agent, **pending owner approval** (change log entry CHG-013). The edits described here changed no product behaviour or code; the "Last result" cells were rewritten afterwards by `update-results.mjs` (see section 7). Generated from the actual edits; the consistency check is `node deliverables/03-traceability/tools/build-rtm.mjs`.
 
 ## 1. Summary
 
@@ -10,7 +10,7 @@ Status: made by the tester agent, **pending owner approval** (change log entry C
 | ACs naming a TC of another story | 47 | 0 |
 | ACs with a correct, existing TC of the same story | 152 of 210 | 210 of 210 |
 | ACs whose reference text changed (including added second cases) | - | 157 |
-| Test cases in the catalogue | 249 | 302 |
+| Test cases in the catalogue | 249 | 303 (302 added by this work plus a row for TC-ACC-000, added later) |
 | Cross-cutting cases with a guardrail / NFR id in "Story / Req" | 0 of 35 (placeholder `G-xx / NFR`) | 35 of 35 |
 | Stories with fewer cases than ACs | 8 | 1 (US-APT-006: 3 cases, 4 ACs; AC-3 and AC-4 are both covered by TC-APT-022) |
 
@@ -180,7 +180,7 @@ Only the TC reference inside the parentheses of the AC line changed. The AC text
 | specs/ba/acceptance-criteria.md | AC-SET-006-2 | TC-SET-016 | TC-SET-018 | Named TC belongs to US-SET-005; re-pointed to the case of its own story that tests this AC |
 | specs/ba/acceptance-criteria.md | AC-SET-006-3 | TC-SET-017 | TC-SET-019 | Named TC was in the same story but tests a different behaviour; re-pointed to the case that matches the AC text (new case added) |
 
-## 3. Test cases added (all "Not run")
+## 3. Test cases added (53 cases; they were "Not run" when added, all now carry real results from 2026-12-04, see the case files)
 
 Same table format and columns as the existing rows; IDs continue each file's numbering; each case is placed under its story heading. Where an AC is ambiguous the note is in the Expected result cell ("Note: ...").
 
@@ -533,10 +533,10 @@ These ACs now point at an existing case whose title or steps cover the AC only i
 ## 7. Remaining findings
 
 - **ACs naming a missing TC or a TC of another story: 0.**
-- Playwright title `TC-ACC-000` (scanner sanity test in `testing/automation/tests/accessibility.spec.ts`) has no case in the catalogue. It is an automated-test-only ID; not changed because `testing/automation` belongs to another agent. Owner decision: add a case row (no result recorded) or rename the test.
+- Resolved: `TC-ACC-000` (scanner sanity test) now has a case row in `tc-accessibility.md`; the catalogue has 303 cases.
 - 48 cases that have a story are named by no AC of their own story (extra coverage such as boundary and RBAC variants). That is information, not an error; the full list is in `coverage-summary.md` 2.4.
 - Story US-APT-006 has 3 cases for 4 ACs; TC-APT-022 covers both AC-3 and AC-4 (see section 6).
 - The partial matches in section 6 need an owner or BA decision.
-- New cases reference several `data.json` keys that do not exist yet (marked "key to be added" in the cases: for example a second doctor account, a controlled-flagged drug and item, a card-decline payment, conflict and deactivation message keys). `testing/automation/testdata/data.json` was not touched.
-- `deliverables/02-ai-test-design/test-cases-catalogue.md` is a copy made before these changes (249 cases, old Story / Req cells); it is outside this task's edit scope and now lags the case files.
-- "Last result" cells are unchanged; the 53 new cases are "Not run" until the next full run.
+- Resolved: the `data.json` keys the new cases needed now exist (second doctor account, controlled and deactivated probe items, decline outcome, conflict message); the "key to be added" notes were removed from the case rows.
+- Resolved: `deliverables/02-ai-test-design/test-cases-catalogue.md` is regenerated from the case files (303 cases) by `build-test-design-docs.mjs`.
+- Superseded: the "Last result" cells were later rewritten by `update-results.mjs` from the 2026-12-04 runs (286 Passed, 8 Passed in part, 4 Covered by PERF-2, 3 Manual, 2 Not run, 0 Failed). Passed means a real passing test carries the case id. Owner approval of CHG-013 is still pending.

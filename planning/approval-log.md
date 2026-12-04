@@ -1,6 +1,6 @@
 # APPROVAL LOG
 
-Rules: records are written only from the human's actual decision. Never fabricate. Silence, demos and completed tasks are not approval. Updated 2026-11-15 by the Project Manager: **only APR-001 and the APR-009 chat authorization are real decisions; everything else below is PENDING.**
+Rules: records are written only from the human's actual decision. Never fabricate. Silence, demos and completed tasks are not approval. Notes on APR-017, APR-018, APR-019 and DEC-16 refreshed 2026-12-04 with the evidence now available (still PENDING, nothing approved). Earlier update 2026-11-15 by the Project Manager: **only APR-001 and the APR-009 chat authorization are real decisions; everything else below is PENDING.**
 
 ## Gates and approvals
 | Approval ID | Stage / Gate | Deliverables reviewed | Decision | Feedback | Date | Pending actions |
@@ -21,9 +21,9 @@ Rules: records are written only from the human's actual decision. Never fabricat
 | APR-014 | Gate 8, Sprint 4 | Billing and safety | PENDING | | | CQ-019, void role |
 | APR-015 | Gate 8, Sprint 5 | Pharmacy, audit, backup | PENDING | | | CQ-018, near-expiry |
 | APR-016 | Gate 8, Sprint 6 | Reports, restore, toggles | PENDING | | | |
-| APR-017 | Gate 8, Sprint 7 (hardening: INTEGRATION-1, E2E-1, PERF-1, FIX-1) | Test and fix passes | PENDING | | | Performance budget misses; load not re-measured |
-| APR-018 | Gate 9 (QA results) | Test execution report TER-001 (stale after FIX-1), performance report | PENDING | | | Refresh report; security tests |
-| APR-019 | Gate 10 (demo) | Final demo | NOT_STARTED | | | Demo not given beyond S0 login page check |
+| APR-017 | Gate 8, Sprint 7 (hardening: INTEGRATION-1, E2E-1, PERF-1, FIX-1) | Test and fix passes | PENDING | | | Evidence now available (2026-12-04): Vitest 1,253 passed; Playwright 246 tests, 245 passed, 1 skipped; PERF-2 re-measured 25 users, all budgets met except login p95 318 ms vs 300 ms; BUG-004..006 verified, BUG-007/008 fixed. Not measured: above 25 users, 30-min soak, 50,000 patients. Still PENDING; no approval given |
+| APR-018 | Gate 9 (QA results) | Test execution report TER-001 (stale after FIX-1), performance report | PENDING | | | Evidence now available (2026-12-04): TER-003 added to `testing/test-execution-report.md`; 303 cases with last results from real runs (286 Passed, 8 in part, 4 covered by PERF-2, 3 manual, 2 not run, 0 failed); security cases automated in E2E-2; `deliverables/07-test-execution/`. Still PENDING; no approval given. Passed means a real passing test carries the case id (not that the test asserts everything in the case). Of the 286 Passed cases: 128 rest on unit tests only, 16 UI-targeted cases have no end-to-end test, 50 share their tests with other case ids. 8 more are Passed in part. |
+| APR-019 | Gate 10 (demo) | Final demo | NOT_STARTED | | | Demo materials ready (2026-12-04): one-click launcher, credentials file, demo script, showcase `demo` user (CHG-014 pending); `deliverables/10-final-demonstration/`. Demo not yet given to the owner; still NOT_STARTED |
 | APR-020 | Gate 11 (GitHub push) | Pre-push checks, private repository | NOT_STARTED | | | **Nothing is pushed.** Needs explicit human approval |
 
 ## Decisions and confirmations awaiting the human (all PENDING; none decided)
@@ -44,6 +44,6 @@ Rules: records are written only from the human's actual decision. Never fabricat
 | DEC-13 | CHG-001 re-sequencing and CHG-002 to CHG-012 | `change-log.md` | All implemented, none approved |
 | DEC-14 | DPAPI key wrapping vs file ACL plus BitLocker (KI-17) | Security design 7 | Not implemented; file with best-effort ACL |
 | DEC-15 | Naming-rule interpretation (KI-20) | S0 | Narrowed rule in place |
-| DEC-16 | Waive or keep the 300 ms login budget (PBKDF2), accept budget misses, or fund a hardening sprint | PERF-1 and FIX-1 | Budgets missed; load not re-measured after fixes |
+| DEC-16 | Waive or keep the 300 ms login budget (PBKDF2), accept budget misses, or fund a hardening sprint | PERF-1 and FIX-1 | PERF-1 budgets missed; PERF-2 (2026-12-04, 25 users) re-measured after the fixes: all met except login p95 318 ms vs 300 ms (PBKDF2 600,000 iterations by design, KI-01; was 464 ms, difference is machine state). Recommendation unchanged: waive the login budget. Nothing above 25 users, no soak, no 50,000-patient volume measured. Still undecided |
 | DEC-17 | AC-VIS-004-1 (signing completes visit?), no-show default, queue refresh 10 s vs 30 s, tax rounding mode | CHG-012 | Implemented as noted in the change log |
 | DEC-18 | State for retention law (CQ-012); audit retention and archival | RISK-11 | Retention configurable; default 10 years; no purge |

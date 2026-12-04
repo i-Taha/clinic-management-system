@@ -19,6 +19,9 @@ This folder presents the requirement side of the Clinic Management System (CMS) 
 | Story points | 230 |
 | Functional requirements (FR) in `requirements.md` | 65 |
 | Acceptance criteria | 210 |
+| Test cases written for them (`testing/test-cases/`) | 303 (see `../02-ai-test-design/`) |
+
+Re-checked by script on 2026-12-04 against `specs/ba/user-stories.md`, `acceptance-criteria.md` and `requirements.md` (65 stories, 230 points, 65 FR, 210 AC); the counts did not change since the first version of this folder. Every AC names a test case that exists and belongs to its story (`../03-traceability/coverage-summary.md`).
 
 ## How to read
 

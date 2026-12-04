@@ -100,6 +100,11 @@ describe('seed runner hook and synthetic data', () => {
     expect(a).toEqual(b);
     expect(a.phone).toMatch(/^555-01\d\d$/);
     expect(a.email.endsWith('@example.com')).toBe(true);
+    // TC-TS-010: scan 200 generated people for SSN-shaped values and for phone numbers outside the reserved range.
+    const generated = CreateSyntheticGenerator(99);
+    const people = Array.from({ length: 200 }, (_unused, index) => generated.Person(index));
+    expect(JSON.stringify(people)).not.toMatch(/\b\d{3}-\d{2}-\d{4}\b/);
+    for (const person of people) expect(person.phone).toMatch(/^555-01\d\d$/);
     db.close();
   });
 });

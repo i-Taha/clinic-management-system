@@ -107,6 +107,7 @@ const tcs = []; // {id,file,line,storyCell,story,xref,fr,title,type,pri,pre,auto
 }
 function normResult(r) {
   if (/^Passed in part/i.test(r)) return 'Passed in part'; if (/^Passed/i.test(r)) return 'Passed'; if (/^Skipped/i.test(r)) return 'Skipped';
+  if (/^Failed/i.test(r)) return 'Failed'; if (/^Covered by PERF/i.test(r)) return 'Covered by PERF-2'; if (/^Manual/i.test(r)) return 'Manual / not automatable';
   if (/^Defect/i.test(r)) return 'Defect-linked'; if (/^Not run/i.test(r)) return 'Not run'; return 'Other: ' + r;
 }
 // Guardrails and NFR ids
@@ -246,6 +247,8 @@ const autoPw = goodTcs.filter((t) => pwBy[t.id]); const autoVt = goodTcs.filter(
 const autoAny = goodTcs.filter((t) => pwBy[t.id] || vtBy[t.id]); const autoNone = goodTcs.filter((t) => !pwBy[t.id] && !vtBy[t.id]);
 const storyTcs = goodTcs.filter((t) => t.story), crossTcs = goodTcs.filter((t) => t.cross);
 const resultCounts = counts(goodTcs.map((t) => t.resultNorm));
+const lastResultsSummary = JSON.parse(read('deliverables/03-traceability/last-results-summary.json')); // written by update-results.mjs
+const evidenceStatement = lastResultsSummary.evidenceStatement || 'Passed means a real passing test carries the case id.';
 
 // ---------- RTM.md ----------
 let R = [];
@@ -261,12 +264,12 @@ R.push(`# Requirements Traceability Matrix (RTM)`, '',
   `| Test cases whose ID appears in a Playwright title | ${autoPw.length} of ${goodTcs.length} |`, `| Test cases whose ID appears in a Vitest title | ${autoVt.length} of ${goodTcs.length} |`,
   `| Test cases with no automated reference at all | ${autoNone.length} |`,
   `| Last result recorded in the case files | ${resultCounts.map(([k, v]) => `${k}: ${v}`).join(', ')} |`, '',
-  '**Result evidence.** "Last result" is copied from the case files and is not recomputed here. Cases added after the E2E-1 run (2026-11-15) are "Not run" until the next full run refreshes the case files.', '',
+  '**Result evidence.** "Last result" is copied from the case files; those cells are written by `deliverables/03-traceability/tools/update-results.mjs` from the Playwright junit (2026-12-04) and the vitest JSON (2026-12-04), never by hand. Run that script before this one. ' + evidenceStatement, '',
   '## 2. Legend and ID conventions', '',
   '- `AC-<MOD>-NNN-n`: acceptance criterion n of story `US-<MOD>-NNN` (or `TS-NNN`). Each AC names one or more test cases in its parentheses; the AC-to-TC link is verified against the case files (section 2 of `coverage-summary.md`).',
   '- A test case belongs to a story through the **"Story / Req" column of its case file** (authoritative). Cross-cutting cases (SEC, ACC, ISO, DEP, PRF) hold guardrail / NFR ids (`G-nn`, `NFR-nnn`) in that column instead of a story.',
   '- "Automated" = the TC ID appears in a Playwright `test(...)` title (spec file shown). "Unit/API" = the ID appears in a Vitest `it(...)` title under `src/`.',
-  '- Result values: Passed, Passed in part, Skipped, Defect-linked, Not run (as recorded).', '',
+  '- Result values: Passed, Passed in part, Failed, Skipped, Covered by PERF-2, Manual / not automatable, Not run (as recorded; Defect-linked kept for old cells).', '',
   `## 3. Requirement-level matrix (${frs.length} rows)`, '');
 for (const [code, name] of MODULES) {
   const rows = frs.filter((f) => f.module === code); if (!rows.length) continue;
@@ -297,7 +300,7 @@ R.push('', '## 5. Source conventions that affect the matrix', '',
   '| 2 | Technical stories TS-001..007 own the cases `TC-TS-nnn`; the `TC-DEP`, `TC-ISO`, `TC-ACC`, `TC-PRF`, `TC-SEC` cases are cross-cutting and cite G-/NFR- ids. | Linked by the "Story / Req" column. |',
   '| 3 | Playwright titles start with the TC ID; a test is linked to every TC ID in its title. Titles without a TC ID are listed in `coverage-summary.md`. | Static scan of `test(` titles, so loops count once. |',
   '| 4 | Vitest titles that contain a TC ID are linked the same way (static scan of `it(` titles). | File-level reference in the "Vitest" column. |',
-  '| 5 | Result vocabulary in the case files is free text. | Normalised to Passed / Passed in part / Skipped / Defect-linked / Not run; original text kept in `rtm.csv`. |', '');
+  '| 5 | Result vocabulary in the case files is free text. | Normalised to Passed / Passed in part / Failed / Skipped / Covered by PERF-2 / Manual / not automatable / Not run; original text kept in `rtm.csv`. |', '');
 fs.writeFileSync(path.join(OUT, 'RTM.md'), R.join('\n'), 'utf8');
 
 // ---------- rtm.csv ----------
@@ -355,10 +358,10 @@ S.push('### 4.2 Cases with no automated reference', '', 'Grouped by prefix; the 
 for (const p of [...new Set(autoNone.map((t) => t.id.split('-').slice(0, 2).join('-')))]) { const l = autoNone.filter((t) => t.id.startsWith(p + '-')); S.push(`- **${p}** (${l.length}): ${compress(l.map((t) => t.id))}`); }
 S.push('', '### 4.3 Playwright tests without a TC ID in the title', ''); if (pwNoId.length) tbl(['File', 'Line', 'Title'], pwNoId.map((t) => [path.basename(t.file), t.line, cut(t.title, 90)])); else S.push('None.', '');
 S.push('### 4.4 Skipped or fixme Playwright tests', ''); { const sk = pw.filter((t) => t.kind !== 'test'); if (sk.length) tbl(['File', 'Line', 'Kind', 'Title'], sk.map((t) => [path.basename(t.file), t.line, t.kind, cut(t.title, 80)])); else S.push('None.', ''); }
-S.push('## 5. Results and defects', '', 'Results are copied from the case files and were not refreshed by this script. Cases added since the last full run show "Not run".', '');
+S.push('## 5. Results and defects', '', 'Results are copied from the case files (refreshed by update-results.mjs from the 2026-12-04 Playwright and vitest results; this script does not change them). ' + evidenceStatement, '');
 tbl(['Recorded last result', 'Cases'], resultCounts);
 tbl(['Defect', 'Severity', 'Area', 'Status in bug log', 'Linked cases'], Object.values(bugs).map((b) => [b.id, b.sev, b.area, b.status, [...new Set([...b.tcs, ...goodTcs.filter((t) => (t.result.match(/BUG-\d+/g) || []).includes(b.id)).map((t) => t.id)])].join(', ') || '-']));
-S.push('## 6. Out of the RTM scope', '', '- Execution of security, performance (JMeter/NBomber), isolation and deployment cases is not reported in the test execution report (TER-001 covers the E2E UI suite only).', '- The RTM links by ID and by static title scan; it does not prove that a test asserts what its case describes (partial coverage of an AC by its case is noted in `id-fixes.md`).', '');
+S.push('## 6. Out of the RTM scope', '', '- Performance cases are shown as "Covered by PERF-2" only where PERF-2 measured the budget; their evidence is the run ids in the case cell, not an automated test in this repository.', '- The RTM links by ID and by static title scan; it does not prove that a test asserts what its case describes (partial coverage of an AC by its case is noted in `id-fixes.md`).', '');
 fs.writeFileSync(path.join(OUT, 'coverage-summary.md'), S.join('\n'), 'utf8');
 
 // ---------- console ----------

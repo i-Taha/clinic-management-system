@@ -1,0 +1,73 @@
+﻿{
+ "generatedBy": "deliverables/03-traceability/tools/update-results.mjs",
+ "date": "2026-12-04",
+ "dry": false,
+ "sources": {
+  "playwright": "testing/automation/test-results/junit.xml",
+  "vitest": "planning/demo-showcase/vitest-results.json",
+  "manual": "testing/automation/tools/non-automated.json",
+  "perf": "planning/module-reports/PERF-2.md"
+ },
+ "playwright": {
+  "tests": 246,
+  "passed": 245,
+  "failed": 0,
+  "skipped": 1,
+  "junitHeader": {
+   "tests": 246,
+   "failures": 0,
+   "skipped": 1
+  }
+ },
+ "vitest": {
+  "files": 103,
+  "tests": 1253,
+  "passed": 1253,
+  "failed": 0,
+  "skipped": 0
+ },
+ "cases": 303,
+ "cellsChanged": 1,
+ "evidenceStatement": "Passed means a real passing test carries the case id (not that the test asserts everything in the case). Of the 286 Passed cases: 127 rest on unit tests only, 16 UI-targeted cases have no end-to-end test, 51 share their tests with other case ids. 8 more are Passed in part.",
+ "evidence": {
+  "passedLabel": 286,
+  "e2eAndUnit": 97,
+  "e2eOnly": 62,
+  "unitOnly": 127,
+  "uiTargetUnitOnly": [
+   "TC-APT-004",
+   "TC-APT-018",
+   "TC-AUT-034",
+   "TC-AUT-025",
+   "TC-AUT-028",
+   "TC-INV-018",
+   "TC-DEP-002",
+   "TC-PAT-031",
+   "TC-PAT-032",
+   "TC-PAT-023",
+   "TC-RX-007",
+   "TC-RX-008",
+   "TC-RPT-004",
+   "TC-RPT-006",
+   "TC-RPT-008",
+   "TC-VIS-017"
+  ],
+  "uiPlusApiTargetUnitOnly": 20,
+  "sharedTestsOnly": 51,
+  "singleTest": 160
+ },
+ "storyStatusCounts": {
+  "In progress": 9,
+  "Passed": 56
+ },
+ "byResult": {
+  "Passed": 286,
+  "Passed in part": 8,
+  "Manual": 3,
+  "Covered by PERF-2": 4,
+  "Not run": 2
+ },
+ "casesWithSeveralTests": "128 cases (all must pass; 2 not fully passed)",
+ "downgradedFromPassed": "8 (TC-APT-016, TC-BIL-027, TC-BIL-028, TC-TS-020, TC-TS-023, TC-TS-012, TC-TS-024, TC-SET-019)",
+ "tcIdsInTestsButNotInCatalogue": []
+}

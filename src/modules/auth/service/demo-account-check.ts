@@ -20,6 +20,12 @@ export class DemoAccountCheck {
 
   async Run(): Promise<string[]> {
     this.findings.clear();
+    if (this.deps.config.demoShowcaseEnabled) {
+      this.deps.logger.Warn(
+        'SECURITY: DEMO_SHOWCASE_ENABLED is on; the showcase demo account is active. Use only for local demos.',
+        { nodeEnv: this.deps.config.nodeEnv },
+      );
+    }
     for (const demo of DEMO_USERS) {
       const user = this.users.FindByUsername(demo.username);
       if (!user || user.isActive !== 1) continue;

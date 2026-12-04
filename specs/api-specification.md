@@ -139,8 +139,8 @@ Status: DRAFT v0.1 · Gate 3. Base URL `http://127.0.0.1:<port>/api/v1` (health 
 | GET | `/invoices/:id` | billing.read | B,A | → invoice with lines, payments, balance |
 | PATCH | `/invoices/:id` | invoices.create | B | draft only: lines, `{discountCents,discountReason}` (limit `billing.maxDiscountPercent`) |
 | POST | `/invoices/:id/issue` | invoices.issue | B | → issued invoice (totals frozen) |
-| POST | `/invoices/:id/void` | invoices.void | A,B | `{reason}` only if no payments |
-| POST | `/invoices/:id/payments` | payments.record | B | `{method: cash|card_simulated, amountCents, reference?}` → payment; 409 OVERPAYMENT. **Never accepts card numbers** (rejected with VALIDATION_FAILED if PAN-like data detected) |
+| POST | `/invoices/:id/void` | invoices.void | A,B | `{reason}` only if no payments. Roles: as built, Admin and Billing Clerk; business rule BR-BIL-07 says Admin only. OPEN owner decision DEC-10 (see TC-BIL-027) |
+| POST | `/invoices/:id/payments` | payments.record | B | `{method: cash|card_simulated, amountCents, reference?}` → payment; 409 OVERPAYMENT. **Never accepts card numbers** (rejected with VALIDATION_FAILED if PAN-like data detected). For `card_simulated` the test-only `cardToken` `SIM-APPROVE[-x]` or `SIM-DECLINE[-x]` selects the simulated outcome (other values are rejected by validation); a decline records no payment and leaves the balance unchanged (TC-BIL-029) |
 | GET | `/invoices/:id/print` | billing.print | B,A | printable invoice/receipt |
 | POST | `/payments/:id/refunds` | refunds.request | B | `{amountCents,reason}` → refund (requested) |
 | GET | `/refunds` | refunds.approve | A | `?status=requested` |
@@ -149,7 +149,7 @@ Status: DRAFT v0.1 · Gate 3. Base URL `http://127.0.0.1:<port>/api/v1` (health 
 ## 10. M7 INV
 | Method | Path | Permission | Roles | Request / Response |
 |--------|------|-----------|-------|--------------------|
-| GET · POST | `/inventory/items` | inventory.read / inventory.manage | P,A,D(read catalogue) | `?q,category,lowStock` / `{sku,name,category,unit,reorderLevel}` |
+| GET · POST | `/inventory/items` | inventory.read / inventory.manage | P,A,D(read catalogue) | `?q,category,lowStock` / `{sku,name,category,unit,reorderLevel}`; `isControlled: true` is refused with 422 BR-INV-06 (controlled items are not supported in this version; the table also has CHECK is_controlled = 0, so a controlled item can never be stored or dispensed; TC-INV-020) |
 | PATCH | `/inventory/items/:id` | inventory.manage | P | fields, `isActive` |
 | GET · POST | `/inventory/items/:id/batches` | inventory.read / inventory.manage | P,A | batches / `{batchNumber,expiryDate,quantity,unitCostCents?}` (stock-in) |
 | POST | `/inventory/stock/adjust` | inventory.manage | P | `{batchId,quantityDelta,reason}` (reason mandatory) |

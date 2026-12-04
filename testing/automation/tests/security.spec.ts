@@ -161,6 +161,7 @@ test.describe('Security checks against the running application @sec @G-06 @G-16'
     const logsDir = join(process.env.UI_DATA_DIR ?? '', checks.logsFolder);
     const files = existsSync(logsDir) ? readdirSync(logsDir) : [];
     test.info().annotations.push({ type: 'log-files-scanned', description: String(files.length) });
+    expect(files.length, 'at least one log file must exist and be scanned (R2-09)').toBeGreaterThan(0);
     for (const file of files) {
       const content = readFileSync(join(logsDir, file), 'utf8');
       for (const secret of secrets) expect(content, `${file} contains a secret`).not.toContain(secret);
@@ -184,6 +185,10 @@ test.describe('Security checks against the running application @sec @G-06 @G-16'
         expect(response.status()).toBeLessThan(500);
         ExpectNoLeak(await response.text());
       }
+      // The unknown-id answer is a normal JSON error that carries the correlation id (meta.requestId) and a plain message.
+      const unknown = (await responses[1]?.json()) as { error?: { message?: string }; meta?: { requestId?: string } };
+      expect(unknown.meta?.requestId, 'error responses carry a correlation id').toBeTruthy();
+      expect(unknown.error?.message).toBeTruthy();
     } finally {
       await RawHttp.Close(session);
     }

@@ -75,7 +75,7 @@ describe('US-PAT-003 edit with change history', () => {
     expect(kit.audits.length).toBe(before);
   });
 
-  it('TC-PAT-011/AC-003-2: MRN is read-only (unknown key rejected) and invalid edits leave data unchanged (TC-PAT-029)', async () => {
+  it('TC-PAT-011 TC-PAT-029: MRN is read-only (unknown key rejected) and invalid edits leave data unchanged (AC-003-2)', async () => {
     const { id, mrn } = await Register(kit);
     expect((await As(kit, 'receptionist').patch(`/patients/${id}`).send({ mrn: 'MRN-000099' })).status).toBe(
       400,
@@ -176,7 +176,7 @@ describe('US-PAT-006 deactivate / reactivate (soft)', () => {
     );
   });
 
-  it('TC-PAT-022/AC-006-3: blocked while future appointments exist (check registered by APT) (TC-PAT-034)', async () => {
+  it('TC-PAT-034: deactivation is blocked while future appointments exist (AC-006-3, check registered by APT)', async () => {
     const { id } = await Register(kit);
     const services = (await import('..')).RegisterFutureAppointmentCheck;
     services(() => true);
@@ -198,7 +198,7 @@ describe('US-PAT-006 deactivate / reactivate (soft)', () => {
     ).toBe(409);
   });
 
-  it('G-07: there is no delete route; the database refuses a hard delete', async () => {
+  it('TC-PAT-022: there is no delete route (404) and the database refuses a hard delete (G-07)', async () => {
     const { id } = await Register(kit);
     expect((await As(kit, 'admin').del(`/patients/${id}`)).status).toBe(404);
     expect(() => kit.db.prepare('DELETE FROM patients WHERE id = ?').run(id)).toThrow(/cannot be deleted/);

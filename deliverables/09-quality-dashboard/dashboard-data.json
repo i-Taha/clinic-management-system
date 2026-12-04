@@ -1,301 +1,705 @@
 {
   "generatedOn": "2026-12-04",
-  "generatedNote": "Generated from recorded files on 2026-12-04. No test was run to produce this dashboard.",
+  "generatedNote": "Generated on 2026-12-04 by deliverables/09-quality-dashboard/tools/build-dashboard-data.mjs from the project files. No test was run to produce it; it reads the recorded results (Playwright junit.xml, vitest JSON, PERF-2).",
   "coverage": {
     "requirementsFR": {
       "value": 65,
-      "source": "CLINIC\\specs\ba\requirements.md (65 distinct FR ids, counted by script)",
-      "note": "the old traceability matrix covers 58 FR ids for the 58 functional stories; technical stories TS-001..007 carry the other 7"
+      "source": "specs/ba/requirements.md (distinct FR ids)"
     },
     "stories": {
       "value": 65,
       "functional": 58,
       "technical": 7,
-      "withAtLeastOneTestCase": 65,
-      "source": "CLINIC\\testing\\traceability-matrix.md (parsed by script)"
+      "points": 230,
+      "source": "specs/ba/user-stories.md"
     },
     "acceptanceCriteria": {
       "value": 210,
-      "source": "CLINIC\\specs\ba\u0007cceptance-criteria.md (210 distinct AC ids, counted by script)",
-      "matrixRangesCount": 133,
-      "note": "the old traceability matrix lists 133 criteria for the 58 functional stories (from AC ranges that are stale); the specification file lists 210 including the technical stories"
+      "withCorrectCase": 210,
+      "source": "specs/ba/acceptance-criteria.md; deliverables/03-traceability/rtm.csv and coverage-summary.md"
     },
     "testCases": {
-      "value": 249,
-      "storyLinked": 214,
-      "crossCutting": 35,
-      "source": "CLINIC\\testing\\test-cases\\*.md (parsed by script)"
+      "value": 303,
+      "storyLinked": 267,
+      "crossCutting": 36,
+      "source": "testing/test-cases/tc-*.md"
     },
-    "testCasesAutomationTarget": {
-      "value": 247,
-      "manualOnly": 1,
-      "manualPlusScript": 1,
-      "source": "CLINIC\\testing\\test-cases\\*.md (parsed by script)",
-      "note": "column Automation of the case files; 247 have an automated target"
+    "storiesByStatus": {
+      "In progress": 9,
+      "Passed": 56,
+      "withAtLeastOneCase": 65,
+      "source": "testing/traceability-matrix.md"
     },
-    "testCasesLastResult": {
-      "passed": 114,
-      "passedInPart": 1,
-      "skipped": 1,
-      "defect": 1,
-      "notRun": 132,
-      "source": "CLINIC\\testing\\test-cases\\*.md (parsed by script)",
-      "note": "last-result cells written before FIX-1, partly stale"
+    "automation": {
+      "playwright": 161,
+      "vitest": 133,
+      "manual": 9,
+      "none": 0,
+      "source": "testing/automation-coverage-map.md"
     },
-    "storiesByTraceStatus": {
-      "Planned": 14,
-      "Failed": 4,
-      "In progress": 37,
-      "Passed": 10,
-      "source": "CLINIC\\testing\\traceability-matrix.md (parsed by script)",
-      "note": "pre-FIX-1 statuses, partly stale (4 Failed refer to fixed bugs)"
-    },
-    "automatedTests": {
-      "vitest": 1209,
-      "playwrightE2E": 211,
-      "source": "see suites"
+    "rtm": {
+      "csvRows": 303,
+      "consistencyClean": true,
+      "acsWithCorrectCase": 210,
+      "casesNotInPlaywrightTitle": 142,
+      "casesWithNoStaticReference": 14,
+      "playwrightStaticTitles": 178,
+      "playwrightCasesByTitle": 161,
+      "vitestCasesByTitle": 215,
+      "source": "deliverables/03-traceability/rtm.csv and coverage-summary.md"
     }
+  },
+  "lastResult": {
+    "evidenceStatement": "Passed means a real passing test carries the case id (not that the test asserts everything in the case). Of the 286 Passed cases: 127 rest on unit tests only, 16 UI-targeted cases have no end-to-end test, 51 share their tests with other case ids. 8 more are Passed in part.",
+    "evidence": {
+      "passedLabel": 286,
+      "e2eAndUnit": 97,
+      "e2eOnly": 62,
+      "unitOnly": 127,
+      "uiTargetUnitOnly": [
+        "TC-APT-004",
+        "TC-APT-018",
+        "TC-AUT-034",
+        "TC-AUT-025",
+        "TC-AUT-028",
+        "TC-INV-018",
+        "TC-DEP-002",
+        "TC-PAT-031",
+        "TC-PAT-032",
+        "TC-PAT-023",
+        "TC-RX-007",
+        "TC-RX-008",
+        "TC-RPT-004",
+        "TC-RPT-006",
+        "TC-RPT-008",
+        "TC-VIS-017"
+      ],
+      "uiPlusApiTargetUnitOnly": 20,
+      "sharedTestsOnly": 51,
+      "singleTest": 160
+    },
+    "counts": {
+      "Passed": 286,
+      "Passed in part": 8,
+      "Manual / not automatable": 3,
+      "Covered by PERF-2": 4,
+      "Not run": 2
+    },
+    "total": 303,
+    "passedDates": {
+      "2026-12-04": 286
+    },
+    "source": "testing/test-cases/tc-*.md (written by deliverables/03-traceability/tools/update-results.mjs)"
   },
   "suites": [
     {
       "id": "vitest",
       "name": "Unit and API (Vitest)",
-      "total": 1209,
-      "passed": 1209,
+      "total": 1253,
+      "passed": 1253,
       "failed": 0,
       "skipped": 0,
-      "files": 98,
-      "date": "2026-11-15",
-      "duration": "not measured",
-      "source": "CLINIC\\planning\\module-reports\\FIX-2.md",
-      "history": [
-        {
-          "run": "INTEGRATION-1",
-          "files": 94,
-          "tests": 1184
-        },
-        {
-          "run": "FIX-1",
-          "files": 97,
-          "tests": 1198
-        },
-        {
-          "run": "FIX-2",
-          "files": 98,
-          "tests": 1209
-        }
-      ]
+      "files": 103,
+      "date": "2026-12-04",
+      "duration": "66.6 s of test time",
+      "source": "planning/demo-showcase/vitest-results.json"
     },
     {
       "id": "e2e",
-      "name": "E2E UI (Playwright TypeScript, POM)",
-      "total": 211,
-      "passed": 210,
+      "name": "E2E UI (Playwright, POM, Chromium)",
+      "total": 246,
+      "passed": 245,
       "failed": 0,
       "skipped": 1,
-      "date": "2026-11-15",
-      "duration": "5.9 min (FIX-2 run)",
-      "source": "CLINIC\\planning\\module-reports\\FIX-2.md; CLINIC\\planning\\module-reports\\FIX-1.md",
-      "history": [
-        {
-          "run": "E2E-1 final run A",
-          "passed": 199,
-          "skipped": 12
-        },
-        {
-          "run": "FIX-1",
-          "passed": 210,
-          "skipped": 1
-        },
-        {
-          "run": "FIX-2",
-          "passed": 210,
-          "skipped": 1
-        }
-      ]
+      "files": 21,
+      "date": "2026-12-04",
+      "duration": "5.4 min",
+      "source": "testing/automation/test-results/junit.xml"
+    },
+    {
+      "id": "cases",
+      "name": "Test cases (last result in the case files)",
+      "total": 303,
+      "passed": 286,
+      "failed": 0,
+      "skipped": 0,
+      "notPassed": 17,
+      "date": "2026-12-04",
+      "duration": "not applicable",
+      "source": "testing/test-cases/tc-*.md",
+      "note": "8 passed in part, 4 covered by PERF-2, 3 manual, 2 not run"
     }
   ],
+  "e2eBySpec": [
+    {
+      "spec": "accessibility.spec.ts",
+      "tests": 15,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 62.2
+    },
+    {
+      "spec": "account.spec.ts",
+      "tests": 6,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 12.2
+    },
+    {
+      "spec": "appointments.spec.ts",
+      "tests": 13,
+      "failed": 0,
+      "skipped": 1,
+      "seconds": 37
+    },
+    {
+      "spec": "audit.spec.ts",
+      "tests": 7,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 17
+    },
+    {
+      "spec": "auth.spec.ts",
+      "tests": 9,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 17.1
+    },
+    {
+      "spec": "billing.spec.ts",
+      "tests": 14,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 44.6
+    },
+    {
+      "spec": "data-driven/data-provider.spec.ts",
+      "tests": 4,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 0.2
+    },
+    {
+      "spec": "data-driven/login-data-driven.spec.ts",
+      "tests": 8,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 11.4
+    },
+    {
+      "spec": "inventory.spec.ts",
+      "tests": 12,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 34.2
+    },
+    {
+      "spec": "module-gaps.spec.ts",
+      "tests": 8,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 11.2
+    },
+    {
+      "spec": "patients.spec.ts",
+      "tests": 20,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 75.4
+    },
+    {
+      "spec": "prescriptions.spec.ts",
+      "tests": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 36.2
+    },
+    {
+      "spec": "rbac.spec.ts",
+      "tests": 43,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 77
+    },
+    {
+      "spec": "reports.spec.ts",
+      "tests": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 21.9
+    },
+    {
+      "spec": "security.spec.ts",
+      "tests": 10,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 8.9
+    },
+    {
+      "spec": "settings.spec.ts",
+      "tests": 8,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 24.3
+    },
+    {
+      "spec": "smoke/app-shell.spec.ts",
+      "tests": 7,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 15.1
+    },
+    {
+      "spec": "users.spec.ts",
+      "tests": 6,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 19.7
+    },
+    {
+      "spec": "ux-accessibility.spec.ts",
+      "tests": 12,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 33.4
+    },
+    {
+      "spec": "visits.spec.ts",
+      "tests": 22,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 51.4
+    },
+    {
+      "spec": "settings-modules.spec.ts",
+      "tests": 2,
+      "failed": 0,
+      "skipped": 0,
+      "seconds": 7.4
+    }
+  ],
+  "e2eByModule": {
+    "ACC": {
+      "tests": 27,
+      "passed": 27,
+      "skipped": 0,
+      "failed": 0
+    },
+    "AUT": {
+      "tests": 64,
+      "passed": 64,
+      "skipped": 0,
+      "failed": 0
+    },
+    "APT": {
+      "tests": 13,
+      "passed": 12,
+      "skipped": 1,
+      "failed": 0
+    },
+    "AUD": {
+      "tests": 7,
+      "passed": 7,
+      "skipped": 0,
+      "failed": 0
+    },
+    "BIL": {
+      "tests": 14,
+      "passed": 14,
+      "skipped": 0,
+      "failed": 0
+    },
+    "Shell, data-driven": {
+      "tests": 19,
+      "passed": 19,
+      "skipped": 0,
+      "failed": 0
+    },
+    "INV": {
+      "tests": 12,
+      "passed": 12,
+      "skipped": 0,
+      "failed": 0
+    },
+    "Module gaps": {
+      "tests": 8,
+      "passed": 8,
+      "skipped": 0,
+      "failed": 0
+    },
+    "PAT": {
+      "tests": 20,
+      "passed": 20,
+      "skipped": 0,
+      "failed": 0
+    },
+    "RX": {
+      "tests": 10,
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0
+    },
+    "RPT": {
+      "tests": 10,
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0
+    },
+    "SEC": {
+      "tests": 10,
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0
+    },
+    "SET": {
+      "tests": 10,
+      "passed": 10,
+      "skipped": 0,
+      "failed": 0
+    },
+    "VIS": {
+      "tests": 22,
+      "passed": 22,
+      "skipped": 0,
+      "failed": 0
+    }
+  },
+  "vitestByModule": {
+    "App shell": {
+      "files": 7,
+      "tests": 68,
+      "failed": 0
+    },
+    "APT": {
+      "files": 9,
+      "tests": 108,
+      "failed": 0
+    },
+    "AUD": {
+      "files": 5,
+      "tests": 55,
+      "failed": 0
+    },
+    "BIL": {
+      "files": 11,
+      "tests": 174,
+      "failed": 0
+    },
+    "AUT": {
+      "files": 9,
+      "tests": 104,
+      "failed": 0
+    },
+    "INV": {
+      "files": 9,
+      "tests": 113,
+      "failed": 0
+    },
+    "PAT": {
+      "files": 10,
+      "tests": 118,
+      "failed": 0
+    },
+    "RPT": {
+      "files": 5,
+      "tests": 85,
+      "failed": 0
+    },
+    "RX": {
+      "files": 11,
+      "tests": 138,
+      "failed": 0
+    },
+    "SET": {
+      "files": 7,
+      "tests": 128,
+      "failed": 0
+    },
+    "VIS": {
+      "files": 10,
+      "tests": 113,
+      "failed": 0
+    },
+    "Shared kernel": {
+      "files": 10,
+      "tests": 49,
+      "failed": 0
+    }
+  },
   "modules": [
     {
       "module": "AUT",
       "stories": 6,
-      "acs": 16,
-      "testCases": 28,
-      "catalogueCases": 28,
-      "casesPassedRecorded": 19,
-      "casesPassedInPart": 1,
-      "casesNotRun": 7,
+      "acs": 27,
+      "cases": 35,
+      "casesPassed": 35,
+      "casesInPart": 0,
+      "casesOther": 0,
+      "storiesPassed": 6,
+      "e2eTests": 64,
       "e2ePassed": 64,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 8
+      "vitestFiles": 9,
+      "vitestTests": 104
     },
     {
       "module": "PAT",
       "stories": 8,
-      "acs": 19,
-      "testCases": 27,
-      "catalogueCases": 27,
-      "casesPassedRecorded": 16,
-      "casesPassedInPart": 0,
-      "casesNotRun": 11,
+      "acs": 28,
+      "cases": 38,
+      "casesPassed": 37,
+      "casesInPart": 0,
+      "casesOther": 1,
+      "storiesPassed": 7,
+      "e2eTests": 20,
       "e2ePassed": 20,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 9
+      "vitestFiles": 10,
+      "vitestTests": 118
     },
     {
       "module": "APT",
       "stories": 6,
-      "acs": 13,
-      "testCases": 22,
-      "catalogueCases": 22,
-      "casesPassedRecorded": 7,
-      "casesPassedInPart": 0,
-      "casesNotRun": 14,
+      "acs": 21,
+      "cases": 26,
+      "casesPassed": 25,
+      "casesInPart": 1,
+      "casesOther": 0,
+      "storiesPassed": 5,
+      "e2eTests": 13,
       "e2ePassed": 12,
       "e2eSkipped": 1,
-      "e2eFailed": 0,
-      "vitestFiles": 9
+      "vitestFiles": 9,
+      "vitestTests": 108
     },
     {
       "module": "VIS",
       "stories": 6,
-      "acs": 14,
-      "testCases": 18,
-      "catalogueCases": 18,
-      "casesPassedRecorded": 11,
-      "casesPassedInPart": 0,
-      "casesNotRun": 7,
+      "acs": 17,
+      "cases": 23,
+      "casesPassed": 23,
+      "casesInPart": 0,
+      "casesOther": 0,
+      "storiesPassed": 6,
+      "e2eTests": 22,
       "e2ePassed": 22,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 10
+      "vitestFiles": 10,
+      "vitestTests": 113
     },
     {
       "module": "RX",
       "stories": 5,
-      "acs": 11,
-      "testCases": 15,
-      "catalogueCases": 15,
-      "casesPassedRecorded": 10,
-      "casesPassedInPart": 0,
-      "casesNotRun": 5,
+      "acs": 14,
+      "cases": 18,
+      "casesPassed": 18,
+      "casesInPart": 0,
+      "casesOther": 0,
+      "storiesPassed": 5,
+      "e2eTests": 10,
       "e2ePassed": 10,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 11
+      "vitestFiles": 11,
+      "vitestTests": 138
     },
     {
       "module": "BIL",
       "stories": 7,
-      "acs": 15,
-      "testCases": 25,
-      "catalogueCases": 25,
-      "casesPassedRecorded": 16,
-      "casesPassedInPart": 0,
-      "casesNotRun": 9,
+      "acs": 24,
+      "cases": 31,
+      "casesPassed": 29,
+      "casesInPart": 2,
+      "casesOther": 0,
+      "storiesPassed": 5,
+      "e2eTests": 14,
       "e2ePassed": 14,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 11
+      "vitestFiles": 11,
+      "vitestTests": 174
     },
     {
       "module": "INV",
       "stories": 5,
-      "acs": 13,
-      "testCases": 18,
-      "catalogueCases": 18,
-      "casesPassedRecorded": 13,
-      "casesPassedInPart": 0,
-      "casesNotRun": 5,
+      "acs": 17,
+      "cases": 20,
+      "casesPassed": 20,
+      "casesInPart": 0,
+      "casesOther": 0,
+      "storiesPassed": 5,
+      "e2eTests": 12,
       "e2ePassed": 12,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 9
+      "vitestFiles": 9,
+      "vitestTests": 113
     },
     {
       "module": "RPT",
       "stories": 5,
-      "acs": 9,
-      "testCases": 11,
-      "catalogueCases": 11,
-      "casesPassedRecorded": 5,
-      "casesPassedInPart": 0,
-      "casesNotRun": 6,
+      "acs": 11,
+      "cases": 15,
+      "casesPassed": 14,
+      "casesInPart": 0,
+      "casesOther": 1,
+      "storiesPassed": 4,
+      "e2eTests": 10,
       "e2ePassed": 10,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 4
+      "vitestFiles": 5,
+      "vitestTests": 85
     },
     {
       "module": "AUD",
       "stories": 4,
-      "acs": 10,
-      "testCases": 14,
-      "catalogueCases": 14,
-      "casesPassedRecorded": 8,
-      "casesPassedInPart": 0,
-      "casesNotRun": 6,
+      "acs": 15,
+      "cases": 16,
+      "casesPassed": 16,
+      "casesInPart": 0,
+      "casesOther": 0,
+      "storiesPassed": 4,
+      "e2eTests": 7,
       "e2ePassed": 7,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 5
+      "vitestFiles": 5,
+      "vitestTests": 55
     },
     {
       "module": "SET",
       "stories": 6,
-      "acs": 13,
-      "testCases": 18,
-      "catalogueCases": 18,
-      "casesPassedRecorded": 7,
-      "casesPassedInPart": 0,
-      "casesNotRun": 11,
-      "e2ePassed": 9,
+      "acs": 17,
+      "cases": 19,
+      "casesPassed": 18,
+      "casesInPart": 1,
+      "casesOther": 0,
+      "storiesPassed": 5,
+      "e2eTests": 10,
+      "e2ePassed": 10,
       "e2eSkipped": 0,
-      "e2eFailed": 0,
-      "vitestFiles": 7
+      "vitestFiles": 7,
+      "vitestTests": 128
     }
   ],
-  "moduleOther": {
-    "e2e": {
-      "acc": 15,
-      "shellSmokeAndLogin": 15
+  "groups": [
+    {
+      "group": "TS",
+      "cases": 26,
+      "results": {
+        "Passed": 21,
+        "Passed in part": 4,
+        "Manual / not automatable": 1
+      }
     },
-    "vitestFiles": {
-      "app": 6,
-      "shared": 9
+    {
+      "group": "SEC",
+      "cases": 14,
+      "results": {
+        "Passed": 14
+      }
     },
-    "source": "CLINIC\\testing\\test-execution-report.md plus CLINIC\\planning\\module-reports\\FIX-1.md (E2E per module derived); script count of *.test.ts(x) files under CLINIC\\src"
-  },
+    {
+      "group": "ACC",
+      "cases": 8,
+      "results": {
+        "Passed": 8
+      }
+    },
+    {
+      "group": "ISO",
+      "cases": 5,
+      "results": {
+        "Passed": 4,
+        "Manual / not automatable": 1
+      }
+    },
+    {
+      "group": "DEP",
+      "cases": 4,
+      "results": {
+        "Passed": 4
+      }
+    },
+    {
+      "group": "PRF",
+      "cases": 5,
+      "results": {
+        "Covered by PERF-2": 3,
+        "Not run": 2
+      }
+    }
+  ],
   "failuresAndSkipped": {
-    "failedInLastRuns": 0,
+    "failedTests": 0,
     "skipped": [
       {
-        "test": "TC-APT-016 (check-in of a scheduled appointment)",
-        "count": 1,
-        "reason": "conditional: needs a free slot later today; runs happened on a Sunday",
-        "source": "CLINIC\\planning\\module-reports\\FIX-1.md"
+        "spec": "appointments.spec.ts",
+        "test": "Check-in and daily queue › TC-APT-016 a scheduled appointment of today is checked in from the calendar and moves to the queue"
       }
     ],
-    "previouslySkippedNowPassing": {
-      "count": 11,
-      "ids": "BUG-004 x1, BUG-005 x9, BUG-006 x1 (test.fixme removed in FIX-1)",
-      "source": "CLINIC\\planning\\module-reports\\FIX-1.md"
-    }
+    "source": "testing/automation/test-results/junit.xml"
   },
   "defects": {
     "bugLog": {
-      "total": 6,
+      "total": 8,
       "bySeverity": {
-        "Low": 4,
-        "Medium": 2
+        "Low": 5,
+        "Medium": 3
       },
       "byStatus": {
         "Closed": 3,
-        "Fixed, verification pending": 3
+        "Verified": 3,
+        "Fixed": 2
       },
-      "source": "CLINIC\\bugs\\bug-log.md (parsed by script)"
+      "list": [
+        {
+          "id": "BUG-001",
+          "title": "False \"Your session has ended\" banner on first visit to the login page",
+          "severity": "Low",
+          "status": "Closed"
+        },
+        {
+          "id": "BUG-002",
+          "title": "`index.html` cached for 1 hour: after an upgrade users keep the old UI",
+          "severity": "Medium",
+          "status": "Closed"
+        },
+        {
+          "id": "BUG-003",
+          "title": "`stop-clinic.bat` used `timeout /t`, which resolves to a different program in some shells",
+          "severity": "Low",
+          "status": "Closed"
+        },
+        {
+          "id": "BUG-004",
+          "title": "Signing in from the /login route lands on \"Page not found\"",
+          "severity": "Low",
+          "status": "Verified"
+        },
+        {
+          "id": "BUG-005",
+          "title": "Module screens open for roles lacking the permission (/users, /appointments/schedules): the shell gates a module by ANY of its nav items",
+          "severity": "Medium",
+          "status": "Verified"
+        },
+        {
+          "id": "BUG-006",
+          "title": "Signing a note without a chief complaint shows only \"The visit is incomplete\"; the actionable field message is dropped",
+          "severity": "Low",
+          "status": "Verified"
+        },
+        {
+          "id": "BUG-007",
+          "title": "Required \"Phone *\" on the register-patient form gives no inline error and no aria-invalid when empty",
+          "severity": "Medium",
+          "status": "Fixed"
+        },
+        {
+          "id": "BUG-008",
+          "title": "Local deployment guide names npm scripts and .bat files that do not exist",
+          "severity": "Low",
+          "status": "Fixed"
+        }
+      ],
+      "source": "bugs/bug-log.md"
     },
     "independentReview": {
       "total": 19,
@@ -308,131 +712,357 @@
         "Fixed": 7,
         "Open": 12
       },
-      "source": "CLINIC\\planning\\reviews\\independent-review-1.md and FIX-2.md (parsed by script)"
+      "source": "planning/reviews/independent-review-1.md (findings and remediation table)"
+    },
+    "fix2Extras": {
+      "total": 2,
+      "byStatus": {
+        "Fixed": 1,
+        "Open": 1
+      },
+      "source": "planning/module-reports/FIX-2.md"
     },
     "perfFindings": {
       "total": 7,
       "byStatus": {
-        "Fixed": 2,
-        "Partly fixed": 2,
-        "Open": 2,
-        "Accepted": 1
+        "Fixed": 4,
+        "Accepted": 1,
+        "Partly fixed": 1,
+        "Open": 1
       },
-      "source": "CLINIC\\bugs\\known-issues-and-risks.md (parsed by script)"
+      "list": [
+        {
+          "id": "PERF-01",
+          "status": "Fixed (verified)"
+        },
+        {
+          "id": "PERF-02",
+          "status": "Fixed (verified)"
+        },
+        {
+          "id": "PERF-03",
+          "status": "Fixed at 25 users (capacity above untested)"
+        },
+        {
+          "id": "PERF-04",
+          "status": "Accepted"
+        },
+        {
+          "id": "PERF-05",
+          "status": "Fixed functionally (high-load effect unproven)"
+        },
+        {
+          "id": "PERF-06",
+          "status": "Partly fixed"
+        },
+        {
+          "id": "PERF-07",
+          "status": "Open"
+        }
+      ],
+      "source": "bugs/known-issues-and-risks.md and planning/module-reports/PERF-2.md (Status of PERF items)"
     },
     "knownIssues": {
-      "total": 22,
+      "total": 23,
       "byStatus": {
-        "Open": 16,
+        "Open": 17,
         "Accepted": 5,
         "Mitigated": 1
       },
-      "source": "CLINIC\\bugs\\known-issues-and-risks.md (parsed by script)"
+      "source": "bugs/known-issues-and-risks.md"
     },
-    "productFindings": {
-      "total": 34,
+    "product": {
+      "total": 36,
       "bySeverity": {
-        "Critical": 0,
-        "High": 0,
-        "Medium": 9,
-        "Low": 15,
+        "Low": 16,
+        "Medium": 10,
         "Info": 3,
         "Unrated": 7
       },
-      "byStatus": {
-        "Closed or fixed": 16,
-        "Partly fixed": 2,
-        "Open": 15,
-        "Accepted": 1
+      "byState": {
+        "Resolved": 20,
+        "Open": 14,
+        "Accepted": 1,
+        "Partly fixed": 1
       },
-      "source": "bug log + review F + PERF + FIX-2 extras (2), derived in defect-analysis.md"
-    },
-    "bySource": [
-      {
-        "source": "Developer checks (Sprint 0)",
-        "count": 3
+      "openBySeverity": {
+        "Medium": 1,
+        "Low": 9,
+        "Info": 3,
+        "Unrated": 1
       },
-      {
-        "source": "E2E tests (E2E-1)",
-        "count": 3
-      },
-      {
-        "source": "Load tests (PERF)",
-        "count": 7
-      },
-      {
-        "source": "Independent review (F)",
-        "count": 19
-      },
-      {
-        "source": "Remediation (FIX-2)",
-        "count": 2
-      }
-    ]
+      "bySource": [
+        {
+          "source": "Bug log (BUG-001..008)",
+          "count": 8
+        },
+        {
+          "source": "Independent review (F-01..F-19)",
+          "count": 19
+        },
+        {
+          "source": "Load tests (PERF-01..07)",
+          "count": 7
+        },
+        {
+          "source": "Remediation (FIX-2 extras)",
+          "count": 2
+        }
+      ],
+      "source": "bug log + review F + PERF + FIX-2 extras (derived, same rule as deliverables/08-defect-management)"
+    }
   },
+  "criticalOrHigh": 0,
   "performance": {
-    "budgets": [
+    "run": "PERF-2, 2026-12-04, 25 users",
+    "env": {
+      "patients": "10,030",
+      "appointments": "20,015",
+      "invoices": "6,002",
+      "users": 25
+    },
+    "rows": [
       {
-        "id": 1,
-        "budget": "Cold start under 5 s",
-        "result": "5 starts 0.64 to 9.94 s (one outlier); 32 others 0.55 to 4.69 s",
-        "status": "partial"
-      },
-      {
-        "id": 2,
-        "budget": "Idle memory under 250 MB",
-        "result": "87 to 89 MB",
+        "metric": "Cold start (5 starts)",
+        "perf1": "0.64 / 1.81 / 2.36 / 1.09 / 9.94 s",
+        "perf2": "1.23 / 1.07 / 1.06 / 0.57 / 1.06 s (further starts inside runs 0.56 to 1.15 s)",
+        "budget": "< 5 s",
+        "verdict": "Met (the 9.94 s outlier did not repeat)",
         "status": "pass"
       },
       {
-        "id": 3,
-        "budget": "Memory under load under 500 MB (25 users)",
-        "result": "peaks 366 to 483 MB; 200 users 562 MB",
+        "metric": "Idle memory (30 s)",
+        "perf1": "87 to 89 MB",
+        "perf2": "80.4 to 81.3 MB",
+        "budget": "< 250 MB",
+        "verdict": "Met",
         "status": "pass"
       },
       {
-        "id": 4,
-        "budget": "Error rate under 1 %",
-        "result": "0 % except PF-07 10.6 %; fails beyond about 85 users",
-        "status": "partial"
+        "metric": "PF-02 surname search",
+        "perf1": "891",
+        "perf2": "52",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
       },
       {
-        "id": 5,
-        "budget": "p95 under 300 ms typical",
-        "result": "booking, invoice pass; login 464 ms (PBKDF2 by design)",
-        "status": "partial"
+        "metric": "PF-02 MRN search",
+        "perf1": "733",
+        "perf2": "26",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
       },
       {
-        "id": 6,
-        "budget": "p95 under 500 ms search, dashboard, report (25 users)",
-        "result": "reports 305 to 421 ms pass; patient search 891 ms and PF-07 about 8 s fail",
-        "status": "partial"
+        "metric": "PF-02 patient detail",
+        "perf1": "701",
+        "perf2": "25",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
       },
       {
-        "id": 7,
-        "budget": "Mixed day, 25 users (PF-06)",
-        "result": "p95 1,295 ms (JMeter), 2.6 s (NBomber)",
+        "metric": "PF-07 appointments list (range, status filter)",
+        "perf1": "8,972 (11.2 % err)",
+        "perf2": "113",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-07 queue / doctors",
+        "perf1": "7,149 / 7,878",
+        "perf2": "66 / 65",
+        "budget": "< 300",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-07 error rate",
+        "perf1": "10.61 %",
+        "perf2": "0.70 % (24 x 503 SERVER_BUSY)",
+        "budget": "< 1 %",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-03 slots / booking",
+        "perf1": "36 / 47",
+        "perf2": "11 / 11",
+        "budget": "< 300",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-04 invoice create / issue / pay",
+        "perf1": "24 / 30 / 37",
+        "perf2": "9 / 8 / 10",
+        "budget": "< 300",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-01 login",
+        "perf1": "464 (p50 317)",
+        "perf2": "318 (p50 199)",
+        "budget": "< 300",
+        "verdict": "Missed by 18 ms; PBKDF2 600,000 iterations by design (KI-01). Code unchanged, so the improvement is machine state (the baseline machine was slower), not a fix",
         "status": "fail"
       },
       {
-        "id": 8,
-        "budget": "Soak 30 min",
-        "result": "not run (10-minute soaks only)",
-        "status": "not run"
+        "metric": "PF-01 auth/me, logout",
+        "perf1": "5 / 8",
+        "perf2": "3 / 4",
+        "budget": "< 300",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-05 dashboard",
+        "perf1": "360",
+        "perf2": "335",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-05 revenue day / service / doctor",
+        "perf1": "347 / 403 / 421",
+        "perf2": "372 / 407 / 491",
+        "budget": "< 500",
+        "verdict": "Met (doctor barely, 9 ms of margin)",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-05 appointments / patients reports",
+        "perf1": "308 / 329",
+        "perf2": "344 / 370",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "PF-05 outstanding / stock",
+        "perf1": "305 / 355",
+        "perf2": "384 / 392",
+        "budget": "< 500",
+        "verdict": "Met (slightly slower: 6,000 invoices vs 502 in FIX-1 check; paging helps size, not the summary cost)",
+        "status": "pass"
+      },
+      {
+        "metric": "Mixed day 25 users overall",
+        "perf1": "p95 1,295, p50 340, 0 % err",
+        "perf2": "p95 88, p50 8, 0.69 % err",
+        "budget": "300 / 500, < 1 %",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "Mixed: search surname / detail",
+        "perf1": "1,249 / 1,219",
+        "perf2": "88 / 72",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "Mixed: front-desk list / queue",
+        "perf1": "1,980 / 1,059",
+        "perf2": "103 / 58",
+        "budget": "< 300",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "Mixed: revenue by doctor, outstanding",
+        "perf1": "1,914 / 1,214",
+        "perf2": "247 / 150",
+        "budget": "< 500",
+        "verdict": "Met",
+        "status": "pass"
+      },
+      {
+        "metric": "Memory peak, working set",
+        "perf1": "PF-05 388, PF-07 483, mixed 366",
+        "perf2": "PF-05 420, PF-07 267, mixed 342, PF-02 168, PF-03 134",
+        "budget": "< 500 MB",
+        "verdict": "Met (PF-05 is the highest at 84 % of the budget)",
+        "status": "pass"
+      },
+      {
+        "metric": "Throughput (mixed)",
+        "perf1": "14.9 req/s",
+        "perf2": "20.5 req/s",
+        "budget": "n/a",
+        "verdict": "Higher because replies are faster (closed loop, same think time)",
+        "status": "info"
       }
     ],
     "counts": {
-      "pass": 2,
-      "partial": 4,
+      "pass": 20,
       "fail": 1,
-      "notRun": 1
+      "info": 1
     },
-    "note": "Load budgets were not re-measured after the FIX-1 performance fixes (single-user timings only). Dataset: 10,030 patients, about 20 % of the target volume.",
-    "source": "CLINIC\\planning\\module-reports\\PERF-1.md"
+    "missed": [
+      "PF-01 login"
+    ],
+    "note": "One run per profile on a shared machine; the dataset is about 20 % of the 50,000-patient target.",
+    "source": "planning/module-reports/PERF-2.md"
   },
+  "notMeasured": [
+    {
+      "item": "above 25 users",
+      "source": "planning/module-reports/PERF-2.md"
+    },
+    {
+      "item": "30-minute soak",
+      "source": "planning/module-reports/PERF-2.md"
+    },
+    {
+      "item": "50",
+      "source": "planning/module-reports/PERF-2.md"
+    },
+    {
+      "item": "000-patient volume",
+      "source": "planning/module-reports/PERF-2.md"
+    },
+    {
+      "item": "Spike, stress and NBomber runs after the performance fixes (only 25-user JMeter runs were repeated)",
+      "source": "planning/module-reports/PERF-2.md (Method and Caveats)"
+    },
+    {
+      "item": "Repeat runs and confidence intervals for the performance results (single run per profile, shared machine)",
+      "source": "planning/module-reports/PERF-2.md (Caveats)"
+    },
+    {
+      "item": "Code coverage percentage (no coverage run is recorded; `npm run test:coverage` exists)",
+      "source": "no coverage folder or report in the project"
+    },
+    {
+      "item": "Browsers other than Chromium (the Playwright projects use Desktop Chrome only)",
+      "source": "testing/automation/playwright.config.ts"
+    },
+    {
+      "item": "The real secret scan (gitleaks is not installed; TC-TS-012 and TC-TS-020 prove the wiring only)",
+      "source": "planning/module-reports/E2E-2.md"
+    },
+    {
+      "item": "A live run of scripts\\backup-clinic.bat with a real administrator login",
+      "source": "planning/module-reports/FIX-3.md (Not done / notes)"
+    },
+    {
+      "item": "Human review of the test cases, human audit and legal review (all reviews were done by AI agents)",
+      "source": "planning/reviews/independent-review-1.md and deliverables/05-ai-agents"
+    },
+    {
+      "item": "Flakiness over repeated runs (one full run on the final build; earlier runs were not repeated for this dashboard)",
+      "source": "testing/automation/test-results/junit.xml"
+    }
+  ],
   "inconsistencies": [
-    "test-execution-report.md (TER-001), traceability-matrix.md and test-case cells still show 199 passed / 12 skipped and BUG-004..006 open; FIX-1 and FIX-2 record 210 passed / 1 skipped and the bugs fixed.",
-    "BUG-004..006 are Fixed but not yet Verified in the lifecycle.",
-    "KI-18 says 10 lint warnings; the current baseline is 83."
+    "Playwright: 178 test() declarations in the specs (static scan) versus 246 tests at run time (loops generate the rest).",
+    "The RTM static scan finds 14 cases without a Playwright or it() title reference; the coverage map finds 0 without any automation and 9 documented as not automatable. The difference are cases whose ids sit in describe or generated titles.",
+    "FIX-3 records 103 files / 1248 tests; the re-run shows 103 / 1253 (FIX-4 added tests after FIX-3: showcase hiding by id, controlled-item dispense guard)."
   ]
 }

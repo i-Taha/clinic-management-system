@@ -130,3 +130,48 @@ TER-001 above is the first full run (2026-11-15) and is kept for history. Later 
 | Performance | not all budgets met at 25 users (patient search, login, busy mixed workload); not re-measured after the fixes | `PERF-1.md`, `FIX-1.md` |
 
 The "Last result" cells in `testing/test-cases/*.md` and the statuses in `testing/traceability-matrix.md` were not regenerated and are partly stale; the deliverables (`deliverables/03-traceability/` and `deliverables/07-test-execution/`) carry the corrected picture.
+
+
+---
+
+## TER-003: current results (2026-12-04, final build)
+TER-001 (2026-11-15) and TER-002 above are kept for history. This section is the current state. Every number below comes from a result file or a script that reads one (source in the last column); nothing was estimated.
+
+| Field | Value |
+|-------|-------|
+| Report ID | TER-003 |
+| Date | 2026-12-04 |
+| Build | `dist/` of the working tree after FIX-1, FIX-2, FIX-3 and the showcase role (CHG-014); package version 0.1.0; no git commit reference was used for the run |
+| Environment | Windows 11, Node 24, Playwright Chromium, isolated temp DATA_DIR per run; the PC has about 1 GB free RAM during reporting |
+| Executed by | Developer / Tester agents (unit and E2E), Performance Tester agent (PERF-2); report compiled by the QA reporting engineer |
+| Reviewed by | not yet reviewed by a human |
+
+### 1. Suites
+| Suite | Result | Source |
+|-------|--------|--------|
+| Vitest unit and API | 103 files, 1,253 tests, 1,253 passed, 0 failed, 0 skipped (re-run for this report, about 86 s of test time) | `planning/demo-showcase/vitest-results.json` |
+| Playwright end to end (Chromium) | 246 tests, 245 passed, 0 failed, 1 skipped (TC-APT-016, conditional on a free slot later the same day); 4.7 min (sum of spec times 284.6 s) | `testing/automation/test-results/junit.xml` (header tests=246, failures=0, skipped=1), `planning/demo-showcase/verify-e2e3.txt` |
+| Performance at 25 users (PERF-2) | all budgets met except login p95 318 ms vs 300 ms (PBKDF2 600,000 iterations by design, KI-01); mixed day p95 88 ms, 0.69 % errors | `planning/module-reports/PERF-2.md` |
+
+### 2. Test cases (303) by last result, written by `deliverables/03-traceability/tools/update-results.mjs`
+| Last result | Cases |
+|-------------|-------|
+| Passed (a real passing test carries the case id; 127 cases have several tests, all must pass) | 286 |
+| Passed in part (TC-APT-016 (unit 7/7, E2E skipped), TC-BIL-027 (spec conflict, DEC-10 pending), TC-BIL-028, TC-SET-019, TC-TS-012, TC-TS-020, TC-TS-023, TC-TS-024 (static or partial evidence, see each case)) | 8 |
+| Covered by PERF-2 (TC-PRF-001, TC-PRF-002, TC-PRF-003, TC-RPT-012) | 4 |
+| Manual / not automatable (TC-TS-006, TC-ISO-003, TC-PAT-026; reasons in `testing/automation/tools/non-automated.json`) | 3 |
+| Not run (TC-PRF-004 NBomber, TC-PRF-005 30-minute soak) | 2 |
+| Failed | 0 |
+
+**What Passed means.** Passed means a real passing test carries the case id (not that the test asserts everything in the case). Of the 286 Passed cases: 128 rest on unit tests only, 16 UI-targeted cases have no end-to-end test, 50 share their tests with other case ids. 8 more are Passed in part.
+
+Stories: 65; 56 Passed, 9 In progress, 0 Failed (`testing/traceability-matrix.md`, columns written by the same script). Requirements 65, acceptance criteria 210; the RTM consistency check is clean (`node deliverables/03-traceability/tools/build-rtm.mjs --check` exits 0).
+
+### 3. Defects
+BUG-001..008: BUG-001..003 Closed; BUG-004, BUG-005, BUG-006 Verified (2026-12-04); BUG-007 and BUG-008 Fixed (2026-12-04, FIX-3; `planning/module-reports/FIX-3.md`). No Critical or High finding in any source. Independent review 1 status: `planning/reviews/independent-review-1.md` and FIX-2.
+
+### 4. Not measured
+Load above 25 users; 30-minute soak; the 50,000-patient volume (PERF-2 used 10,030 patients, about 20 %); NBomber re-run; spike and stress after the fixes; browsers other than Chromium; any human audit or legal review. The one login budget miss (318 ms vs 300 ms) is a single run on a shared machine; no repeat or confidence interval exists.
+
+### 5. Evidence
+`testing/automation/test-results/junit.xml`, `planning/demo-showcase/vitest-results.json`, `planning/demo-showcase/verify-e2e3.txt`, `planning/module-reports/E2E-2.md`, `FIX-3.md`, `PERF-2.md`, `testing/automation-coverage-map.md`, `deliverables/03-traceability/last-results-summary.json`.

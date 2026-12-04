@@ -196,6 +196,8 @@ export class UserService {
   private Require(id: string): UserRecord {
     const user = this.users.FindById(id);
     if (!user) throw AppError.NotFound('User not found');
+    // While the demo showcase flag is off the hidden demo user behaves as if it did not exist (same rule as the lists).
+    if (IsShowcaseRole(user.roleId) && !this.deps.config.demoShowcaseEnabled) throw AppError.NotFound('User not found');
     return user;
   }
 

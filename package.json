@@ -25,7 +25,9 @@
     "format:check": "prettier --check .",
     "deps:check": "depcruise src database --config .dependency-cruiser.cjs",
     "setup": "npm install && npm run build && npm run migrate",
-    "hooks:install": "git config core.hooksPath .githooks"
+    "hooks:install": "git config core.hooksPath .githooks",
+    "deliverables:traceability": "node deliverables/03-traceability/tools/update-results.mjs && node deliverables/03-traceability/tools/build-rtm.mjs",
+    "deliverables:dashboard": "node deliverables/09-quality-dashboard/tools/build-dashboard-data.mjs && node deliverables/09-quality-dashboard/tools/build-dashboard.mjs"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

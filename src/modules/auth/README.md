@@ -29,7 +29,7 @@ false while the feature is off). Provides the `session` port (`SessionResolverPo
 - UI: `/users` (list, add, detail, emergency-access review) and `/account` (change password, emergency access request).
 
 - Demo showcase (CHG-014, security-design 4.5): role `showcase` (every permission) and user `demo`, usable only while
-  `DEMO_SHOWCASE_ENABLED=true`; otherwise generic login refusal, hidden role/user/doctor entries, not assignable.
+  `DEMO_SHOWCASE_ENABLED=true`; otherwise generic login refusal, hidden role/user/doctor entries (also by id: 404), not assignable. `START-CLINIC-DEMO.bat` turns the flag on; every other start keeps it off.
 
 ## Tests
 `npx vitest run src/modules/auth` (83 tests: login/lockout/idle, RBAC data-driven over all routes, user management,

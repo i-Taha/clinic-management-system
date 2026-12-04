@@ -50,7 +50,7 @@
   },
   "appEnv": {
     "RATE_LIMIT_ENABLED": "false",
-    "LOG_LEVEL": "warn",
+    "LOG_LEVEL": "info",
     "PBKDF2_ITERATIONS": "1000",
     "MAX_LOGIN_ATTEMPTS": "5",
     "LOCKOUT_MINUTES": "15",

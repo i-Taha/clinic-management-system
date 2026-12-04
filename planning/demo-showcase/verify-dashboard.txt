@@ -1,0 +1,47 @@
+﻿
+> clinic-management-system@0.1.0 deliverables:dashboard
+> node deliverables/09-quality-dashboard/tools/build-dashboard-data.mjs && node deliverables/09-quality-dashboard/tools/build-dashboard.mjs
+
+{
+ "written": "dashboard-data.json",
+ "cases": 303,
+ "lastResult": {
+  "Passed": 286,
+  "Passed in part": 8,
+  "Manual / not automatable": 3,
+  "Covered by PERF-2": 4,
+  "Not run": 2
+ },
+ "pw": {
+  "total": 246,
+  "failed": 0,
+  "skipped": 1,
+  "errors": 0,
+  "seconds": 325.447646,
+  "passed": 245,
+  "testcaseElements": 246,
+  "files": 21
+ },
+ "vitest": {
+  "files": 103,
+  "total": 1253,
+  "passed": 1253
+ },
+ "defects": {
+  "bugs": 8,
+  "product": 36,
+  "criticalOrHigh": 0
+ },
+ "perfCounts": {
+  "pass": 20,
+  "fail": 1,
+  "info": 1
+ },
+ "notMeasured": 12,
+ "inconsistencies": [
+  "Playwright: 178 test() declarations in the specs (static scan) versus 246 tests at run time (loops generate the rest).",
+  "The RTM static scan finds 14 cases without a Playwright or it() title reference; the coverage map finds 0 without any automation and 9 documented as not automatable. The difference are cases whose ids sit in describe or generated titles.",
+  "FIX-3 records 103 files / 1248 tests; the re-run shows 103 / 1253 (FIX-4 added tests after FIX-3: showcase hiding by id, controlled-item dispense guard)."
+ ]
+}
+written dashboard.html 51627 bytes

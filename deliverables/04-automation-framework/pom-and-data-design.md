@@ -9,7 +9,7 @@
 | Setup (`src/setup/global-setup.ts`) | migrates and seeds a temporary `DATA_DIR`, starts the built app on port 4191, stops it afterwards | the demo database is never touched |
 | Utilities (`src/utils/`) | unique names and phone numbers, appointment slot finder | no fixed sleeps anywhere |
 | Data (`testdata/data.json`, `src/data/DataProvider.ts`, `src/data/data-schema.ts`) | one file for users, passwords, UI labels, messages, limits, navigation and report lists, thresholds | validated at load time with a schema |
-| Specs (`tests/*.spec.ts`) | 17 files, one per feature area | each test title carries its TC id and story tags (for example `@US-BIL-002`) |
+| Specs (`tests/**/*.spec.ts`) | 21 files, one per feature area (including security, ux-accessibility, module-gaps, data-driven and smoke) | each test title carries its TC id and story tags (for example `@US-BIL-002`) |
 
 ## Projects in `playwright.config.ts`
 - `chromium`: all normal specs, parallel where safe.

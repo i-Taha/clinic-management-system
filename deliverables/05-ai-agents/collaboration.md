@@ -10,7 +10,7 @@ flowchart LR
   PM -->|build brief| DEV[Module developer agents x10, parallel]
   DEV -->|code, tests, module report| INT[Integration pass]
   INT --> TST[Tester: Playwright E2E + JMeter/NBomber]
-  TST -->|bug log, results| FIX[Developer fix agents]
+  TST -->|bug log, results| FIX[Developer fix agents: FIX-1, FIX-2, FIX-3]
   FIX --> TST
   TST --> REV[Independent Reviewer + Security Expert]
   REV -->|findings| FIX

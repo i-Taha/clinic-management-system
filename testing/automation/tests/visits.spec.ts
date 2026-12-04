@@ -206,7 +206,7 @@ test.describe('Diagnosis, notes and completion @visits @US-VIS-002 @US-VIS-003 @
     await workspace.ExpectExamEditable(false);
   });
 
-  test('TC-VIS-013 the nurse can record vitals but cannot edit the exam, sign notes or complete the visit @regression @rbac', async ({
+  test('TC-VIS-013 TC-VIS-019 the nurse can record vitals but cannot edit the exam, sign notes or complete the visit @regression @rbac', async ({
     clinicApi,
     page,
     signInAs,

@@ -1,11 +1,11 @@
 # Demo showcase user (CHG-014) - implementation notes
 
-Patch: `planning/demo-showcase/demo-showcase.patch` (made with `git diff --cached HEAD` in the worktree `clinic-demo-work`, branch `demo-showcase`; nothing committed).
+Patch: `planning/demo-showcase/demo-showcase.patch` (made with `git diff --cached HEAD` in the worktree `clinic-demo-work`, branch `demo-showcase`; the code is now in HEAD and in the working tree; the patch file is history).
 
 ## Credentials
 - Username `demo`, display name "Demo Presenter", role `showcase`.
 - Password `Showcase@2026` (13 characters). It passes the real policy (min 12, blocklist, not containing the username). `Demo@12345678` was rejected because it contains the username "demo". Policy was not weakened (proved by a test using the real `PasswordPolicyService` with the real blocklist).
-- Works only when `DEMO_SHOWCASE_ENABLED=true`. The launcher must set it (not done here).
+- Works only when `DEMO_SHOWCASE_ENABLED=true`. The flag is OFF by default in the application and in tests; the one-click demo launcher (`START-CLINIC-DEMO.bat`) turns it ON; running the application any other way (`start-clinic.bat`, `npm start`, the test suites) keeps it off. (Correction 2026-12-04, review R2-05: this note first said the launcher did not set the flag; commit 238d2e1 added it to `START-CLINIC-DEMO.bat` on purpose.)
 
 ## What changed
 - Config: `demoShowcaseEnabled` (env `DEMO_SHOWCASE_ENABLED`, default false) in `src/shared/config/*`; `.env.example`, `docs/configuration.md`.
@@ -37,7 +37,8 @@ If the other agent's test-title renames touch `auth-rbac.test.ts` or `auth-contr
 - App stopped (graceful stop flag), temp data folder deleted, no process left on port 4301.
 
 ## Not done / caveats
-- Launcher does not set the flag (as instructed); `START-CLINIC-DEMO.bat` untouched.
+- The flag is OFF by default in the application and in tests; the one-click demo launcher (`START-CLINIC-DEMO.bat`) turns it ON; running the application any other way (`start-clinic.bat`, `npm start`, the test suites) keeps it off. So in the normal demo flow the account is live (loopback only, synthetic data). `start-clinic.bat` stays free of the flag.
+- With the flag off the hidden `demo` user is also not found by id: `GET /users/:id`, update, activate, deactivate and password reset answer 404 (`UserService.Require`), and role assignment of `showcase` answers "Unknown role" (R2-13, tests in `auth-showcase.test.ts`). A startup log line names the flag when it is on (no secrets).
 - With the flag on, an Admin (`users.manage`) can assign the showcase role to any user via the user screens; accepted for demo mode and documented (KI-23). The user admin UI shows the specialty field only for the Doctor role, not for showcase.
 - Writes as `demo` were not exercised in the smoke test (reads of every module only); write paths are covered by the existing module tests via permissions.
 - Startup log warns about default passwords including `demo` while the flag is on (expected).

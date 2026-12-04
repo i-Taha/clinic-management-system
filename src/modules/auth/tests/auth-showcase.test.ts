@@ -93,6 +93,41 @@ describe('CHG-014 DEMO_SHOWCASE_ENABLED = false (default)', () => {
     expect((doctors.body.data as Array<{ name: string }>).map((doctor) => doctor.name)).not.toContain('Demo Presenter');
   });
 
+  it('hides the demo user from every lookup by id: read, update, reset, deactivate and activate answer 404 (R2-13)', async () => {
+    const kit = await CreateAuthKit();
+    const admin = await LoginAs(kit, 'admin');
+    const demo = kit.db.prepare("SELECT id FROM users WHERE username = 'demo'").get() as { id: string };
+    const before = kit.db.prepare("SELECT password_hash AS hash, is_active AS active FROM users WHERE id = ?").get(demo.id);
+    expect((await Authed(kit, admin).get(`/users/${demo.id}`)).status).toBe(404);
+    expect((await Authed(kit, admin).patch(`/users/${demo.id}`).send({ displayName: 'Renamed' })).status).toBe(404);
+    expect(
+      (await Authed(kit, admin).post(`/users/${demo.id}/reset-password`).send({ newPassword: 'Another@Pass2026x' })).status,
+    ).toBe(404);
+    expect((await Authed(kit, admin).post(`/users/${demo.id}/reset-password`).send({})).status).toBe(404);
+    expect((await Authed(kit, admin).post(`/users/${demo.id}/deactivate`).send({})).status).toBe(404);
+    expect((await Authed(kit, admin).post(`/users/${demo.id}/activate`).send({})).status).toBe(404);
+    expect(kit.db.prepare("SELECT password_hash AS hash, is_active AS active FROM users WHERE id = ?").get(demo.id)).toEqual(before);
+    expect(kit.db.prepare("SELECT display_name AS name FROM users WHERE id = ?").get(demo.id)).toEqual({ name: 'Demo Presenter' });
+  });
+
+  it('role assignment of the hidden role answers "Unknown role" for create and for an update that targets another user', async () => {
+    const kit = await CreateAuthKit();
+    const admin = await LoginAs(kit, 'admin');
+    const reception = kit.db.prepare("SELECT id FROM users WHERE username = 'reception1'").get() as { id: string };
+    const update = await Authed(kit, admin).patch(`/users/${reception.id}`).send({ roleId: 'showcase' });
+    expect(update.status).toBe(400);
+    expect(update.body.error.fieldErrors.roleId).toEqual(['Unknown role']);
+    const row = kit.db.prepare('SELECT role_id AS roleId FROM users WHERE id = ?').get(reception.id);
+    expect(row).toEqual({ roleId: 'receptionist' });
+  });
+
+  it('does not list the demo user in GET /users', async () => {
+    const kit = await CreateAuthKit();
+    const admin = await LoginAs(kit, 'admin');
+    const list = await Authed(kit, admin).get('/users?pageSize=100');
+    expect((list.body.data as Array<{ username: string }>).map((user) => user.username)).not.toContain('demo');
+  });
+
   it('an open showcase session stops resolving when the flag is switched off', async () => {
     const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
     const session = await LoginAs(kit, 'demo', SHOWCASE_USER.password);
@@ -136,6 +171,24 @@ describe('CHG-014 DEMO_SHOWCASE_ENABLED = true', () => {
     const response = await Authed(kit, admin).patch(`/users/${demo.id}`).send({ displayName: 'Demo Presenter' });
     expect(response.status).toBe(200);
     expect(response.body.data.staff.isDoctor).toBe(true);
+  });
+
+  it('flag on: GET /users/:id, reset-password and role assignment of the demo user work (R2-13)', async () => {
+    const kit = await CreateAuthKit({ config: { demoShowcaseEnabled: true } });
+    const admin = await LoginAs(kit, 'admin');
+    const demo = kit.db.prepare("SELECT id FROM users WHERE username = 'demo'").get() as { id: string };
+    const read = await Authed(kit, admin).get(`/users/${demo.id}`);
+    expect(read.status).toBe(200);
+    expect(read.body.data.username).toBe('demo');
+    const reset = await Authed(kit, admin).post(`/users/${demo.id}/reset-password`).send({});
+    expect(reset.status).toBe(200);
+    expect(typeof reset.body.data.temporaryPassword).toBe('string');
+    const reception = kit.db.prepare("SELECT id FROM users WHERE username = 'reception1'").get() as { id: string };
+    const assign = await Authed(kit, admin).patch(`/users/${reception.id}`).send({ roleId: 'showcase' });
+    expect(assign.status).toBe(200);
+    expect(assign.body.data.roleId).toBe('showcase');
+    const list = await Authed(kit, admin).get('/users?pageSize=100');
+    expect((list.body.data as Array<{ username: string }>).map((user) => user.username)).toContain('demo');
   });
 
   it('every route still declares a permission (FindUnauthorizedRoutes is clean)', async () => {

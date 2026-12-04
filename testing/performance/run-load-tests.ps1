@@ -29,6 +29,7 @@ param(
   [int]$Port = 4190,
   [int]$SoakMinutes = 10,
   [int]$LoadSeconds = 150,
+  [string[]]$Only = @(),   # JMeterLoad: limit to some profiles, e.g. -Only pf03,mixed
   [string[]]$Stages = @('smoke', 'ramp', 'constant25', 'spike', 'stress', 'soak'),
   [string]$JavaHome = 'C:\Program Files\Eclipse Adoptium\jdk-17.0.21.9-hotspot',
   [string]$JMeterHome = 'C:\Users\GZ\tools\apache-jmeter-5.6.3',
@@ -140,10 +141,13 @@ switch ($Action) {
   }
   'JMeterLoad' {
     foreach ($pf in 'pf01', 'pf02', 'pf03', 'pf04', 'pf05', 'pf07') {
+      if ($Only.Count -gt 0 -and $Only -notcontains $pf) { continue }
       Invoke-JMeter "load25-$pf" @{ "$pf.threads" = 25; rampup = 30; duration = $LoadSeconds; think = 1000 }
     }
-    $mix = Scale-Mix 1; $mix['rampup'] = 30; $mix['duration'] = $LoadSeconds * 2; $mix['think'] = 1000
-    Invoke-JMeter 'mixed25-pf06' $mix
+    if ($Only.Count -eq 0 -or $Only -contains 'mixed') {
+      $mix = Scale-Mix 1; $mix['rampup'] = 30; $mix['duration'] = $LoadSeconds * 2; $mix['think'] = 1000
+      Invoke-JMeter 'mixed25-pf06' $mix
+    }
   }
   'JMeterSpike' { $mix = Scale-Mix 4; $mix['rampup'] = 10; $mix['duration'] = 70; $mix['think'] = 500; Invoke-JMeter 'spike100' $mix }
   'JMeterStress' { $mix = Scale-Mix 8; $mix['rampup'] = 600; $mix['duration'] = 660; $mix['think'] = 500; Invoke-JMeter 'stress200' $mix }
