@@ -1,0 +1,11 @@
+
+ ============================================================
+  Clinic Management System - one-click demo
+ ============================================================
+
+ [start] Starting the clinic application...
+ [start] Waiting until it is ready (up to 60 seconds)...
+ [ERROR] The clinic did not start in 60 seconds. Look in the folder data\logs for details.
+
+ The launcher could not finish. Read the message above.
+Press any key to continue . . .
